@@ -1,0 +1,19 @@
+pause 3
+ipl 148
+pause 6
+/
+pause 7
+/d t
+pause 4
+/d u,,,660,1
+pause 4
+/d u,,,244,1
+pause 4
+pause 25
+devinit 00c /src/stage1.jcl ascii eof
+pause 6
+/d a,l
+pause 3
+/d net,id=N07
+pause 6
+quit

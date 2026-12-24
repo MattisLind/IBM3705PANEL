@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "IBM3705")(type "KiCad")(uri "${KIPRJMOD}/IBM3705.pretty")(options "")(descr ""))
+)

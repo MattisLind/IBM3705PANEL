@@ -5792,6 +5792,15 @@
 				(hide yes)
 			)
 		)
+		(property "LCSC" "C8657"
+			(at 122.555 148.59 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "3"
 			(uuid "45b9a016-53dc-4d1a-ae63-1e7a35a2036c")
 		)
@@ -5922,6 +5931,15 @@
 		)
 		(property "Description" "Schottky barrier diode, SOT-323"
 			(at 288.29 182.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C8657"
+			(at 288.29 182.88 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6133,6 +6151,15 @@
 				(hide yes)
 			)
 		)
+		(property "LCSC" "C543039"
+			(at 86.995 68.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "9"
 			(uuid "077bc97c-362c-4c69-bbac-202e2d948503")
 		)
@@ -6286,7 +6313,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "1.2k"
 			(at 104.775 48.26 90)
 			(effects
 				(font
@@ -6294,7 +6321,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 104.775 50.8 0)
 			(effects
 				(font
@@ -6313,6 +6340,15 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
+			(at 104.775 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C22765"
 			(at 104.775 50.8 0)
 			(effects
 				(font
@@ -6449,6 +6485,15 @@
 			)
 		)
 		(property "Description" "Multiple RS-232 Driver and Receiver, TSSOP-20"
+			(at 238.125 171.45 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C543039"
 			(at 238.125 171.45 0)
 			(effects
 				(font
@@ -6609,7 +6654,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "1.2k"
 			(at 115.57 53.34 90)
 			(effects
 				(font
@@ -6617,7 +6662,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 115.57 55.88 0)
 			(effects
 				(font
@@ -6636,6 +6681,15 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
+			(at 115.57 55.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C22765"
 			(at 115.57 55.88 0)
 			(effects
 				(font
@@ -6772,6 +6826,15 @@
 			)
 		)
 		(property "Description" "Multiple RS-232 Driver and Receiver, TSSOP-20"
+			(at 85.09 169.545 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C543039"
 			(at 85.09 169.545 0)
 			(effects
 				(font
@@ -7165,6 +7228,15 @@
 				(hide yes)
 			)
 		)
+		(property "LCSC" "C8657"
+			(at 137.16 80.01 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "3"
 			(uuid "49ec6075-4981-4966-be07-466e7f6383f6")
 		)
@@ -7361,6 +7433,15 @@
 		)
 		(property "Description" "Schottky barrier diode, SOT-323"
 			(at 260.985 145.415 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C8657"
+			(at 260.985 145.415 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7611,7 +7692,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Connector_Dsub:DSUB-25_Male_Vertical_P2.77x2.84mm_MountingHoles"
 			(at 191.77 67.945 0)
 			(effects
 				(font
@@ -7816,7 +7897,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
 			(at 60.96 182.245 0)
 			(effects
 				(font
@@ -7905,6 +7986,15 @@
 		)
 		(property "Description" "Schottky barrier diode, SOT-323"
 			(at 291.465 155.575 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C8657"
+			(at 291.465 155.575 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8115,6 +8205,15 @@
 				(hide yes)
 			)
 		)
+		(property "LCSC" "C8657"
+			(at 266.7 71.755 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "3"
 			(uuid "8ca0caa9-56ae-4c6e-9410-e76d32ea953e")
 		)
@@ -8252,6 +8351,15 @@
 				(hide yes)
 			)
 		)
+		(property "LCSC" "C8657"
+			(at 109.855 42.545 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "3"
 			(uuid "7c4e2a4f-64ed-4154-9207-53a4dacb6d5c")
 		)
@@ -8317,6 +8425,15 @@
 		)
 		(property "Description" "Schottky barrier diode, SOT-323"
 			(at 114.935 71.12 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C8657"
+			(at 114.935 71.12 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8622,7 +8739,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "1.2k"
 			(at 102.87 174.625 90)
 			(effects
 				(font
@@ -8630,7 +8747,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 102.87 177.165 0)
 			(effects
 				(font
@@ -8649,6 +8766,15 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
+			(at 102.87 177.165 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C22765"
 			(at 102.87 177.165 0)
 			(effects
 				(font
@@ -8700,7 +8826,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Connector_Dsub:DSUB-25_Male_Vertical_P2.77x2.84mm_MountingHoles"
 			(at 191.135 170.18 0)
 			(effects
 				(font
@@ -8862,6 +8988,15 @@
 			)
 		)
 		(property "Description" "Multiple RS-232 Driver and Receiver, TSSOP-20"
+			(at 238.76 69.215 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C543039"
 			(at 238.76 69.215 0)
 			(effects
 				(font
@@ -9059,6 +9194,15 @@
 				(hide yes)
 			)
 		)
+		(property "LCSC" "C8657"
+			(at 124.46 47.625 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "3"
 			(uuid "23c1f8ca-2334-4b54-be47-14b3f56fa29b")
 		)
@@ -9131,6 +9275,15 @@
 				(hide yes)
 			)
 		)
+		(property "LCSC" "C8657"
+			(at 261.62 43.18 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "3"
 			(uuid "cd5e1848-9990-4b2a-8571-b4f22cbdf3b8")
 		)
@@ -9196,6 +9349,15 @@
 		)
 		(property "Description" "Schottky barrier diode, SOT-323"
 			(at 140.335 52.705 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C8657"
+			(at 140.335 52.705 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9435,7 +9597,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "1.2k"
 			(at 278.765 161.29 90)
 			(effects
 				(font
@@ -9443,7 +9605,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 278.765 163.83 0)
 			(effects
 				(font
@@ -9462,6 +9624,15 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
+			(at 278.765 163.83 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C22765"
 			(at 278.765 163.83 0)
 			(effects
 				(font
@@ -9502,7 +9673,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "1.2k"
 			(at 114.935 83.82 90)
 			(effects
 				(font
@@ -9510,7 +9681,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 114.935 86.36 0)
 			(effects
 				(font
@@ -9529,6 +9700,15 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
+			(at 114.935 86.36 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C22765"
 			(at 114.935 86.36 0)
 			(effects
 				(font
@@ -9569,7 +9749,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "1.2k"
 			(at 267.335 53.975 90)
 			(effects
 				(font
@@ -9577,7 +9757,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 267.335 56.515 0)
 			(effects
 				(font
@@ -9596,6 +9776,15 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
+			(at 267.335 56.515 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C22765"
 			(at 267.335 56.515 0)
 			(effects
 				(font
@@ -9636,7 +9825,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "1.2k"
 			(at 279.4 59.055 90)
 			(effects
 				(font
@@ -9644,7 +9833,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 279.4 61.595 0)
 			(effects
 				(font
@@ -9663,6 +9852,15 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
+			(at 279.4 61.595 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C22765"
 			(at 279.4 61.595 0)
 			(effects
 				(font
@@ -9740,6 +9938,15 @@
 				(hide yes)
 			)
 		)
+		(property "LCSC" "C8657"
+			(at 275.59 150.495 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "3"
 			(uuid "e84ec868-13bd-431c-a402-0ae0ecdf41a8")
 		)
@@ -9775,7 +9982,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "1.2k"
 			(at 113.03 184.785 90)
 			(effects
 				(font
@@ -9783,7 +9990,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 113.03 187.325 0)
 			(effects
 				(font
@@ -9802,6 +10009,15 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
+			(at 113.03 187.325 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C22765"
 			(at 113.03 187.325 0)
 			(effects
 				(font
@@ -9872,6 +10088,15 @@
 		)
 		(property "Description" "Schottky barrier diode, SOT-323"
 			(at 288.925 80.645 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C8657"
+			(at 288.925 80.645 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9980,7 +10205,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "1.2k"
 			(at 113.665 154.305 90)
 			(effects
 				(font
@@ -9988,7 +10213,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 113.665 156.845 0)
 			(effects
 				(font
@@ -10007,6 +10232,15 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
+			(at 113.665 156.845 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C22765"
 			(at 113.665 156.845 0)
 			(effects
 				(font
@@ -10047,7 +10281,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "1.2k"
 			(at 256.54 74.295 90)
 			(effects
 				(font
@@ -10055,7 +10289,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 256.54 76.835 0)
 			(effects
 				(font
@@ -10074,6 +10308,15 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
+			(at 256.54 76.835 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C22765"
 			(at 256.54 76.835 0)
 			(effects
 				(font
@@ -10114,7 +10357,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "1.2k"
 			(at 266.065 186.69 90)
 			(effects
 				(font
@@ -10122,7 +10365,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 266.065 189.23 0)
 			(effects
 				(font
@@ -10141,6 +10384,15 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
+			(at 266.065 189.23 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C22765"
 			(at 266.065 189.23 0)
 			(effects
 				(font
@@ -10255,7 +10507,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
 			(at 62.865 81.28 0)
 			(effects
 				(font
@@ -10447,7 +10699,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "1.2k"
 			(at 102.87 149.225 90)
 			(effects
 				(font
@@ -10455,7 +10707,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 102.87 151.765 0)
 			(effects
 				(font
@@ -10474,6 +10726,15 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
+			(at 102.87 151.765 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C22765"
 			(at 102.87 151.765 0)
 			(effects
 				(font
@@ -10525,7 +10786,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Connector_Dsub:DSUB-25_Male_Vertical_P2.77x2.84mm_MountingHoles"
 			(at 40.005 67.31 0)
 			(effects
 				(font
@@ -10693,6 +10954,15 @@
 				(hide yes)
 			)
 		)
+		(property "LCSC" "C8657"
+			(at 276.225 48.26 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "3"
 			(uuid "cbbd14b5-63e2-4ee7-aff1-26dad6164c95")
 		)
@@ -10758,6 +11028,15 @@
 		)
 		(property "Description" "Schottky barrier diode, SOT-323"
 			(at 292.1 53.34 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C8657"
+			(at 292.1 53.34 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10875,7 +11154,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
 			(at 213.995 184.15 0)
 			(effects
 				(font
@@ -10934,7 +11213,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "1.2k"
 			(at 266.7 84.455 90)
 			(effects
 				(font
@@ -10942,7 +11221,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 266.7 86.995 0)
 			(effects
 				(font
@@ -10961,6 +11240,15 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
+			(at 266.7 86.995 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C22765"
 			(at 266.7 86.995 0)
 			(effects
 				(font
@@ -11002,7 +11290,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "1.2k"
 			(at 255.905 151.13 90)
 			(effects
 				(font
@@ -11010,7 +11298,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 255.905 153.67 0)
 			(effects
 				(font
@@ -11029,6 +11317,15 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
+			(at 255.905 153.67 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C22765"
 			(at 255.905 153.67 0)
 			(effects
 				(font
@@ -11106,6 +11403,15 @@
 				(hide yes)
 			)
 		)
+		(property "LCSC" "C8657"
+			(at 266.065 173.99 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "3"
 			(uuid "d61e3c75-4db9-4729-ac7c-f5754a2e22c2")
 		)
@@ -11141,7 +11447,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "1.2k"
 			(at 266.7 156.21 90)
 			(effects
 				(font
@@ -11149,7 +11455,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 266.7 158.75 0)
 			(effects
 				(font
@@ -11168,6 +11474,15 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
+			(at 266.7 158.75 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C22765"
 			(at 266.7 158.75 0)
 			(effects
 				(font
@@ -11208,7 +11523,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "1.2k"
 			(at 255.905 176.53 90)
 			(effects
 				(font
@@ -11216,7 +11531,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 255.905 179.07 0)
 			(effects
 				(font
@@ -11235,6 +11550,15 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
+			(at 255.905 179.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C22765"
 			(at 255.905 179.07 0)
 			(effects
 				(font
@@ -11312,6 +11636,15 @@
 				(hide yes)
 			)
 		)
+		(property "LCSC" "C8657"
+			(at 138.43 153.67 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "3"
 			(uuid "9f39f147-97e1-4ce3-b935-6e450edead68")
 		)
@@ -11348,7 +11681,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "1.2k"
 			(at 256.54 48.895 90)
 			(effects
 				(font
@@ -11356,7 +11689,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 256.54 51.435 0)
 			(effects
 				(font
@@ -11375,6 +11708,15 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
+			(at 256.54 51.435 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C22765"
 			(at 256.54 51.435 0)
 			(effects
 				(font
@@ -11415,7 +11757,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "1.2k"
 			(at 127.635 58.42 90)
 			(effects
 				(font
@@ -11423,7 +11765,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 127.635 60.96 0)
 			(effects
 				(font
@@ -11442,6 +11784,15 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
+			(at 127.635 60.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C22765"
 			(at 127.635 60.96 0)
 			(effects
 				(font
@@ -11519,6 +11870,15 @@
 				(hide yes)
 			)
 		)
+		(property "LCSC" "C8657"
+			(at 113.03 172.085 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "3"
 			(uuid "15076af9-892f-4115-b1d2-b5efb22b90ff")
 		)
@@ -11563,7 +11923,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
 			(at 214.63 81.915 0)
 			(effects
 				(font
@@ -11699,7 +12059,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Connector_Dsub:DSUB-25_Male_Vertical_P2.77x2.84mm_MountingHoles"
 			(at 38.1 168.275 0)
 			(effects
 				(font
@@ -11867,6 +12227,15 @@
 				(hide yes)
 			)
 		)
+		(property "LCSC" "C8657"
+			(at 135.255 180.975 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "3"
 			(uuid "2481f532-d0c2-4ea9-9347-6aee8e79ee77")
 		)
@@ -11939,6 +12308,15 @@
 				(hide yes)
 			)
 		)
+		(property "LCSC" "C8657"
+			(at 107.95 143.51 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "3"
 			(uuid "ae398a58-25e3-4d15-ac45-c6e5537eac2c")
 		)
@@ -11974,7 +12352,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "1.2k"
 			(at 104.775 73.66 90)
 			(effects
 				(font
@@ -11982,7 +12360,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 104.775 76.2 0)
 			(effects
 				(font
@@ -12001,6 +12379,15 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
+			(at 104.775 76.2 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C22765"
 			(at 104.775 76.2 0)
 			(effects
 				(font
@@ -12041,7 +12428,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "1.2k"
 			(at 125.73 159.385 90)
 			(effects
 				(font
@@ -12049,7 +12436,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 125.73 161.925 0)
 			(effects
 				(font
@@ -12068,6 +12455,15 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
+			(at 125.73 161.925 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C22765"
 			(at 125.73 161.925 0)
 			(effects
 				(font

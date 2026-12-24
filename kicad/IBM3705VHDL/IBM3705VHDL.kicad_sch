@@ -402,8 +402,8 @@
 		)
 	)
 	(sheet
-		(at 163.83 27.305)
-		(size 113.03 88.9)
+		(at 208.28 113.03)
+		(size 24.765 87.63)
 		(fields_autoplaced yes)
 		(stroke
 			(width 0.1524)
@@ -414,7 +414,7 @@
 		)
 		(uuid "8b3746c2-1699-4fc5-bd9e-7e36f0d294cd")
 		(property "Sheetname" "Lampdriver"
-			(at 163.83 26.5934 0)
+			(at 208.28 112.3184 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -423,13 +423,373 @@
 			)
 		)
 		(property "Sheetfile" "lampdriver.kicad_sch"
-			(at 163.83 116.7896 0)
+			(at 208.28 201.2446 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 				(justify left top)
 			)
+		)
+		(pin "LAMP_D0" input
+			(at 208.28 116.205 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "c7a87560-e432-4a9b-9a84-6c424858b075")
+		)
+		(pin "LAMP_D2" input
+			(at 208.28 120.015 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "0a2a6805-0ad8-42d6-b2b5-1b80c4511ae0")
+		)
+		(pin "LAMP_D1" input
+			(at 208.28 118.11 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "c330f460-9043-4a55-81bb-410b4d81b86d")
+		)
+		(pin "LAMP_D6" input
+			(at 208.28 127.635 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "3d8c2057-61d9-4388-ba6d-1d2136098ec1")
+		)
+		(pin "LAMP_D4" input
+			(at 208.28 123.825 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "a5d5f7a8-5a77-4075-a81e-9610f647011a")
+		)
+		(pin "LAMP_D7" input
+			(at 208.28 129.54 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "fb4cbb97-97c8-4506-9818-93b6f85e41af")
+		)
+		(pin "LAMP_D3" input
+			(at 208.28 121.92 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "02876209-c76a-4b6d-9fe2-599873209a76")
+		)
+		(pin "LAMP_D5" input
+			(at 208.28 125.73 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "cbcc58ba-18ed-425a-b32a-235fc4fdbf29")
+		)
+		(pin "LAMP7_CLK" input
+			(at 208.28 144.145 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "570dabc4-28ca-423e-ad5b-32b6a8e245b3")
+		)
+		(pin "LAMP7_V3" input
+			(at 208.28 189.23 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "147ddd7f-5ca5-4240-a2ce-fc3b35bf523f")
+		)
+		(pin "LAMP7_V1" input
+			(at 208.28 187.325 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "f833374a-8b9d-43f0-9099-01421681f4ae")
+		)
+		(pin "LAMP7_V2" input
+			(at 208.28 191.135 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "31704394-ea08-4e1a-87e1-ef80cad441b5")
+		)
+		(pin "LAMP4_V3" input
+			(at 208.28 172.085 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "529e3a4b-eb14-4d70-ab99-39a80e56d0e1")
+		)
+		(pin "LAMP4_V1" input
+			(at 208.28 168.275 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "94ea9a96-179f-44bb-aa9e-987ba247bfcc")
+		)
+		(pin "LAMP4_V2" input
+			(at 208.28 170.18 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "cba7574f-2654-4417-9dc2-7185424d3264")
+		)
+		(pin "LAMP3_V3" input
+			(at 208.28 165.735 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "4e094d60-9f2d-4f53-b4b6-7321b4d0030f")
+		)
+		(pin "LAMP2_V2" input
+			(at 208.28 157.48 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "60429030-8281-4875-9403-e37e58f42029")
+		)
+		(pin "LAMP2_V1" input
+			(at 208.28 155.575 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "f3ee932a-1ddd-457e-83f2-e14ade9d83cd")
+		)
+		(pin "LAMP1_CLK" input
+			(at 208.28 132.715 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "403f723c-1e5a-4e1a-b283-6a3f8856f241")
+		)
+		(pin "LAMP6_CLK" input
+			(at 208.28 142.24 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "583bb778-9dd9-4357-ae48-7acb2feeb5fc")
+		)
+		(pin "LAMP5_CLK" input
+			(at 208.28 140.335 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "4782fb8f-989c-415f-9d5a-2f0d810032be")
+		)
+		(pin "LAMP3_CLK" input
+			(at 208.28 136.525 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "16d1d307-feac-4396-ad97-b217619c48e4")
+		)
+		(pin "LAMP4_CLK" input
+			(at 208.28 138.43 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "1ffc2142-5c21-45ca-9cd3-04ed58e3f923")
+		)
+		(pin "LAMP5_V1" input
+			(at 208.28 174.625 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "2f4851ec-6122-4a5f-b023-c0faa1cbd23d")
+		)
+		(pin "LAMP5_V2" input
+			(at 208.28 176.53 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "115a1c0d-8052-4b52-9db8-06773c16ee72")
+		)
+		(pin "LAMP5_V3" input
+			(at 208.28 178.435 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "9affc3c7-e8b5-4dfb-82c7-3eae8e806662")
+		)
+		(pin "LAMP6_V1" input
+			(at 208.28 180.975 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "2231ecc0-3183-4df4-9ca5-2c2d004e1f77")
+		)
+		(pin "LAMP6_V2" input
+			(at 208.28 182.88 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "7c655cee-2284-439a-b6b2-b07b334ed95a")
+		)
+		(pin "LAMP6_V3" input
+			(at 208.28 184.785 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "556f8260-61cd-4f4a-a059-99468b9154b3")
+		)
+		(pin "LAMP1_V1" input
+			(at 208.28 148.59 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "e948c8d4-bfcc-4ab1-8252-09bedc22b929")
+		)
+		(pin "LAMP1_V2" input
+			(at 208.28 150.495 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "032b3d53-906b-4abc-aa91-e83466f0b37a")
+		)
+		(pin "LAMP3_V1" input
+			(at 208.28 161.925 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "26243099-06ab-4fdc-a6a4-2c3c78c051d3")
+		)
+		(pin "LAMP3_V2" input
+			(at 208.28 163.83 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "1c477881-852c-4819-8f48-8999204bf5f2")
+		)
+		(pin "LAMP2_CLK" input
+			(at 208.28 134.62 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "44afc680-53a1-4323-9c3e-6c3e7a44d1cb")
+		)
+		(pin "LAMP1_V3" input
+			(at 208.28 152.4 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "519ae1c2-a612-4fce-9ee7-2dbf346cb3c5")
+		)
+		(pin "LAMP2_V3" input
+			(at 208.28 159.385 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "780532ee-a110-4104-850a-087f49741b42")
 		)
 		(instances
 			(project "IBM3705VHDL"
@@ -440,8 +800,8 @@
 		)
 	)
 	(sheet
-		(at 163.195 136.525)
-		(size 113.03 83.82)
+		(at 126.365 147.955)
+		(size 31.75 72.39)
 		(fields_autoplaced yes)
 		(stroke
 			(width 0.1524)
@@ -452,7 +812,7 @@
 		)
 		(uuid "a0ee17f6-4627-4f0a-9ac3-a3e0e125113e")
 		(property "Sheetname" "Buttons"
-			(at 163.195 135.8134 0)
+			(at 126.365 147.2434 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -461,13 +821,193 @@
 			)
 		)
 		(property "Sheetfile" "buttons.kicad_sch"
-			(at 163.195 220.9296 0)
+			(at 126.365 220.9296 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 				(justify left top)
 			)
+		)
+		(pin "NIBBLE_2" input
+			(at 158.115 181.61 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+			(uuid "060eff7b-1113-4fbc-b826-84073bfddbdf")
+		)
+		(pin "BUTTON_SEL0" input
+			(at 126.365 163.83 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "3c372ea1-0047-408e-9ca1-6d31e19ecf09")
+		)
+		(pin "BUTTON_SEL3" input
+			(at 126.365 169.545 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "dee6fd84-b672-47ef-a437-1e4fba969306")
+		)
+		(pin "BUTTON_SEL1" input
+			(at 126.365 165.735 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "3a0e95ef-e48e-403c-b0d7-ee1a73a556aa")
+		)
+		(pin "BUTTON_SEL2" input
+			(at 126.365 167.64 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "712d3e7b-079d-4dba-b6ce-a590e0b531df")
+		)
+		(pin "BUTTONS_HIGH_NO" input
+			(at 158.115 194.945 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+			(uuid "a4a69005-ab08-4c39-a2f5-9328205e759e")
+		)
+		(pin "BUTTONS_HIGH_NC" input
+			(at 158.115 196.85 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+			(uuid "e97cb02f-8072-4b4d-af11-0bdebb7bf1de")
+		)
+		(pin "MODE_SEL" input
+			(at 158.115 208.28 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+			(uuid "b0dd784f-caed-4529-ae3c-1c5cb9729d11")
+		)
+		(pin "NIBBLE_8" input
+			(at 158.115 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+			(uuid "7e9102d3-c22c-4055-be81-278e52bf50f5")
+		)
+		(pin "DIAG_CTRL_LOW" input
+			(at 158.115 204.47 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+			(uuid "e6912dc0-6d05-4881-b3ce-f9a249ad2583")
+		)
+		(pin "BUTTONS_LOW_NO" input
+			(at 158.115 198.755 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+			(uuid "e2e2f0b6-5136-4c11-8323-500a99d923b2")
+		)
+		(pin "NIBBLE_4" input
+			(at 158.115 183.515 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+			(uuid "32e397d8-7d68-4035-ad30-0ae820b5539d")
+		)
+		(pin "DIAG_CTRL_HIGH" input
+			(at 158.115 202.565 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+			(uuid "0dfd3353-30d3-410a-9087-b2d2ab4ac3f2")
+		)
+		(pin "BUTTONS_LOW_NC" input
+			(at 158.115 200.66 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+			(uuid "06b1f0d8-3fab-48d0-98ad-9341a16cebb7")
+		)
+		(pin "NIBBLE_1" input
+			(at 158.115 179.705 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+			(uuid "0f3c61f9-2d64-4b1d-bc12-37e59e8bf63f")
+		)
+		(pin "~{BUTTON_SEL3}" input
+			(at 126.365 171.45 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "c9581d0e-0df3-42d4-b651-40b72cf037aa")
+		)
+		(pin "DISPLAY_FUN" input
+			(at 158.115 206.375 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+			(uuid "de1196ab-ad03-4618-a4f6-5f3cfa1cdba8")
+		)
+		(pin "~{PWR_ON}" input
+			(at 158.115 156.845 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+			(uuid "fa1653f9-8cc9-4011-909e-9b9811dd480f")
 		)
 		(instances
 			(project "IBM3705VHDL"
@@ -478,8 +1018,8 @@
 		)
 	)
 	(sheet
-		(at 28.575 27.305)
-		(size 111.125 89.535)
+		(at 62.23 81.915)
+		(size 28.575 16.51)
 		(fields_autoplaced yes)
 		(stroke
 			(width 0.1524)
@@ -490,7 +1030,7 @@
 		)
 		(uuid "b527cb63-90ee-441d-ba7e-0af4553a993b")
 		(property "Sheetname" "PSU"
-			(at 28.575 26.5934 0)
+			(at 62.23 81.2034 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -499,13 +1039,33 @@
 			)
 		)
 		(property "Sheetfile" "PSU.kicad_sch"
-			(at 28.575 117.4246 0)
+			(at 62.23 99.0096 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 				(justify left top)
 			)
+		)
+		(pin "~{PWR_ON}" input
+			(at 62.23 91.44 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid "9b726e41-b862-4633-aaed-96dfbdd889e3")
+		)
+		(pin "PWR_OK" input
+			(at 90.805 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+			(uuid "6986b292-c561-4f0c-9533-60d7db4ca91d")
 		)
 		(instances
 			(project "IBM3705VHDL"

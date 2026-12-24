@@ -1,0 +1,4 @@
+ARCHMODE S/370
+MAINSIZE 16
+NUMCPU 1
+0660 3705 adaptip=127.0.0.1 port=37051 debug=yes

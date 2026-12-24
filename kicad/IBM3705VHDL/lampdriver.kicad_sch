@@ -9308,7 +9308,7 @@
 		)
 		(uuid "46c7374a-10b1-444c-abcb-b4864d3e2f2b")
 	)
-	(hierarchical_label "LAMP3_V3"
+	(hierarchical_label "LAMP2_V3"
 		(shape input)
 		(at 323.215 31.75 90)
 		(effects
@@ -9917,7 +9917,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_2x08_P2.54mm_Vertical"
+		(property "Footprint" "Connector_IDC:IDC-Header_2x10_P2.54mm_Latch6.5mm_Vertical"
 			(at 109.22 43.18 0)
 			(effects
 				(font
@@ -10055,6 +10055,15 @@
 				(hide yes)
 			)
 		)
+		(property "LCSC" "C2828557"
+			(at 238.125 165.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "6"
 			(uuid "d08c367c-0bec-440e-8f06-c4623cc9c835")
 		)
@@ -10165,6 +10174,15 @@
 			)
 		)
 		(property "Description" "8-bit Register, 3-state outputs"
+			(at 54.61 48.26 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C16501"
 			(at 54.61 48.26 0)
 			(effects
 				(font
@@ -10618,7 +10636,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_2x08_P2.54mm_Vertical"
+		(property "Footprint" "Connector_IDC:IDC-Header_2x10_P2.54mm_Latch6.5mm_Vertical"
 			(at 263.525 43.18 0)
 			(effects
 				(font
@@ -10837,6 +10855,15 @@
 			)
 		)
 		(property "Description" "8-bit Register, 3-state outputs"
+			(at 208.915 172.72 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C16501"
 			(at 208.915 172.72 0)
 			(effects
 				(font
@@ -11385,6 +11412,15 @@
 				(hide yes)
 			)
 		)
+		(property "LCSC" "C2828557"
+			(at 83.82 40.64 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "6"
 			(uuid "5f2011a0-2fd7-40b9-80d4-9d5c7ff02434")
 		)
@@ -11669,6 +11705,15 @@
 			)
 		)
 		(property "Description" "8-bit Register, 3-state outputs"
+			(at 208.915 48.26 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C16501"
 			(at 208.915 48.26 0)
 			(effects
 				(font
@@ -12219,6 +12264,15 @@
 				(hide yes)
 			)
 		)
+		(property "LCSC" "C16501"
+			(at 54.61 109.855 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "9"
 			(uuid "21b15f98-2a6c-413c-a2fe-e00c177ffbb7")
 		)
@@ -12666,7 +12720,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_2x08_P2.54mm_Vertical"
+		(property "Footprint" "Connector_IDC:IDC-Header_2x10_P2.54mm_Latch6.5mm_Vertical"
 			(at 109.22 167.64 0)
 			(effects
 				(font
@@ -12862,6 +12916,15 @@
 			)
 		)
 		(property "Description" "Darlington Transistor Arrays, SOIC18/DIP18"
+			(at 238.125 40.64 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C2828557"
 			(at 238.125 40.64 0)
 			(effects
 				(font
@@ -13208,6 +13271,15 @@
 				(hide yes)
 			)
 		)
+		(property "LCSC" "C16501"
+			(at 208.915 109.855 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "9"
 			(uuid "a12e00b1-754d-45ca-925d-eba2a0cd7908")
 		)
@@ -13303,7 +13375,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_2x08_P2.54mm_Vertical"
+		(property "Footprint" "Connector_IDC:IDC-Header_2x10_P2.54mm_Latch6.5mm_Vertical"
 			(at 263.525 104.775 0)
 			(effects
 				(font
@@ -13853,7 +13925,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_2x08_P2.54mm_Vertical"
+		(property "Footprint" "Connector_IDC:IDC-Header_2x10_P2.54mm_Latch6.5mm_Vertical"
 			(at 109.22 104.775 0)
 			(effects
 				(font
@@ -14321,6 +14393,15 @@
 				(hide yes)
 			)
 		)
+		(property "LCSC" "C2828557"
+			(at 83.82 227.965 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "6"
 			(uuid "57d134a1-7859-4382-9fdb-6780e66fe785")
 		)
@@ -14564,7 +14645,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_2x08_P2.54mm_Vertical"
+		(property "Footprint" "Connector_IDC:IDC-Header_2x10_P2.54mm_Latch6.5mm_Vertical"
 			(at 109.22 230.505 0)
 			(effects
 				(font
@@ -14827,6 +14908,15 @@
 			)
 		)
 		(property "Description" "8-bit Register, 3-state outputs"
+			(at 54.61 172.72 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C16501"
 			(at 54.61 172.72 0)
 			(effects
 				(font
@@ -15112,6 +15202,15 @@
 				(hide yes)
 			)
 		)
+		(property "LCSC" "C2828557"
+			(at 83.82 165.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "6"
 			(uuid "af03364a-f428-4fd8-afe4-514e9fbeba4b")
 		)
@@ -15384,6 +15483,15 @@
 				(hide yes)
 			)
 		)
+		(property "LCSC" "C16501"
+			(at 54.61 235.585 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "9"
 			(uuid "c90c9dca-b95e-4785-a982-16cd226fd3ba")
 		)
@@ -15499,6 +15607,15 @@
 			)
 		)
 		(property "Description" "Darlington Transistor Arrays, SOIC18/DIP18"
+			(at 238.125 102.235 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C2828557"
 			(at 238.125 102.235 0)
 			(effects
 				(font
@@ -16305,6 +16422,15 @@
 				(hide yes)
 			)
 		)
+		(property "LCSC" "C2828557"
+			(at 83.82 102.235 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "6"
 			(uuid "b200e04a-d40a-460a-9fcb-aa82c632208a")
 		)
@@ -16394,7 +16520,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_2x08_P2.54mm_Vertical"
+		(property "Footprint" "Connector_IDC:IDC-Header_2x10_P2.54mm_Latch6.5mm_Vertical"
 			(at 263.525 167.64 0)
 			(effects
 				(font
