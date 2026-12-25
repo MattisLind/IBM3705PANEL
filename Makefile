@@ -477,3 +477,12 @@ replay-bsc-terminal: replay-bsc-poll
 
 live-bsc-terminal: replay-bsc-terminal
 	python3 -B scripts/host/live.py bsc-terminal
+
+.PHONY: replay-bsc-tso live-bsc-tso
+replay-bsc-tso: replay-bsc-terminal
+	python3 -B scripts/host/tso23.py
+	python3 -B scripts/host/tso20.py build/tso23.terminal
+	build/ipl/Vipl bsc-tso
+
+live-bsc-tso: replay-bsc-tso
+	python3 -B scripts/host/live.py bsc-tso

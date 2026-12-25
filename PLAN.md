@@ -1,15 +1,23 @@
 # IBM 3705 on the XC6SLX16
 
+## BSC TSO investigation, 2026-12-25
+
+The 023 branch now serves an actual simulated 3271 and TN3270 client
+with 020 still connected. Preserve 0399A/84748 as the historical
+boundary. Empty Enter reached MVS and displayed INPUT NOT RECOGNIZED.
+Both deterministic memory timings reached the userid screen exchange
+at 85710. The reference uses LOGON, PA1, LOGON. Stop on IKJ56700A.
+No authentication is in scope. See [the reference](docs/hercules.md#bsc-terminal-reference-2026-12-25)
+and [regressions](docs/verification.md#023-terminal-2026-12-25).
+The SDLC priorities below are historical.
+
 ## TSO sign-on, 2026-12-25
 
 The R5 reference and live RTL reached IKJ56700A ENTER USERID - on
 T16A20A1. The pre-authentication records match byte for byte.
 See [evidence](docs/hercules.md#live-rtl-userid-prompt) and
 [replay](docs/verification.md#tso-prompt-replay-2026-12-25).
-The priority is still TSO. Defer the two-line work below. Obtain an
-authorized account reference and build a credential-safe interactive
-path before attempting authentication, TIME and LOGOFF. Keep the
-bounded public exchange as a separate regression.
+Keep the bounded SDLC pre-authentication exchange as a separate regression.
 
 ## Station communication, 2026-12-25
 

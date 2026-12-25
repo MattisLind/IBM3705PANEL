@@ -1526,3 +1526,67 @@ passed before and after. The independent ENTER replay still releases
 at 84671. The final TSO recipe was also checked with
 `make -o replay-display replay-tso20` while the historical suite ran
 the display prerequisite separately. See build/tso20-8Vp6xj6x/target.
+
+## 023 terminal, 2026-12-25
+
+Use the reference protocol in [hercules.md](hercules.md#bsc-terminal-reference-2026-12-25).
+The targets require the private captures and the same pinned host environment.
+Run the public scanner and adapter tests without a guest.
+
+```bash
+make check-bsc check-ca2
+python3 -B scripts/host/check_dual.py build/pu20/both/test
+python3 -B scripts/host/check_dual.py build/host/rtl-ieldeq1a
+make replay-bsc23 replay-bsc-poll replay-bsc-terminal replay-bsc-tso
+python3 -B scripts/host/check_bsc23.py build/host/rtl-3t7jcnav
+```
+
+For fresh disposable guests run one target at a time, with all other
+Hercules guests stopped. Each target includes its own replay first.
+
+```bash
+make live-bsc-poll
+make live-bsc-terminal
+make live-bsc-tso
+```
+
+The phase at 0399A/84748 remains a separate stop. Fast and delayed
+poll tests use two general polls with one complete return, at least
+one interleaved timer service and continued 020 activity. Enter and
+TSO branch at the first poll, so the R5 lead-in idle polls are omitted.
+Both memory timings begin at uninterrupted LOAD and stop the CPU
+reference comparison at LOAD release. No outage is inserted.
+
+The pinned TSO capture is bsc23-ahZCshZ9. Its connected suffix is
+962 bus bytes (R5 84616 through 85578 exclusive) and 860 reply bytes
+(R5 1137 through 1997 exclusive). The two paths have different earlier
+activation lengths. The extractor verifies the capture hash and TCP
+continuity, and checks the six 3270 output records against CRC-checked
+BSC text. It maps only the ten measured NCP report addresses listed in
+tso23.py. No NCP data or instruction is patched. The bridge consumes
+the actual i3271 response at every turn. Normalized turns omit repeated
+idle general polls. The testbench still checks every transmitted bit
+through byte assembly, and supplies a peer EOT for each idle poll.
+The first select ACK has 4,400,000 clocks (176 ms) of extra latency
+to let the two pending reports release before screen completion. This
+is a simulation timing choice. Other response schedules can group
+different PIUs in one Read. Never answer a changed chain by assuming
+the endpoint alone is equivalent.
+
+| Connected end | Event |
+| ---: | --- |
+| 84748 | T16A23A1 activation and initial transmit request |
+| 84862 | Independent empty Enter and error screen release |
+| 84947 | LOGON branch, three chained report Reads released |
+| 85082 | Short 01 and subsequent 09, single report release |
+| 85360 | IKT00405I acknowledged |
+| 85376 | PA1 reported |
+| 85591 | LOGON command line and unlock acknowledged |
+| 85607 | Second LOGON reported |
+| 85710 | IKJ56700A acknowledged |
+
+The strict run build/bsc23-AxblDHBS/strict/try2 reached 85710 at
+113862142 and 116321717 clocks, 1929 response bytes, 24 Attention
+tags, INCWAR 5878 and zero control and residual. It checks 40 serial
+transmissions per timing. The earlier scratch runs under that build
+directory were diagnostic and are not release evidence.

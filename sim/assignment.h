@@ -1,5 +1,5 @@
 // Continue the same clocks, RAM and ready/valid transfers after the load proof.
-void assign_channel(Bytes &bus,bool live,bool activate,bool peer,bool probe,bool connected,bool late,bool select23,bool write23,bool noop23,bool select52,bool read02,bool act31,bool act09,bool act03,bool act32,bool act02,bool idle,bool pu,bool external,bool link,bool station_act,bool lus,bool display,bool enter,bool cluster,bool tso,bool poll,bool terminal23){
+void assign_channel(Bytes &bus,bool live,bool activate,bool peer,bool probe,bool connected,bool late,bool select23,bool write23,bool noop23,bool select52,bool read02,bool act31,bool act09,bool act03,bool act32,bool act02,bool idle,bool pu,bool external,bool link,bool station_act,bool lus,bool display,bool enter,bool cluster,bool tso,bool poll,bool terminal23,bool tso23){
     string prefix=peer?"build/continuation":activate?"build/activation":"build/assignment";
     auto suffix=read_file(prefix+".bus");
     auto status=read_file(prefix+".reply");
@@ -104,10 +104,12 @@ void assign_channel(Bytes &bus,bool live,bool activate,bool peer,bool probe,bool
         suffix.insert(suffix.end(),commands.begin(),commands.end());
         status.insert(status.end(),replies.begin(),replies.end());
         if(terminal23){
-            auto more=read_file("build/key23.bus"), resp=read_file("build/key23.reply");
+            string prefix=tso23?"build/tso23":"build/key23";
+            auto more=read_file(prefix+".bus"), resp=read_file(prefix+".reply");
+            check(more.size()==(tso23?962:114) && resp.size()==(tso23?860:108),"023 vectors");
             suffix.insert(suffix.end(),more.begin(),more.end());
             status.insert(status.end(),resp.begin(),resp.end());
-            tags.insert(tags.end(),2,128);
+            tags.insert(tags.end(),tso23?11:2,128);
         }
         if(enter) tags.insert(tags.end(),tso?12:2,128);
     }
@@ -208,7 +210,10 @@ void assign_channel(Bytes &bus,bool live,bool activate,bool peer,bool probe,bool
     unsigned frames23=0, bit23=0, rx23=40;
     Bytes rec, screen23;
     unsigned byte23=0, turn23=0;
-    if(terminal23) screen23=read_file("build/key23.tx");
+    unsigned latency23=0, next23=0, key23=0;
+    Bytes turns23;
+    if(tso23) turns23=read_file("build/tso23.turns");
+    else if(terminal23) screen23=read_file("build/key23.tx");
     bool sending23=false;
     const Bytes initial{170,50,50,55,255}, general{170,50,50,64,64,127,127,45,255};
     Bytes eot{50,50,55,255,255};
@@ -217,7 +222,7 @@ void assign_channel(Bytes &bus,bool live,bool activate,bool peer,bool probe,bool
     if(tso) station.load_turns();
     unsigned txclock=0, last_release=0;
     unsigned elapsed=0, acknowledgements=0;
-    for(unsigned t=0;t<2000000+(tso?100*period:poll?42*period:station_act?22*period:pu?4*period:0)+(idle?3*period:0);t++,clocks++){
+    for(unsigned t=0;t<2000000+(tso?100*period:tso23?55*period:poll?42*period:station_act?22*period:pu?4*period:0)+(idle?3*period:0);t++,clocks++){
         d.line23_dsr=d.line23_dcd && d.line23_dtr && (!late || (act03 && phase>=55 ? act_reads : reads23)>=10);
         d.line20_dsr=d.line20_dcd && d.line20_dtr && (!late || peer_reads>=10);
         quiet=(!d.req && !d.io_req && !d.retire && !d.irq)?quiet+1:0;
@@ -441,13 +446,22 @@ void assign_channel(Bytes &bus,bool live,bool activate,bool peer,bool probe,bool
         if(poll && phase>=70){
             d.line23_cts=d.b_rts;
             d.line23_bit_tick=clocks%5208==17;
-            d.b_tick=rx23<8*eot.size() && clocks%5208==31;
+            if(latency23) --latency23;
+            d.b_tick=!latency23 && rx23<8*eot.size() && clocks%5208==31;
             if(d.b_tick){
                 d.b_rx=(eot.at(rx23/8)>>(rx23%8))&1;
                 ++rx23;
             }
             d.eval();
-            if(terminal23 && phase==89){
+            if(tso23 && phase==148){
+                check(next23==turns23.size() && pos==85710 && received==1929 && tagged==24 &&
+                      !issued && !wait_tag && packet.empty() && d.scanner_run &&
+                      !d.irq && !d.response_valid && !d.residual && !d.control &&
+                      d.incwar==0x5878,"TSO 023 release");
+                cerr<<"TSO 023 released "<<dec<<pos<<endl;
+                return;
+            }
+            if(terminal23 && !tso23 && phase==89){
                 check(turn23==9 && pos==84862 && received==1177 && tagged==15 &&
                       !issued && !wait_tag && packet.empty() && d.scanner_run &&
                       !d.irq && !d.response_valid && !d.residual && d.control==0x2000 &&
@@ -469,7 +483,25 @@ void assign_channel(Bytes &bus,bool live,bool activate,bool peer,bool probe,bool
                 bit23=0;
                 Bytes expected=frames23?general:initial;
                 eot=frames23?Bytes{50,50,55,255}:Bytes{};
-                if(terminal23){
+                if(tso23){
+                    // Ignore only differences in the number of idle polls.
+                    // Queue input after the prior host Read has released.
+                    bool key=rec==general && (frames23==1 || (phase==124 && key23==1) || (phase==141 && key23==2));
+                    if(key) ++key23;
+                    if(rec!=general || key){
+                        auto unpack=[&](){
+                            unsigned n=turns23.at(next23++);
+                            check(next23+n<=turns23.size(),"short BSC turn");
+                            next23+=n;
+                            return Bytes(turns23.begin()+next23-n,turns23.begin()+next23);
+                        };
+                        expected=unpack();
+                        eot=unpack();
+                        // Hold the first selection ACK until the two pending
+                        // reports can be read separately from screen completion.
+                        if(expected.at(3)==96 && phase==111) latency23=4400000;
+                    }
+                }else if(terminal23){
                     // Two adjacent idle polls here, one in the R5 capture.
                     switch(turn23++){
                     case 0: break;
@@ -490,8 +522,9 @@ void assign_channel(Bytes &bus,bool live,bool activate,bool peer,bool probe,bool
                 }
                 check(rec==expected,"BSC output");
                 if(external){
-                    cout.put(3).put(char(rec.size()));
+                    cout.put(tso23?4:3).put(char(rec.size()));
                     for(auto b:rec) cout.put(char(b));
+                    if(tso23) cout.put(char(eot.size()));
                     cout.flush();
                     for(auto &byte:eot){
                         int actual=cin.get();
@@ -513,7 +546,7 @@ void assign_channel(Bytes &bus,bool live,bool activate,bool peer,bool probe,bool
             cerr<<dec<<clocks<<" verified final Attention at "<<pos<<endl;
             return;
         }
-        bool defer=(station_act && (phase==55 || phase==65 || (cluster && phase==73) || (enter && (phase==67 || (tso && phase>=65 && pos<bus.size() && bus[pos]==0x31)))) && quiet<16) || (act31 && phase==53 && quiet<16) || (pos<bus.size() && activate && (bus.at(pos)==0x32 || bus.at(pos)==0x52 || (phase>=6 && bus.at(pos)==0x51)) && quiet<16);
+        bool defer=(station_act && (phase==55 || phase==65 || (cluster && (phase==73 || (tso23 && (phase==92 || phase==102 || phase==104)))) || (enter && (phase==67 || (tso && phase>=65 && pos<bus.size() && bus[pos]==0x31)))) && quiet<16) || (act31 && phase==53 && quiet<16) || (pos<bus.size() && activate && (bus.at(pos)==0x32 || bus.at(pos)==0x52 || (phase>=6 && bus.at(pos)==0x51)) && quiet<16);
         if(!(pu && phase==53 && tagged==9) && pos<bus.size() && !issued && !wait_tag && !defer && d.cmd_ready){
             unsigned cmd=bus.at(pos);
             // The next 51 belongs to a later operator action in R5.
@@ -572,7 +605,7 @@ void assign_channel(Bytes &bus,bool live,bool activate,bool peer,bool probe,bool
             }
             d.cmd_valid=1; d.cmd=cmd; d.count=bus[pos+6]*256+bus[pos+7]; pos+=8;
             count=0;
-            if(cmd==9 && live){
+            if((cmd==9 || (tso23 && cmd==1)) && live){
                 for(unsigned i=0;i<d.count;i++){
                     int b=cin.get();
                     auto &v=bus.at(pos+i);
@@ -586,7 +619,7 @@ void assign_channel(Bytes &bus,bool live,bool activate,bool peer,bool probe,bool
             }
             cerr<<dec<<clocks<<" accept "<<hex<<cmd<<" L"<<int(d.level)<<" PC "<<d.pc<<endl;
         }
-        if(d.cmd==9 && issued && count<d.count && (!slow || t%5==1)){
+        if((d.cmd==9 || (tso23 && d.cmd==1)) && issued && count<d.count && (!slow || t%5==1)){
             d.data_valid=1; d.data=bus.at(pos);
         }
         d.response_ready=!slow || t%7==1;
@@ -908,7 +941,7 @@ void assign_channel(Bytes &bus,bool live,bool activate,bool peer,bool probe,bool
         if(sent){++count; ++pos; d.data_valid=0;}
         if(reply && !payload){
             if(tag) wait_tag=false;
-            else {wait_tag=(tso && phase==119) || phase>4 && d.cmd==3 && !(cluster && (phase==72 || phase==75)) &&
+            else {wait_tag=(tso23 && (phase==123 || phase==140)) || (tso && phase==119) || phase>4 && d.cmd==3 && !(cluster && (phase==72 || phase==75 || (tso23 && (phase==91 || phase==94 || phase==101 || phase==105)))) &&
                      !(enter && (tso?(phase==74 || phase==103):phase==69)); ++phase; issued=false;}
         }
         if(d.fault || d.error || d.hard_stop) throw runtime_error("assignment fault");

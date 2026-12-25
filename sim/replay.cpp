@@ -66,13 +66,15 @@ struct Bench {
         bool noop23=select52 || mode=="noop23" || mode=="noop23-late";
         bool tso=mode=="tso20" || mode=="realtso20";
         bool enter=tso || mode=="enter" || mode=="realenter";
-        bool terminal23=mode=="bsc-terminal" || mode=="realkey23"; bool poll=terminal23 || mode=="bsc-poll" || mode=="realpoll";
+        bool tso23=mode=="bsc-tso" || mode=="realtso23";
+        bool terminal23=tso23 || mode=="bsc-terminal" || mode=="realkey23";
+        bool poll=terminal23 || mode=="bsc-poll" || mode=="realpoll";
         bool cluster=poll || mode=="bsc23" || mode=="realbsc";
         bool display=enter || mode=="display" || mode=="realdisplay";
         bool lus=cluster || display || mode=="lus" || mode=="reallus";
         bool station_act=lus || mode=="actpu" || mode=="realpu";
         bool link=station_act || mode=="link20" || mode=="station20";
-        bool external=mode=="realkey23" || mode=="realpoll" || mode=="realtso20" || mode=="realenter" || mode=="realbsc" || mode=="realdisplay" || mode=="reallus" || mode=="realpu" || mode=="serial20" || mode=="station20";
+        bool external=mode=="realtso23" || mode=="realkey23" || mode=="realpoll" || mode=="realtso20" || mode=="realenter" || mode=="realbsc" || mode=="realdisplay" || mode=="reallus" || mode=="realpu" || mode=="serial20" || mode=="station20";
         bool pu=link || external || mode=="pu20";
         bool write23=pu || noop23 || mode=="write23" || mode=="write23-late";
         bool select23=write23 || mode=="select23" || mode=="select23-late";
@@ -221,7 +223,7 @@ struct Bench {
                         <<" 13728 A820 -> 1374A NCP retired through release="<<proof.ncp
                         <<" R5="<<proof.steps<<" payload="<<proof.payload<<" distinct="<<proof.unique
                         <<" status=8C 31 boundary="<<clocks<<endl;
-                    if(assignment) assign_channel(bus,live,activate,peer,probe,connected,late,select23,write23,noop23,select52,read02,act31,act09,act03,act32,act02,idle,pu,external,link,station_act,lus,display,enter,cluster,tso,poll,terminal23);
+                    if(assignment) assign_channel(bus,live,activate,peer,probe,connected,late,select23,write23,noop23,select52,read02,act31,act09,act03,act32,act02,idle,pu,external,link,station_act,lus,display,enter,cluster,tso,poll,terminal23,tso23);
                     return;
                 }
                 if(d.cmd==1){

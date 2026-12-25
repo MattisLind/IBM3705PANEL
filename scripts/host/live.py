@@ -48,6 +48,9 @@ def bridge():
             Path('terminal.bin').write_bytes(banner)
             keyboard=Path('key23.terminal').exists()
             pressed=False
+            prompt=Path('tso23.terminal')
+            keys=iter([(17,39,'7d40c5d3d6c7d6d5ffef'),(10,131,'6cffef'),
+                       (20,169,'7dc2e511c260d3d6c7d6d5ffef')])
         elif Path('terminal20.py').exists() and not peer.screen:
             terminal = sp.Popen(['python3','terminal20.py'],stdin=sp.DEVNULL,
                                 stdout=open('terminal.log','xb'),stderr=sp.STDOUT)
@@ -94,6 +97,34 @@ def bridge():
                                 time.sleep(1)
                             return
                         if sent>=328 and sys.argv[2:] in (['activate'],['connected']):
+                            if controller and data==bytes([4]) and prompt.exists():
+                                frame=exact(exact(1)[0])
+                                size=exact(1)[0]
+                                if size>5:
+                                    length,offset,key=next(keys)
+                                    screen=Path('terminal.bin').read_bytes()
+                                    if (length!=size or len(screen)!=offset or
+                                            screen!=prompt.read_bytes()[:offset]):
+                                        raise ValueError('unexpected 3271 keyboard state')
+                                    tn.sendall(bytes.fromhex(key))
+                                    with open('keys','ab') as logkeys:
+                                        logkeys.write(bytes.fromhex(key))
+                                    time.sleep(.5)
+                                line.sendall(frame[1:])
+                                reply=line.recv(size,socket.MSG_WAITALL) if size else b''
+                                with open('bsc-wire','a') as trace:
+                                    print(frame.hex(),reply.hex(),file=trace)
+                                if len(reply)!=size:
+                                    raise ValueError('short 3271 response')
+                                if frame[3]==2:
+                                    record=tn.recv(len(frame)-7,socket.MSG_WAITALL)
+                                    if record!=frame[5:-4]+bytes.fromhex('ffef'):
+                                        raise ValueError('3271 screen record')
+                                    with open('terminal.bin','ab') as screenlog:
+                                        screenlog.write(record)
+                                sys.stdout.buffer.write(reply)
+                                sys.stdout.buffer.flush()
+                                continue
                             if controller and data==bytes([3]):
                                 frame=exact(exact(1)[0])
                                 # Verilator checks the complete serial record before forwarding it.
@@ -301,7 +332,8 @@ def run(mode):
     tso = mode=='tso20'
     enter = tso or mode=='enter'
     display = enter or mode=='display'
-    key23 = mode=='bsc-terminal'
+    tso23 = mode=='bsc-tso'
+    key23 = tso23 or mode=='bsc-terminal'
     poll = key23 or mode=='bsc-poll'
     cluster = poll or mode=='bsc23'
     lus = cluster or display or mode=='lus'
@@ -355,14 +387,16 @@ def run(mode):
     variant = 'connected' if connected else mode
     program = ['build/ipl/Vipl','act02' if act02 else 'act32' if act32 else 'act03' if act03 else 'act09' if act09 else 'act31' if act31 else 'read02' if read02 else 'select52' if select52 else 'noop23' if noop23 else 'write23' if write23 else 'select23' if select23 else variant,'live']
     if pu_read:
-        program[1]='realtso20' if tso else 'realenter' if enter else 'realkey23' if key23 else 'realpoll' if poll else 'realbsc' if cluster else 'realdisplay' if display else 'reallus' if lus else 'realpu' if actpu else 'station20' if contact else 'pu20'
+        program[1]='realtso20' if tso else 'realenter' if enter else 'realtso23' if tso23 else 'realkey23' if key23 else 'realpoll' if poll else 'realbsc' if cluster else 'realdisplay' if display else 'reallus' if lus else 'realpu' if actpu else 'station20' if contact else 'pu20'
     if tso:
         shutil.copyfile(script.with_name('tso20.py'),lab/'tso20.py')
         shutil.copy2('build/tso20.turns',lab/'tso20.turns')
         (lab/'screen.req').write_bytes(b'tso20')
     elif enter:
         shutil.copy2('build/screen.req',lab/'screen.req')
-    if key23:
+    if tso23:
+        shutil.copy2('build/tso23.terminal',lab/'tso23.terminal')
+    elif key23:
         shutil.copy2('build/key23.terminal',lab/'key23.terminal')
     if poll:
         shutil.copy2('build/pu20/detail/i3271',lab/'i3271')
@@ -417,6 +451,7 @@ def check_console(path,mode,*,pu_read=False,contact=False,actpu=False,lus=False,
     events = re.findall(r'1:0660: (?:CCW=([0-9A-F]{2}), CCW count=([0-9A-F]{4})|'
                         r'Sending CCW ([0-9A-F]{2})|write adpt\(\d+\) completed. Bytes sent: (\d+)|'
                         r'(Release Lock OK))',log)
+    tso23=cluster and path.with_name('tso23.terminal').exists()
     key23=cluster and path.with_name('key23.terminal').exists()
     if mode=='activate':
         offsets=[436,483,532,581,706,841] if tenth else [436,483]
@@ -432,6 +467,8 @@ def check_console(path,mode,*,pu_read=False,contact=False,actpu=False,lus=False,
                         offsets.extend([1152] if display else [1152,1222])
             if enter:
                 offsets.extend([1219,1266,1354,1401,1448,1495,1542,1653,1742,1788,1831,2041] if tso else [1219,1271])
+            if tso23:
+                offsets.extend([1397,1460,1724,1826,1879,1929,1985,2038,2091,2141,2207])
             if key23:
                 offsets.extend([1397,1455])
             if act03:
@@ -515,6 +552,10 @@ def check_console(path,mode,*,pu_read=False,contact=False,actpu=False,lus=False,
                 sys.exit('TN3270 records differ')
         if cluster:
             reference.extend(Path('build/bsc23.reply').read_bytes())
+            if tso23:
+                reference.extend(Path('build/tso23.reply').read_bytes())
+                if path.with_name('terminal.bin').read_bytes()!=Path('build/tso23.terminal').read_bytes():
+                    sys.exit('TSO 023 screen mismatch')
             if key23:
                 reference.extend(Path('build/key23.reply').read_bytes())
                 if path.with_name('terminal.bin').read_bytes()!=Path('build/key23.terminal').read_bytes():
@@ -630,10 +671,23 @@ def check_console(path,mode,*,pu_read=False,contact=False,actpu=False,lus=False,
             wanted.append(('','','','','Release Lock OK'))
     if cluster:
         extra=[('52',1),('02',4016),('31',1),('09',58),('03',1),('32',1),('02',4016)] if key23 else []
-        for op,count in [('51',1),('09',22),('03',1),('31',1),('09',23),('03',1),('32',1),
-                         ('02',4016),('02',4016),('51',1),('09',20),('03',1)]+extra:
+        activation=[('51',1),('09',22),('03',1),('31',1),('09',23),('03',1),
+                    ('32',1),('02',4016),('02',4016),('51',1),('09',20),('03',1)]
+        attention={0,5}
+        if tso23:
+            vector=Path('build/tso23.bus').read_bytes()
+            attention={0,5,29,35,40,42,47,52,57,59,64}
+            pos=0
+            while pos<len(vector):
+                op=vector[pos:pos+1].hex().upper()
+                size=int.from_bytes(vector[pos+6:pos+8],'big')
+                extra.append((op,size))
+                pos+=8+(size if op in ('01','09') else 0)
+        for index,(op,count) in enumerate(activation+extra):
+            if index-len(activation) in attention:
+                wanted.append(('', '', '', '', 'Release Lock OK'))
             wanted.extend([(op,f'{count:04X}','','',''),('','',op,'',''),('','','','8','')])
-            if op=='09':
+            if op in ('01','09'):
                 wanted.append(('','','',str(count),''))
             wanted.append(('','','','','Release Lock OK'))
     if act31:
@@ -696,7 +750,7 @@ def check_console(path,mode,*,pu_read=False,contact=False,actpu=False,lus=False,
                 print('Hercules released post-INACT Read, IST105I L16A23 NODE NOW INACTIVE')
             else:
                 print('Hercules released Read 12, N16A and both links ACTIVE')
-            offset = 85345 if tso else 84671 if enter else 84862 if key23 else 84748 if cluster else 84531 if display else 84587 if lus else 84475 if actpu else 84413 if contact else 84455 if act02 else 84447 if act32 else 84439 if act03 else 84431 if act09 else 84405 if act31 else 84397 if read02 else 84389 if select52 else 84381 if noop23 else 84373 if write23 else 84347 if select23 else 84339
+            offset = 85345 if tso else 84671 if enter else 85710 if tso23 else 84862 if key23 else 84748 if cluster else 84531 if display else 84587 if lus else 84475 if actpu else 84413 if contact else 84455 if act02 else 84447 if act32 else 84439 if act03 else 84431 if act09 else 84405 if act31 else 84397 if read02 else 84389 if select52 else 84381 if noop23 else 84373 if write23 else 84347 if select23 else 84339
             following = incoming[offset:]
             if reactivate and (incoming[84397:84398]!=bytes([0x31]) or
                                incoming[84401:84405]!=bytes.fromhex('60000001') or

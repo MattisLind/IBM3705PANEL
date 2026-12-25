@@ -157,12 +157,26 @@ int main(int argc,char **argv){
     d.response_ready=1;
     edge();
     expect(!d.irq && !(d.flags&0x200) && !d.response_valid,"tag accepted");
+    // First CW exhausts while a Write Break still has one host byte.
     out(0x50,0x100); out(0x55,0x2000);
-    d.cmd=9; d.count=1; d.cmd_valid=1; edge(); d.cmd_valid=0; edge();
-    d.ack=1; d.rd=0x9008; edge(); d.rd=0x301; edge(); d.ack=0;
-    d.data_valid=1; edge(); d.data_valid=0; d.ack=1; edge(); d.ack=0;
-    expect(d.irq && d.residual==1 && d.control==0x2000 && d.incwar==0x104,"short chained Write");
-    out(0x54,0x4400); out(0x57,0x1a); edge();
+    d.cmd=9; d.count=2; d.cmd_valid=1; edge(); d.cmd_valid=0; edge();
+    for(unsigned i=0;i<2;i++){
+        expect(d.dma && d.addr==0x100+4*i && !d.irq,"09 chain fetch");
+        d.ack=1; d.rd=i?0x8008:0x9004; edge(); d.rd=0x301+i; edge(); d.ack=0;
+        d.data_valid=1; edge(); d.data_valid=0;
+        expect(d.dma && d.addr==(i?0x302:0x300) && d.be==1+i,"09 chain lane");
+        d.ack=1; edge(); d.ack=0;
+    }
+    expect(d.irq && d.residual==1 && d.incwar==0x108 && !(d.control&0x2000),"09 terminal stop");
+    out(0x54,0x400); out(0x57,0x1a); edge();
+    for(unsigned op:{1,9}){
+        out(0x50,0x100); out(0x55,0x2000);
+        d.cmd=op; d.count=1; d.cmd_valid=1; edge(); d.cmd_valid=0; edge();
+        d.ack=1; d.rd=0x9008; edge(); d.rd=0x301; edge(); d.ack=0;
+        d.data_valid=1; edge(); d.data_valid=0; d.ack=1; edge(); d.ack=0;
+        expect(d.irq && (d.flags&0x20) && d.residual==1 && d.control==0x2000 && d.incwar==0x104,"short chained Write");
+        out(0x54,0x4400); out(0x57,0x1a); edge();
+    }
     out(0x50,0x104); out(0x55,0x2000);
     d.cmd=9; d.count=1; d.cmd_valid=1; edge(); d.cmd_valid=0; edge();
     d.ack=1; d.rd=0xa008; edge(); d.rd=0x303; edge(); d.ack=0;

@@ -71,3 +71,22 @@ isolated environment for future measurements.
 The TSO prompt tests change only the simulation harness, host tools,
 targets and documentation. No integrated FPGA source changed for TSO.
 The SDLC estimates and isolated MAP license limitation above still apply.
+
+## Integrated 020 and 023 scanner, 2026-12-25
+
+The single `ISE_NETWORK_NONE=1 make resources` run for the integrated
+scanner is in `build/controller-real-hghv35o6`. See the console log
+`build/bsc23-AxblDHBS/route`. The staged controller, IPL, CA2, CCU
+and ros.hex compared byte for byte with the working sources. XST
+absorbed ros_word into Mram_rom (256 × 16). It estimated 4,447 slice
+LUTs, 1,269 slice registers and one block RAM/FIFO. NGDBUILD finished.
+MAP stopped with Map:258 and FLEXnet -9,57 (invalid host). Occupied
+slices, mapped utilization, period, slack and timing error count are
+unavailable. The earlier routes measure different RTL.
+
+```sh
+r=build/controller-real-hghv35o6
+for f in rtl/{controller,ipl,ca2,ccu}.v build/ros.hex; do
+    cmp "$f" "$r/$(basename "$f")" || exit 1
+done
+```

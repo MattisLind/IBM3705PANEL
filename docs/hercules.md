@@ -909,3 +909,72 @@ The guest is a preserved test result, not a running session.
 The documented Python wrapper also reproduced all 136 bytes in
 build/tso20-PF1djihT, with keyboard.py exit status zero and no packets
 dropped by the kernel. Preserve this independent guest.
+
+## BSC terminal reference, 2026-12-25
+
+Use the preserved lab only. From the repository root, with no other
+Hercules guest running, issue one of these at a time. Each launcher
+creates a fresh clone of the INITEST=NO disks, mounts the toolchain
+read-only and uses Docker with network disabled. No installation jobs
+or authentication are involved.
+
+```bash
+d=$PWD/build/bsc23-AxblDHBS
+bash "$d/slow" "$d/late"
+bash "$d/slow" "$d/key"
+bash "$d/detail2" "$d/attention"
+```
+
+The last command reproduces the successful prompt procedure. The
+instrumented detail copy traces additional channel registers through
+5F. FIX remains unset, including at the known LOR discrepancy at
+036AA. Start i3705, then i3274 and i3271 two seconds later, then the
+TN3270 client and Hercules. Allow VTAM to start before activating
+N16A. The 38-second pause was occasionally too short, producing
+IEE341I or incomplete activation. The retries use 68 seconds.
+Display L16A23 and check STATUS ACT. VARY P16A23A then T16A23A1
+six seconds later. Require both IST093I messages.
+
+The early client (bsc23-AxblDHBS) and delayed connection after
+activation (bsc23-9Va5k3Pq) displayed only the local controller
+banner. Neither produced the automatic NETSOL welcome predicted by
+the README in the observed window. An empty Enter in bsc23-7ly32ggQ
+produced INPUT NOT RECOGNIZED on row four, cursor zero. The 3271
+received the keyboard record 7D4040 and returned a general poll STX
+block with address 4040, ETX and check bytes 6776. NCP sent ACK1,
+received EOT and reported the input via Attention, 52 and Read.
+The 31, 09 (58 bytes), 03 sequence supplied the screen. Selection
+60604040 received ACK0. The ESC-prefixed STX block ended E5AC FF,
+followed by ACK1, EOT and further polling. See the connected RTL
+guest build/host/rtl-3t7jcnav. Its final Read released at 84862.
+The TN3270 bytes matched R5 and the interval after the first EOT
+included 34 SDLC RR exchanges and seven interval services.
+
+The installed BSPLIN01 has both TSO and LOGON entries. Bare LOGON
+(bsc23-tcND85TB), TSO (bsc23-M3U5qc3o) and LOGON APPLID(TSO)
+(bsc23-EB31Xydd) reached IKT00405I with three asterisks. Empty Enter
+and CLEAR repeated recovery. PA2 also repeated recovery, while PA1
+reached the TSO command line. The successful guest was
+build/bsc23-ahZCshZ9. Its three TN3270 records, including EOR, were
+
+```
+7d40c5d3d6c7d6d5ffef
+6cffef
+7dc2e511c260d3d6c7d6d5ffef
+```
+
+Send bare LOGON with Enter, press PA1 at IKT00405I, wait for LOGON
+and keyboard unlock at cursor 160, then enter bare LOGON again.
+The last screen contains IKJ56700A ENTER USERID - at position 1,
+cursor 80 and fields at 1919, 0 and 25. Stop there. No SYSREQ,
+user ID or password was supplied. The client transmits no more data.
+Decode every record with the following commands. Unprinted rows are
+blank. Offsets in dump.py are per TCP direction.
+
+```bash
+g=build/bsc23-ahZCshZ9
+python3 -B scripts/host/tso20.py "$g/terminal.bin"
+out=$(mktemp build/bsc-wire-XXXXXXXX)
+python3 build/pu20/dump.py "$g/all.pcap" >"$out"
+python3 -B scripts/host/bsc23.py "$out"
+```

@@ -167,12 +167,12 @@ module ca2 #(parameter integer STORAGE_KIB=128)(
          if(!rd[12]) control[13]<=0;
          zero_override<=rd[13]; chained<=rd[12]; residual<=rd[11:2]; pointer[17:16]<=rd[1:0];
          incwar<=incwar+2;
-         // A chained CW must leave host data for its successor.
+         // A short ordinary Write can end within a chained CW.
+         // Only fetch its successor if host data remains.
          // A short terminal Write can stop before zero override fires.
          // Count exhaustion with override needs a separate IRQ/rearm sequence.
          if(rd[15:14]!=2'b10 || (rd[13] && (rd[12] || !write_break || left>={6'b0,rd[11:2]})) || rd[11:2]==0 || left==0 ||
-            (rd[12] ? (write_break ? left>{6'b0,rd[11:2]} :
-                                 (!ordinary || left<={6'b0,rd[11:2]})) :
+            (rd[12] ? !(ordinary || write_break) || (ordinary && left=={6'b0,rd[11:2]}) :
                       left>{6'b0,rd[11:2]})) begin
            error<=1; state<=FAILED;
          end else state<=CW2;

@@ -125,11 +125,16 @@ residual zero. CA2 requests service with IN 5A at 0100. Mask 0020 in
 5C indicates an inbound CW. The channel stop bit in 55 stays clear.
 LOAD clears both the chain and inbound indicators.
 
-Only ordinary Writes support chained CWs. CA2 rejects zero counts,
-zero override, outbound CWs, chained words without remaining host
-data for a successor and terminal CWs shorter than the remaining
-host transfer. Short host transfers within a terminal CW still
-report residual and channel stop.
+Both ordinary Write and Write Break can end short in a chained
+inbound CW. Channel stop indicates a nonzero residual. For example,
+the 023 TSO branch transfers 23 bytes under 9139 at 5850, leaving
+55 bytes. The next 09 uses a new CW. A later 98-byte Write Break
+uses 78 bytes under 9139 at 5860 and 20 under 9161 at 5864. The
+second pointer comes from memory, not from an assumed contiguous
+buffer. The adapter rejects zero counts, outbound CWs for an inbound
+transfer, unsupported zero override cases, an ordinary Write ending
+exactly on a chained boundary and terminal CWs shorter than the
+remaining transfer.
 
 ## From the last block to the first level 3 release
 
@@ -521,3 +526,29 @@ NOTIFY at the channel and reproduces the first R5 capture's ordering.
 At zero delay both reached the same Read chain. The earlier live guest
 rtl-dw69rgw8 then sent the 43-byte SSCP Write before the second BIND,
 and the checker stopped before answering that Write.
+
+## Integrated BSC on 023, 2026-12-25
+
+The controller exports independent 023 CTS, bit clock enable, RTS,
+serial TX/valid and RX/tick pins. LCD C uses a separate raw serializer.
+PCF 8 requests RTS, 8/9 take PDF under CTS and PCF C drains into
+receive state 5. The shared scanner grants one owner at a time.
+The sliding LSB-first receiver delivers SYN itself, then full bytes.
+PCF 5/7 service sets SCF normal character service and PCF 7. A pending
+character survives an overrun and the receiver hunts again. Loss of
+carrier, DSR, DTR, transmission or rewriting the line's PCF clears
+receive state. No dedicated overrun indication, underrun interrupt,
+clock recovery or independent timeout circuit has been validated.
+
+The software selects the line and supplies every control character,
+address, text byte and check byte. R5 i3271_cc.c checks transmitted
+text and computes the returned block check. The independent Python
+checker starts at zero, uses reflected A001, excludes initial STX
+and includes ETX, low byte first. SDLC stuffing and FCS are bypassed
+in BSC mode. R5 proc_LIBtdata omits PCF 8's first AA. The serial EOT
+after output has **two** AA bytes, so one survives on TCP. The SIMH
+PCF 7 path supplies FF for both final and empty library returns.
+The simulation supplies one byte of marks beyond the TCP PAD.
+This is compatibility evidence, not a physical modem measurement.
+Transparent text, ETB, retries and malformed line recovery still
+need independent end-to-end coverage.
