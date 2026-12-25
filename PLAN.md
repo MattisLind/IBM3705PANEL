@@ -5,8 +5,10 @@
 The 023 branch now serves an actual simulated 3271 and TN3270 client
 with 020 still connected. Preserve 0399A/84748 as the historical
 boundary. Empty Enter reached MVS and displayed INPUT NOT RECOGNIZED.
-Both deterministic memory timings reached the userid screen exchange
-at 85710. The reference uses LOGON, PA1, LOGON. Stop on IKJ56700A.
+The live RTL guest rtl-utb5zha8 and both deterministic memory timings
+reached the userid prompt at 85710. All 213 terminal bytes matched R5.
+The live capture includes 166 simultaneous RR exchanges and 34 timer
+services after the initial BSC EOT. The reference uses LOGON, PA1, LOGON. Stop on IKJ56700A.
 No authentication is in scope. See [the reference](docs/hercules.md#bsc-terminal-reference-2026-12-25)
 and [regressions](docs/verification.md#023-terminal-2026-12-25).
 The SDLC priorities below are historical.

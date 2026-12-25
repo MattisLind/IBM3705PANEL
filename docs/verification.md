@@ -1590,3 +1590,23 @@ The strict run build/bsc23-AxblDHBS/strict/try2 reached 85710 at
 tags, INCWAR 5878 and zero control and residual. It checks 40 serial
 transmissions per timing. The earlier scratch runs under that build
 directory were diagnostic and are not release evidence.
+
+The pre-change suite and lint are in build/bsc23-AxblDHBS/pre.
+The final suite and lint passed in integrated.log in that directory.
+The saved integrated-suite runs a copy of the Makefile with the
+Verilator IPL build redirected to a separate directory. For a fresh
+run use the full root command in NEXT_AGENT.md. The live launcher
+in strict/live.py differs from scripts/host/live.py only in the
+executable path. Its replay.cpp and assignment.h match the final
+sources. See strict/live1 and the [guest](hercules.md#live-023-userid-prompt).
+Both historical check_dual.py audits still pass.
+
+The IKJ56700A reference screen has SHA-256
+`1385902f942e84436be17b48bf9d229b5c172cbcadd34f2313474d5ce04eaded`
+over the full 213-byte transcript. The pinned extractor checks all
+keyboard records, CRCs, output translations and final fields before
+replay. A different R5 run, bsc23-tcND85TB, grouped three Reads
+after 32 at 84934 where the successful reference has one. Preserve
+these separate traffic patterns. The bounded bridge accepts only the
+verified sequence. A different timing or grouping needs another
+capture and offline replay.

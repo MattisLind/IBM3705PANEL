@@ -2,9 +2,15 @@
 
 ## Start here, 2026-12-25
 
-**Current priority — TSO through the SDLC 3274 on T16A20A1.**
-Use the [TSO handover](#tso-handover) and [copyable prompt](#copyable-prompt).
-Defer the broader two-line work below until this milestone is settled.
+**BSC TSO userid prompt reached on T16A23A1. Stop before credentials.**
+The R5 guest build/bsc23-ahZCshZ9 and live Verilator guest
+build/host/rtl-utb5zha8 produced identical 213-byte TN3270 transcripts.
+LOGON, PA1, LOGON reached IKJ56700A ENTER USERID -. The 3274 stayed
+active. See [live evidence](docs/hercules.md#live-023-userid-prompt),
+[replay](docs/verification.md#023-terminal-2026-12-25) and the
+[continuation prompt](#copyable-prompt). Preserve build/bsc23-*,
+rtl-3t7jcnav, rtl-utb5zha8, rtl-34kudq29, build/tso20-*, both new
+ISE directories and all earlier experiments and evidence.
 
 Preserve the entire lab, especially build/act02, rtl-ys8jepcc,
 build/pu20 (including its private R5 captures and scratch sources),
@@ -17,7 +23,7 @@ The integrated RTL and original NCP reached IST093I for P16A20A,
 T16A20A1 and T16A20A2 in rtl-c3cm_zjp. In rtl-blv7hnml an actual
 TN3270 Enter produced the MVS UNSUPPORTED FUNCTION screen through
 the simulated 3274. In rtl-p5aq3z1e P16A23A and T16A23A1 also
-reached IST093I. Integrated replay stops at the 023 transmit request,
+reached IST093I. The historical replay-bsc23 stops at the 023 transmit request,
 0399A, offset 84748. Keep this boundary separate from the experimental
 second serializer and receiver in build/pu20/both. Preserve its live
 guest rtl-ieldeq1a. Both 3271 polls received EOT with 108 SDLC RR
@@ -25,18 +31,19 @@ exchanges between polls. Only the first EOT was shifted into RTL.
 Run `python3 -B scripts/host/check_dual.py build/host/rtl-ieldeq1a`
 and `python3 -B scripts/host/check_dual.py build/pu20/both/test`.
 
-The complete pre and post suites and lint passed in build/pu20/pre
-and build/pu20/final. Repeat before and after changes from the root
+The BSC pre and final suites and lint passed in build/bsc23-AxblDHBS/pre
+and build/bsc23-AxblDHBS/integrated.log. Repeat before and after changes from the root
 using the following command and save new logs separately.
 
 ```sh
-make check replay-smoke replay-ncp host-ncp-check replay-break replay-write replay-write2 replay-write3 replay-load replay-diagnostic replay-initest-next check-validity check-ca2 check-adapters check-initest-handoff check-initest-slice check-initest-plan replay-activate replay-peer replay-line23 replay-connected replay-select23 replay-write23 replay-noop23 replay-select52 replay-read02 replay-act31 replay-act09 replay-act03 replay-act32 replay-act02 replay-idle20 replay-enter replay-bsc23 && verilator --lint-only rtl/ipl.v rtl/ccu.v rtl/ca2.v
+make check replay-smoke replay-ncp host-ncp-check replay-break replay-write replay-write2 replay-write3 replay-load replay-diagnostic replay-initest-next check-validity check-ca2 check-adapters check-initest-handoff check-initest-slice check-initest-plan replay-activate replay-peer replay-line23 replay-connected replay-select23 replay-write23 replay-noop23 replay-select52 replay-read02 replay-act31 replay-act09 replay-act03 replay-act32 replay-act02 replay-idle20 replay-enter replay-bsc-tso replay-tso20 && verilator --lint-only rtl/ipl.v rtl/ccu.v rtl/ca2.v
 ```
 
-ISE_NETWORK_NONE=1 make resources ran once for integrated RTL.
-All staged inputs matched. XST estimated 4324 LUTs and 1220 registers.
-MAP failed license host ID validation. Do not cite old routing results
-for this design. See docs/resource-usage.md.
+Use ISE_NETWORK_NONE=1 make resources once after RTL changes.
+The final snapshot controller-real-6_gnu2uw matched all staged inputs.
+XST estimated 4453 LUTs, 1269 registers and one block RAM.
+MAP failed license host ID validation. No timing claims are available.
+Everything below except the final prompt is historical.
 
 ## Prior boundary, 2026-12-24
 
@@ -586,21 +593,16 @@ credential entry and check other traces for sensitive data too.
 ## Copyable prompt
 
 Read NEXT_AGENT.md, PLAN.md, docs/architecture.md, docs/verification.md,
-docs/hercules.md and docs/resource-usage.md. Preserve the dirty tree,
-disks, captures, guests, experiments, routes and regression logs.
-Use fresh network-none INITEST=NO copies only. Never run installation
-jobs. Follow the complete before/after suite and resource instructions
-at the top. Preserve scanner_run high, LOAD-only CPU comparison, the
-84339 connected path and independent ENTER, BSC and TSO regressions.
-
-Continue from the verified TSO userid prompt at 85345. Compare
-rtl-34kudq29 against build/tso20-IUaoBmdC. Keep the 4800 bit/s tests
-and independent FCS. Obtain an authorized account source without
-disclosing credentials. Build a private, capture-free path that also
-excludes channel, terminal, simulator and scanner traces. Verify R5
-authentication, READY or initial application, TIME and LOGOFF before
-extending RTL. Support idle CPU, scanner and timer operation. Verify
-each new deterministic transaction in fast and delayed replay from
-uninterrupted LOAD before live use. Never answer an unverified command
-or force NCP state. Defer BSC work. Report milestones separately and
-update all relevant documentation and this prompt.
+docs/hercules.md and docs/resource-usage.md. Preserve the entire lab,
+all disks, R5 profiles, sources, captures, builds and test logs. Recheck
+build/host/rtl-utb5zha8 with scripts/host/check_bsc23.py and compare
+build/bsc23-ahZCshZ9. Keep the 85710 prompt boundary. Never supply
+credentials. Use fresh network-none INITEST=NO guests only and never
+run installation jobs. Keep LOAD-only CPU comparison, scanner_run high,
+84339 connected activation and separate outage, 84748, ENTER and SDLC
+TSO tests. Run the full suite above before and after changes. Investigate
+alternate BSC response timing, error recovery, transparent mode and
+modem behavior against IBM documentation. Preserve stock R5 LOR behavior.
+Verify every new transaction offline from uninterrupted LOAD at both
+memory timings before live use. Capture unknown CCWs without answering.
+Keep peer emulation outside RTL. Report limitations and update all docs.

@@ -978,3 +978,35 @@ out=$(mktemp build/bsc-wire-XXXXXXXX)
 python3 build/pu20/dump.py "$g/all.pcap" >"$out"
 python3 -B scripts/host/bsc23.py "$out"
 ```
+
+### Live 023 userid prompt
+
+The fresh INITEST=NO guest `build/host/rtl-utb5zha8` reached IST093I
+for N16A at 19.27.37, L16A20 at 19.27.52, L16A23 at 19.27.57,
+P16A20A at 19.28.13, T16A20A1 at 19.28.30, T16A20A2 at 19.28.45,
+P16A23A at 19.28.56 and T16A23A1 at 19.29.02. The terminal reached
+IKJ56700A ENTER USERID - and stopped before credentials. Both complete
+terminal streams are 213 bytes. The live client sent 26 bytes after
+negotiation, identical to the three recorded keys. The controller
+sent the prompt to the TN3270 socket. No display was synthesized by
+the client. See terminal.bin, keys, bsc-wire, station-wire, wire,
+console.log and simulation.log. The live channel released at offset
+85710 after 113862128 clocks. Another 15 wall seconds of socket
+observation yielded no further command. The simulator had stopped at
+release, so this observation does not measure another 15 simulated seconds.
+
+From the first BSC EOT through release the live 3274 exchanged 166
+RR pairs and NCP serviced 34 interval ticks. Eight RR pairs and two
+timer services followed the last BSC transmission. All 40 BSC serial
+records matched the bridge. General poll, station selection, ACK0,
+STX/ETX, ACK1, DLE and EOT were observed. No specific poll, SOH,
+ETB, NAK, WACK, RVI or transparent text was required in this run.
+The real TCP peer supplies every response. Idle poll count and wall
+timing differ from R5. The live bridge records application bytes after
+negotiation. Use the reference pcap for the full Telnet negotiation.
+
+```bash
+python3 -B scripts/host/check_bsc23.py build/host/rtl-utb5zha8
+python3 -B scripts/host/tso20.py build/host/rtl-utb5zha8/terminal.bin
+cmp build/bsc23-ahZCshZ9/terminal.bin build/host/rtl-utb5zha8/terminal.bin
+```
