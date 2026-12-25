@@ -108,3 +108,13 @@ for f in rtl/{controller,ipl,ca2,ccu}.v build/ros.hex; do
     cmp "$f" "$r/$(basename "$f")" || exit 1
 done
 ```
+## Scanner and serial module extraction
+
+The network-isolated ISE run staged the controller, IPL, CA2, CCU,
+scanner, SDLC line, and BSC line in `build/controller-real-s808n5ky`.
+All staged source hashes and RTL comparisons passed. XST estimated
+**4,358 slice LUTs, 1,261 slice registers, 131 bonded IOBs, and one
+block RAM/FIFO**, with the bootstrap ROS inferred as block RAM.
+NGDBUILD completed. MAP stopped at Map:258 with FLEXnet -9,57, which
+leaves mapped utilization and timing unverified. The console log is in
+`build/scanner-split-zBHUUYq7/ise.log`.

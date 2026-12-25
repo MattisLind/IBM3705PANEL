@@ -275,7 +275,7 @@ installed Hercules binaries, mvs.cnf and the existing disposable-source
 DASD set. No installation job is part of these commands.
 
     make check replay-smoke replay-ncp host-ncp-check replay-break replay-write replay-write2 replay-write3
-    verilator --lint-only rtl/ipl.v rtl/ccu.v rtl/ca2.v
+    verilator --lint-only --top-module ipl rtl/*.v
     make replay-load
     docker ps
     make live-load

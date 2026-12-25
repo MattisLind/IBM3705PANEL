@@ -479,9 +479,14 @@ closing flag returning to 6. The receiver removes stuffed zeros, detects
 seven ones, and holds one event pending the scan slot. This is a subset.
 The dedicated shifters do not implement general SDF preload/readback,
 all turnaround variants, or full modem, underrun and retry behavior.
-Only 020 has serial data. The older 023 lead monitor is independent.
+The Type 2 ICW store, scan, and Level 2 service live in
+`rtl/scanner.v`. It instantiates `rtl/sdlc_line.v` for 020 and
+`rtl/bsc_line.v` for 023. Each line has independent modem leads and
+bit enables. The BSC transmitter uses the shared serializer in raw
+mode, and its receiver hunts for EBCDIC SYN before delivering bytes
+through the scanner.
 
-### Experimental second line
+### Historical second-line prototype
 
 The separate build/pu20/both/ipl.v prototype adds a second shifter
 with stuffing bypassed for LCD C. It shares the rotating scanner,

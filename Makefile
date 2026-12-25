@@ -47,10 +47,12 @@ host-ncp-start:
 host-ncp-check:
 	python3 -B scripts/host/check.py ncp
 
+IPL_RTL = rtl/ipl.v rtl/ccu.v rtl/ca2.v rtl/scanner.v rtl/sdlc_line.v rtl/bsc_line.v
+
 .PHONY: check-ipl replay-smoke replay-ncp replay-break replay-write replay-write2 replay-write3 replay-load
-build/ipl/Vipl: rtl/ipl.v rtl/ccu.v rtl/ca2.v sim/replay.cpp sim/load_check.h
+build/ipl/Vipl: $(IPL_RTL) sim/replay.cpp sim/load_check.h
 	mkdir -p build
-	verilator --cc --exe --build -j 4 --Mdir build/ipl --top-module ipl rtl/ipl.v rtl/ccu.v rtl/ca2.v $(CURDIR)/sim/replay.cpp
+	verilator --cc --exe --build -j 4 --Mdir build/ipl --top-module ipl $(IPL_RTL) $(CURDIR)/sim/replay.cpp
 
 check-ipl: reference build/ipl/Vipl
 	build/ipl/Vipl builtin
@@ -106,9 +108,9 @@ replay-initest: reference build/initest-replay/Vipl
 	python3 -B scripts/host/initest.py "$(INITEST_CAPTURE)"
 	build/initest-replay/Vipl
 
-build/initest-replay/Vipl: rtl/ipl.v rtl/ccu.v rtl/ca2.v sim/initest.cpp
+build/initest-replay/Vipl: $(IPL_RTL) sim/initest.cpp
 	mkdir -p build
-	verilator --cc --exe --build -j 4 --Mdir build/initest-replay --top-module ipl rtl/ipl.v rtl/ccu.v rtl/ca2.v $(CURDIR)/sim/initest.cpp
+	verilator --cc --exe --build -j 4 --Mdir build/initest-replay --top-module ipl $(IPL_RTL) $(CURDIR)/sim/initest.cpp
 
 .PHONY: check-validity
 check-validity:
@@ -183,8 +185,8 @@ check-storage:
 initest-records: replay-initest-more
 	python3 -B scripts/host/initest_records.py
 
-build/initest-256/Vipl: rtl/ipl.v rtl/ccu.v rtl/ca2.v sim/initest.cpp
-	verilator --cc --exe --build -j 4 -GSTORAGE_KIB=256 --Mdir build/initest-256 --top-module ipl rtl/ipl.v rtl/ccu.v rtl/ca2.v $(CURDIR)/sim/initest.cpp
+build/initest-256/Vipl: $(IPL_RTL) sim/initest.cpp
+	verilator --cc --exe --build -j 4 -GSTORAGE_KIB=256 --Mdir build/initest-256 --top-module ipl $(IPL_RTL) $(CURDIR)/sim/initest.cpp
 
 replay-initest-256: replay-initest-more build/initest-256/Vipl
 	build/initest-256/Vipl more
@@ -398,7 +400,7 @@ build/ipl/Vipl: sim/sdlc.h
 check: check-sdlc
 check-sdlc:
 	mkdir -p build
-	iverilog -g2012 -s sdlc_tb -o build/sdlc-test rtl/ipl.v sim/sdlc_tb.v
+	iverilog -g2012 -s sdlc_tb -o build/sdlc-test rtl/sdlc_line.v sim/sdlc_tb.v
 	vvp build/sdlc-test
 
 replay-link20: replay-pu20
@@ -457,7 +459,7 @@ live-tso20: replay-tso20
 check: check-bsc
 check-bsc:
 	mkdir -p build
-	iverilog -g2012 -s bsc_tb -o build/bsc-test rtl/ipl.v sim/bsc_tb.v
+	iverilog -g2012 -s bsc_tb -o build/bsc-test rtl/bsc_line.v sim/bsc_tb.v
 	vvp build/bsc-test
 	python3 -B scripts/host/bsc23.py
 

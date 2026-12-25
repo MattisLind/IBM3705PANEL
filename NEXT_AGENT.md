@@ -36,7 +36,7 @@ and build/bsc23-AxblDHBS/integrated.log. Repeat before and after changes from th
 using the following command and save new logs separately.
 
 ```sh
-make check replay-smoke replay-ncp host-ncp-check replay-break replay-write replay-write2 replay-write3 replay-load replay-diagnostic replay-initest-next check-validity check-ca2 check-adapters check-initest-handoff check-initest-slice check-initest-plan replay-activate replay-peer replay-line23 replay-connected replay-select23 replay-write23 replay-noop23 replay-select52 replay-read02 replay-act31 replay-act09 replay-act03 replay-act32 replay-act02 replay-idle20 replay-enter replay-bsc-tso replay-tso20 && verilator --lint-only rtl/ipl.v rtl/ccu.v rtl/ca2.v
+make check replay-smoke replay-ncp host-ncp-check replay-break replay-write replay-write2 replay-write3 replay-load replay-diagnostic replay-initest-next check-validity check-ca2 check-adapters check-initest-handoff check-initest-slice check-initest-plan replay-activate replay-peer replay-line23 replay-connected replay-select23 replay-write23 replay-noop23 replay-select52 replay-read02 replay-act31 replay-act09 replay-act03 replay-act32 replay-act02 replay-idle20 replay-enter replay-bsc-tso replay-tso20 && verilator --lint-only --top-module ipl rtl/*.v
 ```
 
 Use ISE_NETWORK_NONE=1 make resources once after RTL changes.
@@ -361,7 +361,7 @@ Record resource use and timing alongside the existing reports.
 
       make check replay-smoke replay-ncp host-ncp-check replay-break replay-write replay-write2 replay-write3 replay-load
       make replay-diagnostic replay-initest-next check-validity
-      verilator --lint-only rtl/ipl.v rtl/ccu.v rtl/ca2.v
+      verilator --lint-only --top-module ipl rtl/*.v
 
   Keep make check independent of private MVS data. Give clear errors
   for missing prerequisites.

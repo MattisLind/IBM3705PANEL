@@ -12,7 +12,8 @@ out=Path(tempfile.mkdtemp(prefix=top+'-real-',dir='build')).resolve()
 print(out,flush=True)
 files=['rtl/ccu.v','scripts/ise.sh','build/ros.hex']
 if top=='controller':
-    files.extend(['rtl/ca2.v','rtl/ipl.v','rtl/controller.v'])
+    files.extend(['rtl/ca2.v','rtl/ipl.v','rtl/controller.v','rtl/scanner.v',
+                  'rtl/sdlc_line.v','rtl/bsc_line.v'])
 with (out/'sources.sha256').open('w') as log:
     for name in files:
         dest=out/Path(name).name
