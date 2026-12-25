@@ -20,6 +20,8 @@ with (out/'sources.sha256').open('w') as log:
         print(hashlib.sha256(dest.read_bytes()).hexdigest(),dest.name,file=log)
 args=['docker','run','--rm','--platform','linux/amd64','--pull=never',
       '-v',str(out)+':/work','-w','/work','--entrypoint','/bin/bash','-e','TOP='+top]
+if os.getenv('ISE_NETWORK_NONE')=='1':
+    args.extend(['--network','none'])
 if get('ISE_LICENSE_MAC'):
     args+=['--mac-address',get('ISE_LICENSE_MAC')]
 if get('ISE_CONTAINER_LICENSE_FILE'):

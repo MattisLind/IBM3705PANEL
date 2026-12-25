@@ -912,3 +912,617 @@ before the stop IRQ gives IN 55 = 0161. Leaving it asserted gave
 5850. The final Write uses 9139 3DAE. At 1402015/3913093 the
 bench verifies 785 post-load reply bytes, ten tags, INCWAR 5854,
 control 2000 and residual 003C. Input ends at 84450.
+
+### Line 23 pending status in stock R5
+
+[Isolated runs](hercules.md#isolated-r5-line-23-reproduction) overturn
+the missing-interrupt hypothesis for stock R5. The previous section
+still describes the RTL injection. In the stock reproduction E8
+**does not survive at 058B5**. The first attempt gets Set Mode service,
+03742 writes F4, and 03816 saves F4 at 058AE. The retry never executes
+037AC. See build/setmode/bothLOR/events and the CMDC and timer listings
+in the preserved assembly output.
+
+| Point | Stock R5 | RTL and selector-corrected behavior |
+| --- | --- | --- |
+| First Disable, L2 036AA | 05F8 shifts 036AC to 01B56, stale Rfld=0 skips flag update, C stays 1 | Destination R5, even source, C becomes 0 |
+| 036AC BCL | Taken to 036BA DTRCKMD, 036CE restores F4 and 036D4 writes it | Falls through 036AE, 036B4 writes disconnected 9C |
+| Ending status | Timer 097FA writes E8 into CCBEND1 low at 058B7 | Disconnected 9C available for next command |
+| Retry 03680/03682 | R5 low E8 fails comparison with 9C, 03684 branches to INITDISC | Equal, branch to 0368C DDECODE and on to CONNECT |
+
+This is the stale [LOR selector](instruction-set.md) already corrected
+in the generated load comparator. CMDC statements 8591–8596 test the
+low bit of the L2 entry via the IAR. The mistaken DTR path changes the
+timer command (8609–8613). Timer statements 3951 and 3954 generate
+adapter check E8. 03D60 loads ending status, 03D64 clears it, 035EE
+puts it back. The first report still uses saved F4 at 03642. On retry
+03D80 clears the pending word with E8 already in R5. Statements
+8548–8550 therefore force another disconnect. 03592 stores 9C at
+058B5, 035A0 requests PCF F, and the same LOR error recurs. 097FA
+again sets E8 at 058B7. 035FE XORs E8 with 9C to get 74, 0363A adds
+the 06 status bits and 03606 reverses the XOR. 04250 writes 06E8
+at 05882 while 058AE still holds F4. The injected replay instead
+requires 058AE to hold E8 for this report.
+
+The first demonstrated flag divergence in this sequence is the
+first Disable on 23, before Read 10. The normal connected RTL control
+fails at response offset 635 (40 versus 50) with 0, 29 or 1592 extra
+idle ticks inserted **after Read 11** in build/setmode/gap{0,29,1592}.
+These are sensitivity tests, not a reconstruction of host timing.
+Without carrier the earlier control fails at 671. Keep both separate
+from the outage regression. No evidence supports suppressing service
+or emulating the stale selector in hardware.
+
+The public CCU vector checks LOR R5,R0 with carry initially set and
+the following BCL. Activation checks the two Disable stores, LOR
+flags and the retry branch on uninterrupted LOAD. The full required
+suite and lint passed before and after the bench changes in
+build/setmode/pre and final. Read 11 remains 1329171/3742384 and
+the injected final Attention remains 1402015/3913093. No RTL changed,
+so the previous integrated block RAM route remains applicable.
+
+### Healthy connected Read 12, 2026-12-24
+
+Run `make replay-connected`. Both variants start at LOAD, end CPU
+comparison at load release, check the unchanged host prefix and
+stop after the status handshake at bus offset 84339. Expected bytes
+come from Read 11 with the two changes measured in
+[corrected R5](hercules.md#corrected-r5-terminal-read-12-2026-12-24).
+All 44 bytes and 0D match. At release the bench requires 657 reply
+bytes, eight tags, INCWAR 5874, control 2000, zero residual and both
+DTRs high. The original outage replay retains the chained response.
+
+| DSR model | Read 11 fast / stalled | Read 12 fast / stalled | L2 services 20 / 23 on retry |
+|---|---|---|---|
+| Follows DTR | 1329171 / 3742384 | 1337856 / 3763713 | 2 / 2 |
+| After fifth IN 44 per line | 1329381 / 3742867 | 1338198 / 3764497 | 6 / 5 |
+
+The delay is a controlled input, independent of R5 wall time.
+In both variants IN 40 selects 0840 on 20 and 0846 on 23.
+IN 44 reads 4020 then 4A20. With immediate DSR the PCF 2 completion
+advances to 4. With delayed DSR, NCP clears PCF after accepting
+carrier and programs 4 at 038AE or 037FE. Before the RTL change
+these writes produced no service even with DSR held low (scratch
+d25). The reply alone could not detect the missing service.
+
+In late-dsr, 20 returns four more 4A00 snapshots. PCF 4 falls back
+to 2, then L2 writes 5 at 01050 after PCF 2 service. PCF 5 falls
+back again and PCF 2 samples high DSR. On 23 there are three more
+4A20 snapshots. L2 writes 5 at 025C2 after each monitor request.
+Raising DSR after the fifth snapshot leaves 5 quiet. The independent
+public adapter sweep checks PCF 2, 4 and 5 on each line with all
+four lead combinations, both memory timings and an absent-CSB case.
+
+The full before/after suite and lint passed (build/read12/pre and
+post). The single integrated block RAM ROS route controller-real-0sb28y35
+used 1273 slices, 3885 LUTs, 1127 registers and two RAMB8BWERs.
+Minimum period was 16.092 ns with zero timing errors. Staged sources
+and effective ROS matched (build/read12/audit).
+
+### Connected live checks, 2026-12-24
+
+The connected input now ends exactly at 84339. Its suffix starts at
+83774 because the first 31 header is already in the LOAD input.
+The previous buffer held eight extra unused bytes. The live bench
+consumes the real header at 84223 before issuing the retry. Only
+live-activate skips it and returns there. CPU comparison ends at
+load release. The connected run keeps scanner_run high throughout.
+
+In build/live12/run the 31 boundary was 1217091. Read 10, 11 and 12
+released at 1320541, 1329179 and 1337864. These are eight clocks
+later than fast replay by Read 10. The wire checker verifies 657
+post-load bytes and eight Attention offsets, including 890 and 939
+in the full reply stream. Console checks include consecutive device
+events through release and ordered VTAM messages for both retries.
+
+| Line | IN 40 owner and clocks | IN 44 clocks |
+|---|---|---|
+| 20 | 0840 at 1323713 and 1323843 | 1323719 and 1323849 |
+| 23 | 0846 at 1332256 and 1332373 | 1332262 and 1332379 |
+
+Both owners saw 4020 then 4A20 with DSR high on every sample.
+The immediate and delayed offline clocks and L2 counts above held.
+
+The full suite including lint passed in build/live12/pre and post2.
+The first post run failed linking check-validity after a missing
+Vca2 archive dependency file. The unchanged target passed on rerun.
+No RTL changed in this step, so the read12 route remains applicable.
+
+## INACT selection from LOAD, 2026-12-24
+
+`make replay-select23` retains the passive checkpoint and appends
+only the eight-byte selection observed in rtl-d7uky1_l. The live
+bench compares all fields except the three unset address bytes.
+The stock continuation is truncated at 84339 before this append.
+Each row starts with LOAD and ends CPU comparison at load release.
+The scanner runs continuously. The existing L2 checks require 0840
+for 20 and 0846 for 23, including the low DSR samples in late mode.
+
+| DSR | Memory stalls | Read 12 release | Accept 51 | Release 51 |
+|---|---|---:|---:|---:|
+| Immediate | No | 1337856 | 1337876 | 1338052 |
+| Immediate | Yes | 3763713 | 3763736 | 3764175 |
+| Late | No | 1338198 | 1338218 | 1338394 |
+| Late | Yes | 3764497 | 3764519 | 3764938 |
+
+L3 reads 7F and 77, writes 0008 to 57 and reads 2101, 0008
+and 5100 from 55, 5C and 5A. PC 07090 sets INCWAR to 5874.
+OUT 55, 54 and 57 supply 2000, 0400 and 0018. Selection returns
+0C alone, with zero residual, no DMA, 658 post-load reply bytes
+and eight tags in total. See build/inact51/test.
+
+Live rtl-fn33dzhe repeated the L2 clocks and high DSR values in
+the preceding table for build/live12/run. Read 12 released at
+1337864. Selection ran from 1337884 to release at 1338060.
+[Console and next input](hercules.md#l16a23-inactivation-selection-2026-12-24)
+agree through the 18-byte transfer to the socket. The checker
+compares the next header with the console. Payload length was
+verified separately. Copies with a changed 51 count, missing lock
+release or changed 09 count were rejected (build/inact51/negative).
+Full baseline and final suites with lint passed in build/inact51/pre
+and post, including replay-select23 in post. No RTL changed.
+
+## L16A23 INACT write from LOAD, 2026-12-24
+
+`make replay-write23` retains replay-select23 and checks the wire
+and console of rtl-fn33dzhe. It extracts only [84347,84373) into
+ignored build/inact23.bus. The 09 header has 60 40 and count 0012.
+The checker pins the digest of [84355,84373) and ignores the three
+unset address bytes. In build/inact09/negative, changing the opcode,
+flags, count or any payload byte and truncating the frame failed.
+
+Each run starts from LOAD. The independent CPU comparison ends at
+load release. The connected prefix keeps scanner_run high, checks
+L2 owners 0840 then 0846 and samples DSR. Late DSR rises after five
+IN 44 reads per line. Both leads remain up at 09 release. No stock
+chained Read enters this path.
+
+| DSR | Stalls | Accept 09 | Release 09 |
+|---|---|---:|---:|
+| Immediate | No | 1338052 | 1340232 |
+| Immediate | Yes | 3764175 | 3769698 |
+| Late | No | 1338394 | 1340574 |
+| Late | Yes | 3764938 | 3770475 |
+
+At 05874 the CW A139/3ACE supplies 78 bytes of capacity. The bench
+checks both fetches, all 18 DMA lanes, addresses and residuals, and
+memory [13ACE,13AE0) at L3 interrupt service. After IN 7F, IN 77
+and OUT 57, IN 55 reads 0161 with zero override cleared. IN 5C,
+50 and 52 return 0220, 5878 and 003C. OUT 54 and 57 supply 0400
+and 001A. Status 0C alone brings the post-load totals to 659 bus
+bytes and eight tags. Control is zero at release. See build/inact09/test.
+
+The full suites and lint passed in build/inact09/pre and post,
+including replay-select23 in both and replay-write23 in post.
+Only the bench and host tooling changed for this step. No RTL
+change or new route. See [live results](hercules.md#l16a23-inact-write-2026-12-24).
+
+## L16A23 INACT 03 from LOAD, 2026-12-24
+
+Run `make replay-noop23` with the replay-write23 prerequisites and
+build/host/rtl-0kscvo75/{wire,console.log}. The extractor checks the
+prior replies, tags, console releases and 09 payload before taking
+[84373,84381) into ignored build/noop23.bus. The opcode is 03, the
+two fields after the unset address are 00 40 and the count is 0001.
+The preceding 09 memory comparison ends at 84373. The connected
+prefix ends Read 12 at 0D and excludes the stock chained Read.
+CPU comparison ends at load release. scanner_run stays high.
+
+| DSR | Stalls | Accept 03 | Release 03 | Release Attention |
+|---|---|---:|---:|---:|
+| Immediate | No | 1340232 | 1340234 | 1362703 |
+| Immediate | Yes | 3769698 | 3769705 | 3821883 |
+| Late | No | 1340574 | 1340576 | 1363045 |
+| Late | Yes | 3770475 | 3770482 | 3822639 |
+
+03 returns only 0C. There is no DMA. INCWAR 5878, pointer 13AE0
+and residual 003C survive both releases. Post-load bus bytes stay
+at 660 while tags advance from eight to nine. After the activation
+owners 0840 and 0846, the Disable service reads 0846 on L2 IN 40
+and 41FE on IN 44. DSR stays high on 20. DTR and simulated DSR
+are low on 23. At 036AA the LOR clears carry and zero. The store
+at 036B4 leaves 9C at 058B5. L2 writes 41FE to 44. L3 OUT 57
+0088 precedes IN 77 0008, IN 55 0801, OUT 55 0200 and OUT 57
+0018. The adapter sends tag 80 and clears control on release.
+See build/inact03/test. Stock R5 at 036AA and the scanner outage
+through 84450 remain separate experiments.
+
+Full suites and lint passed in build/inact03/pre and post, including
+replay-select23 and replay-write23 in both and replay-noop23 in post.
+In build/inact03/negative, truncated or altered 03 fields, changed
+status or tag, and missing Attention or tag release failed validation.
+Only bench and host tooling changed for this step. No RTL change or route.
+
+## L16A23 INACT 52 from LOAD, 2026-12-24
+
+Run `make replay-select52` with the replay-noop23 prerequisites and
+build/host/rtl-1i8eej8c/{wire,console.log}. The extractor checks the
+preceding replies, Attention offsets and Hercules events, requires
+84389 input bytes and copies only [84381,84389) to build/select52.bus.
+The header is 52 with fields 60 00 and count 0001. Live comparison
+ignores the three unused address bytes. The connected input ends
+Read 12 at 84339 before appending the INACT commands.
+
+| DSR | Stalls | Accept 52 | Release 52 |
+|---|---|---:|---:|
+| Immediate | No | 1362722 | 1363379 |
+| Immediate | Yes | 3821907 | 3823570 |
+| Late | No | 1363064 | 1363721 |
+| Late | Yes | 3822661 | 3824340 |
+
+Each run starts at LOAD. CPU comparison ends at load release.
+scanner_run remains high. L2 owners 0840 and 0846 serve the retries.
+The Disable reads 0846 and 41FE with line 23 DSR low. Line 20 DSR
+stays high and line 23 DTR and DSR stay low through 52 release.
+
+After Attention, L3 reads 7F=0000 and 77=0008, writes 57=0008,
+then reads 55=0101, 5C=0008 and 5A=5200. OUT 7E and 7F each carry
+0030. OUT 51 sets OUTCWAR to 4C48 and OUT 55 sets control to 1000.
+OUT 54=0400 and OUT 57=0018 produce status 0C without DMA. INCWAR
+5878, pointer 13AE0 and residual 003C survive. The post-load totals
+are 661 bus bytes and nine tags. See build/inact52/test and negative.
+Truncated or altered command, flags or count and missing tag release,
+CCW or send events failed validation. Stock R5 at 036AA and the
+injected outage through 84450 remain separate.
+
+Full suites and lint passed in build/inact52/pre and post. Both
+included replay-select23, replay-write23 and replay-noop23. Post
+also included replay-select52. No RTL change or route.
+
+## L16A23 INACT Read from LOAD, 2026-12-24
+
+`make replay-read02` validates rtl-o2fm0ro1 through 52 release and
+extracts only [84389,84397), 02 with fields 60 40 and count 0FB0.
+The connected path truncates the stock input at 84339. The earlier
+stock R5 divergence at 036AA and injected outage through 84450 remain
+separate. CPU comparison ends at LOAD release. The scanner stays on.
+L2 checks cover 0840 and 0846 on retry and 0846 with 41FE on Disable.
+Line 20 retains DSR while line 23 DTR and DSR remain low through Read.
+
+| DSR | Stalls | Accept 02 | Release 02 |
+|---|---|---:|---:|
+| Immediate | No | 1363379 | 1363611 |
+| Immediate | Yes | 3823570 | 3824228 |
+| Late | No | 1363721 | 1363953 |
+| Late | Yes | 3824340 | 3825005 |
+
+The 48 DMA reads include CW 1070/4C35 at 4C48, 28 bytes starting
+on the odd lane, CW 4041/3ACE at 4C4C and 16 bytes at 13ACE.
+The replay checks addresses, lanes, residuals and every response.
+The expected report comes from the Read 12 template with changes at
+zero-based indices 26, 35 and 43 observed in the offline RTL probe.
+This is a regression expectation, with live VTAM providing the independent
+check. L3 reads 7F=0000 and 77=0008, writes 57=0008, reads 55=0101,
+5C=2080 and 51=4C50, then writes 54=0500 and 57=0018. Terminal 0D
+leaves INCWAR 5878, pointer 13ADE, zero control and residual, 706
+post-load bus bytes and nine tags.
+
+See build/inact02/test and negative for the four runs and rejection of
+truncated or altered headers and missing Hercules events. Full suites
+and lint passed in pre and post including replay-select23, replay-write23,
+replay-noop23 and replay-select52. Post adds replay-read02. No RTL
+changed, so no route was run.
+
+## L16A23 ACT selection from LOAD, 2026-12-24
+
+`make replay-act31` validates the console and wire of rtl-9pl99qj7,
+then extracts only [84397,84405). The three unset address bytes are
+ignored. This is the connected prefix through the INACT report, with
+no stock chained Read. CPU comparison ends at LOAD release. The
+scanner runs throughout, with existing L2 owner checks for 0840 and
+0846, including Disable on 0846 with ICW 41FE. After the Read,
+wait for 16 quiet clocks before selection, without interval ticks.
+
+| DSR | Memory stalls | Accept 31 | Release 0C |
+| --- | --- | ---: | ---: |
+| Immediate | No | 1363631 | 1363803 |
+| Immediate | Yes | 3824254 | 3824669 |
+| Late | No | 1363973 | 1364145 |
+| Late | Yes | 3825034 | 3825467 |
+
+L3 reads 7F=0000 and 77=0008, writes 57=0008, reads 55=0101,
+5C=0008 and 5A=3100, then writes 50=5850 from R5, 55=2000,
+54=0400 and 57=0018. No DMA or L2 service during selection.
+Pointer 13ADE and zero residual persist. Line 20 retains DTR and
+DSR, line 23 has neither. Totals are 707 post-load bus bytes and
+nine tags. See build/react23/test and negative for all four runs
+and rejection of changed opcode, flags, count, truncation and
+missing console events on copies.
+
+Full before and after suites and lint passed in build/react23/pre
+and post. Post adds replay-act31. No RTL change or route.
+
+An isolated offline probe of the next 09 from rtl-pc0j1p7q is in
+build/react23/write.py and check09. The first run (offline09)
+incorrectly expected zero control. RTL retained 2000, with OUT 57
+equal to 001A. Checking that observed state, all 18 bytes at 13CF6,
+pointer 13D08, residual 003C, INCWAR 5854 and 0C passed at 1364664,
+3826916, 1365006 and 3827651 in table order. This exploratory
+check has no live write confirmation or per-cycle DMA assertions.
+
+## L16A23 ACT Write from LOAD, 2026-12-24
+
+`make replay-act09` checks the console and both streams of rtl-pc0j1p7q
+through ACT 31 release, then extracts [84405,84431). The frame matched
+build/react23/write.bus byte for byte. Copies with changed opcode,
+flags or count, truncated payload, or missing console events failed
+(build/act09/negative). CPU comparison ends at LOAD release. The
+connected run keeps scanner_run high and checks L2 owners 0840 and
+0846 with immediate DSR or five low IN 44 samples per line.
+
+| DSR | Memory stalls | ACT 09 accepted | 0C | Released |
+|---|---|---:|---:|---:|
+| Immediate | No | 1363803 | 1364663 | 1364664 |
+| Immediate | Yes | 3824669 | 3826915 | 3826916 |
+| Late | No | 1364145 | 1365005 | 1365006 |
+| Late | Yes | 3825467 | 3827650 | 3827651 |
+
+Each run checks both CW reads at 5850 and 5852 (9139/3CF6), then
+18 acknowledged writes with alternating high and low lanes, pointer,
+residual and payload. Storage 13CF6–13D07 matches at IRQ service and
+release. L3 reads 7F=0000 and 77=0008, writes 57=0008, reads
+55=2161, 5C=0220, 50=5854 and 52=003C, then writes 7D=8A40,
+7E=0050, 7F=0050, 54=0400 and 57=001A. The status has no payload
+or tag. Pointer is 13D08, INCWAR 5854, residual 003C and control
+2000. Totals are 708 post-load bus bytes and nine tags. No L2
+service occurs during this Write. See build/act09/test.
+
+The full suites and lint passed in build/act09/pre and post. Post
+adds replay-act09. The live checker rejected altered status and
+missing releases, commands and console events on copies of the fresh
+guest logs (build/act09/live-negative). No RTL change or route.
+
+## L16A23 ACT 03 from LOAD, 2026-12-24
+
+`make replay-act03` validates rtl-as8o0t6w through ACT Write
+release and extracts only [84431,84439). The 03 has flags 00/40
+and count 0001. Altered opcode, flags, count, truncation and missing
+console events were rejected on copies (build/act03/negative).
+Each run starts at LOAD with CPU comparison ending at load release.
+The connected path keeps scanner_run high throughout.
+
+| DSR | Memory stalls | Accepted | 0C | Released | Attention 80 | Released |
+|---|---|---:|---:|---:|---:|---:|
+| Immediate | No | 1364664 | 1364665 | 1364666 | 1371406 | 1371407 |
+| Immediate | Yes | 3826916 | 3826922 | 3826923 | 3843183 | 3843184 |
+| Late | No | 1365006 | 1365007 | 1365008 | 1371880 | 1371881 |
+| Late | Yes | 3827651 | 3827657 | 3827658 | 3844254 | 3844255 |
+
+03 returns automatic status without DMA or a fresh channel IRQ.
+Line 20 holds DTR and DSR high. Both leads on 23 are low at 03
+release. L3 selects 0846 at 02CC4, 02EF8, 037BE, 037F0 and 041CC.
+Each L2 IN 40 returns 0846 with DTR high. IN 44 returns 4020 then
+4A20. Immediate DSR gives two pairs. Late DSR stays low for five
+pairs, including three more 4A20 reads, then rises.
+
+With both leads high, L3 writes 57=0088, 7E=5B20, 7F=5B20
+and 77=0040. It reads 7F=0000 and 77=0008, writes 57=0008,
+reads 55=2801 and writes 55=0200 then 57=0018. Control goes
+from 2000 to 2200 during Attention and returns to 2000 after
+release. Both releases preserve INCWAR 5854, pointer 13D08 and
+residual 003C. Totals are 709 post-load bus bytes and ten tags.
+See build/act03/test.
+
+Both full regression suites and Verilator lint passed in
+build/act03/pre and post. Post adds replay-act03. Altered bus
+status, tag, command, releases and operator events failed validation
+on guest log copies (build/act03/live-negative). No RTL changed
+in this step, so no additional route was run.
+
+## L16A23 ACT 32 from LOAD, 2026-12-24
+
+Run `make replay-act32`. The extractor checks the preceding
+conversation in rtl-grssypdw and takes only [84439,84447).
+CPU comparison ends at LOAD release. The scanner runs throughout.
+The existing owner checks cover line 20 and the re-enabled 0846
+owner on line 23, including four or ten L2 input operations before
+Attention release. The selection check requires both pairs of
+leads high, no DMA, ordered L3 interrupt service and one untagged
+0C. Release leaves control 3000, INCWAR 5854, pointer 13D08,
+residual 003C, 710 post-load bus bytes and ten tags.
+
+| DSR | Stalls | Accept | Status | Release |
+|---|---|---:|---:|---:|
+| Immediate | No | 1371426 | 1372078 | 1372079 |
+| Immediate | Yes | 3843209 | 3844940 | 3844941 |
+| Delayed | No | 1371900 | 1372552 | 1372553 |
+| Delayed | Yes | 3844274 | 3845969 | 3845970 |
+
+Both full suites and lint passed in build/act32/pre and post.
+Post adds replay-act32. No RTL changed or route was needed.
+
+## L16A23 ACT Read from LOAD, 2026-12-24
+
+Run `make replay-act02`. After validating rtl-29zu8n57 through
+ACT 32 release, the extractor takes only [84447,84455), 02 with
+flags 60/40 and count 0FB0. The three unused address bytes vary.
+The connected path trims the old input at 84339. Neither the stock
+chained Read nor the scanner outage supplies this command. CPU
+comparison stops at LOAD release. Scanner owner checks cover 0840
+and 0846, including the fresh 0846 service before ACT Attention.
+Both lines hold DTR and simulated DSR high during the Read.
+
+The bench checks 48 acknowledged DMA reads including four CW
+halfwords, each payload pointer, byte lane and residual, then all
+44 reply bytes against the Read 12 report with indices 25–26
+set to 3C F6 and index 35 set to 09. The interrupt follows the
+payload. L3 reads 7F=0000 and 77=0008, writes 57=0008, reads
+55=2101, 5C=2080 and 51=4C50, then writes 54=0500 and 57=0018.
+Untagged 0D ends the transfer at 755 post-load reply bytes and
+ten tags. Release leaves no IRQ, residual or queued response.
+
+| DSR | Stalls | Accept | Status | Release |
+|---|---|---:|---:|---:|
+| Immediate | No | 1372079 | 1372310 | 1372311 |
+| Immediate | Yes | 3844941 | 3845612 | 3845613 |
+| Delayed | No | 1372553 | 1372784 | 1372785 |
+| Delayed | Yes | 3845970 | 3846648 | 3846649 |
+
+See build/act02/test for the four runs.
+
+Both full regression suites and Verilator lint passed. See
+build/act02/pre and post. Post includes replay-act02. No RTL
+changed, so the existing integrated block RAM ROS route applies.
+
+## Interface 020 and station replay, 2026-12-25
+
+The unmodified LOAD and connected retries remain the common prefix.
+Run `make check` (now also needs iverilog and vvp) for public vectors.
+The new tests exercise stalled LH and OUT CRC operands, reset, serial
+flags, a data 7E, stuffing across octets, missing clock enable, abort,
+pending event hold, overrun and reset/restart. Run these private tests
+with the same prerequisites as replay-connected.
+
+| Target | Verified boundary |
+|---|---|
+| replay-idle20 | 5,100,000 idle clocks after 84339, two timer acknowledgements at 09A12 |
+| replay-pu20 | 84397, autonomous SNRM and 19 RR exchanges to Attention |
+| replay-link20 | 84413, 47-byte contact Read, 0D |
+| replay-actpu | 84475, 61-byte ACTPU Read, 0D |
+| replay-lus | 84531 and 84587, two 65-byte ACTLU Reads, 0D |
+
+The PU request branches directly at 84339. Its sequence is 8 after
+the two line retries, versus 6 when R5 peers start before N16A.
+The contact report uses buffer 1408E and sequence 3. The next three
+reports use 140EA, 14146 and 141A2. These are bounded test expectations,
+never deposits or overrides. Fast and delayed release clocks for the
+two LU Reads are 21355007/23804426 and 28855011/31304499.
+All CPU trace comparison stops at LOAD release. After that, assertions
+check the running hardware and its I/O. No scanner outage is injected.
+
+The PU test compresses quiescent waits up to the first PCF 8 request.
+Then the timer runs every 2,500,000 controller clocks, independent of
+host input. A synchronous enable every 2604 clocks models approximately
+9600 bit/s. ACTPU and LU tests use 5208 clocks, approximately 4800
+bit/s. These are controlled clock choices. Replaying ACTPU at 9600
+in build/pu20/actpu/test2 continued RR 11 to timeout without the
+I frame. At 4800 the I frame and response pass. The timing dependency
+remains open. The C++ peer independently decodes flags, checks stuffing
+and residue and encodes replies. It restricts exchanges to the observed
+set. The external mode uses actual 3274 responses and checks them
+against that set before generating serial bits. No peer logic is in RTL.
+
+Run `make peer20` for the real 3274 without MVS, then use live targets
+only after successful replay. The live bridge waits for a verified
+channel frame at scheduled command boundaries. Serial service continues
+through Attention without host input. The CPU still pauses during
+blocking peer exchanges and scheduled channel reads. This is bounded
+simulated time, without wall-clock line-rate guarantees.
+
+### Keyboard and BSC continuation
+
+Run `make replay-display replay-enter replay-bsc23`. Display stops at
+84531, after the powered ACTLU. For the other two cases stations.py
+validates SHA-256 and TCP order in the private enter and detail pcaps,
+selects the relevant channel records and adjusts the expected buffer
+addresses for the connected branch. Without these captures only the
+public tests are portable. The integrated BSC boundary is the write
+of 00C8 at 0399A, with 1,069 response bytes and 13 tags. Keyboard
+uses Attention, 52/02, 31/09/03, 51/09/03, Attention and 32/02.
+The final response ends at 84671 with 986 response bytes and 14 tags.
+Its 41-byte Read ends at INCWAR 5860, status 0D, zero residual and
+control 2000. Both branches retain LOAD reset and delayed-memory runs.
+The line adapter validates the three-frame keyboard response against
+the original R5 bytes after checking each actual serial FCS.
+
+### Two-line prototype outside the FPGA source set
+
+Preserve build/pu20/btx, brx and both. In btx the two serial records
+were decoded LSB first on valid strobes before the active edge. The
+first diagnostic in bsc sampled after the edge and lost the first bit.
+The btx/peer/probe.py loopback test removed the leading AA, passed the
+two records to i3271 and received 323237FF. In brx and both the first
+five Level 2 OUT 44 services after turnaround were 025B6 (4A32),
+02654 (4A32 and 4A37) and 0268C (4AFF twice), then 023E6 OUT 45
+25C5. These match the detail/events sequence at 23:23:08.755 through
+.761 UTC. The final FF is a simulation assumption. The strict offline
+build in both/test checks initial EOT, GPOLL and another GPOLL at
+29075767/29450713/84228484 and 31543671/31918937/86680771.
+The delay from first to second poll is about 2.19 seconds at 25 MHz.
+
+Rebuild in a new directory without replacing any evidence. The scratch
+driver requires the project root and the original private vectors.
+Use the preserved live.py only for this prototype. Its binary path
+is fixed, so the following substitutes the fresh path.
+
+```sh
+set -eu
+make replay-bsc23
+trial=$(mktemp -d build/pu20/dual-XXXXXXXX)
+cp build/pu20/both/{*.h,ipl.v,replay.cpp,serial20.py} "$trial/"
+for f in run live.py; do
+    sed "s@build/pu20/both@$trial@g" "build/pu20/both/$f" >"$trial/$f"
+done
+bash "$trial/run"
+python3 -B "$trial/live.py" bsc23
+```
+
+Use `python3 -B scripts/host/check_dual.py build/pu20/both/test`
+to recheck both traces. This checks serial records, ordered receive
+services, concurrent polling and timer acknowledgement. Altering the
+poll byte, EOT byte, timer events or RR control in memory failed this
+audit as intended. The checker also accepts a prototype guest directory
+and then verifies both transport logs and the Hercules sequence.
+The original integrated sources are identified by
+`shasum -c build/pu20/both/sources.sha256`. Review the experimental
+deltas with `less build/pu20/both/experiment.patch`. Those deltas
+assume the private scratch executable location and omit independent
+BSC modem timing. Keep them out of the measured FPGA snapshot.
+
+## TSO prompt replay, 2026-12-25
+
+Run `make replay-tso20` with the two private R5 captures described in
+[Hercules](hercules.md#sdlc-tso-reference-2026-12-25). stations.py checks
+both SHA-256 digests. The first run supplies the SDT-before-SSCP order.
+The second supplies the Query Reply and userid prompt. This composite
+path uses the connected prefix and the powered ACTLU at 84531.
+The stock chained Read at 84339 is excluded. No CPU comparison past
+LOAD, hardware changes, NCP deposits or changes to BSC.
+
+The connected buffer allocation first differs by four 92-byte units.
+The 4800 bit/s replay includes 336 idle bit periods before NOTIFY.
+This lets UNBIND release first. The next chained Reads carry NOTIFY
+and the second BIND response together. The alternating Read selections continue
+with 52 for the 205-byte Query Reply and 32 for the final Read.
+The extractor fixes the measured report addresses, leaving the PIUs
+intact. Independent terminal checks compare the client input and
+decoded fields and reject truncation, a malformed IAC and invalid SBA.
+
+| Read end | Payload bytes | Event |
+| --- | ---: | --- |
+| 84547 | 42 | CLEAR |
+| 84600 | 80 | SYSREQ |
+| 84722 | 42 | TSO BIND response |
+| 84776 | 42 | SDT |
+| 84830 | 42 | session CLEAR |
+| 84885 | 42 | UNBIND |
+| 84974, 84982 | 60, 42 | NOTIFY and TSO0001 BIND |
+| 85103, 85111 | 42, 41 | SDT and SSCP screen |
+| 85175 | 41 | application erase/write |
+| 85234 | 41 | WSF acknowledgement |
+| 85250 | 205 | Query Reply |
+| 85345 | 41 | userid prompt acknowledgement |
+
+In the earlier zero-delay build/tso20-8Vp6xj6x/verified2, fast and delayed release at
+96355041 and 98804442 with 1756 response bytes, 24 Attention tags,
+INCWAR 5860 and control 2000. Inspect the SDLC tx, L2 IN/OUT 40,
+44, 45, 7C and status lines there. The separate check-yccXT4qR
+controller run matched all 25 turns and the 136 terminal bytes.
+
+The selected timing in build/tso20-8Vp6xj6x/verified3 released at
+93855041 and 96304448 with the same final counters. R5 trace_S.log
+places I 1E and I 10 about 303 ms apart in the first reference and
+203 ms apart in the second. These intervals include software and
+polling delays. The simulated 70 ms turnaround isolates channel
+ordering while preserving serial bit rate. In the second reference
+look for SVCL2 interrupts adjacent to I 54 at 09:46:16.060952,
+I 76 at 09:46:19.245624, I BC at 09:46:23.113206 and I EA at
+09:46:23.747938. The copied R5 profile leaves trace_A.log and
+trace.log empty. Use the pcap and console for channel evidence.
+
+Full historical suite and lint passed before and after the changes
+(build/tso20-8Vp6xj6x/pre and post). Both preserved dual-line checks
+passed before and after. The independent ENTER replay still releases
+at 84671. The final TSO recipe was also checked with
+`make -o replay-display replay-tso20` while the historical suite ran
+the display prerequisite separately. See build/tso20-8Vp6xj6x/target.

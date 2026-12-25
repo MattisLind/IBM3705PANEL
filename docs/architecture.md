@@ -385,7 +385,12 @@ completions and DTR changes while preserving any pending service,
 CCU access to ICWs and independent interval requests. Both 0840
 and 0846 have independent synchronous DCD/DSR inputs and DTR
 outputs. PCF 1 raises DTR, F lowers it, and 2 requests service on
-carrier and advances to 4 with DSR. This subset does not implement
+carrier and advances to 4 with DSR. On these two interfaces,
+monitor PCF 4 or 5 with low DSR requests service and returns to 2,
+preserving DTR and the latched carrier bit. High DSR leaves the
+monitor idle in the absence of data. IN 40 acknowledges the owner.
+The scanner waits for L2 exit and a clear ICW service flag before
+servicing that interface again. This subset does not implement
 BSC character exchange or SDLC frames.
 
 CA2 accepts zero override on a terminal inbound 09 when the host
@@ -393,3 +398,126 @@ count is shorter than the CW. IN 55 bit 4000 reflects the override
 during transfer and clears at channel stop before IRQ. Chained
 override and override count exhaustion remain unsupported. The
 latter needs an intermediate interrupt and rearm.
+
+### Operator reactivation after IST105I
+
+The NO guest runs a second Hercules command script seven seconds
+after requesting INACT. The bridge creates that script only after
+the 706th post-load bus byte and a console match for IST105I on
+L16A23. The simulator can stop at Read release for observation or
+continue through ACT selection. The new 31 reuses the initial L3
+selection path, restoring INCWAR 5850 without a scanner interrupt.
+The operator delay runs in guest wall time. It does not advance the
+simulated interval timer.
+
+The optional ACT 09 continuation uses the chained inbound CW 9139
+at 5850. Its chaining bit retains control 2000 when the host stops
+after 18 of 78 bytes. The earlier INACT Write uses terminal A139
+and clears inbound validity. Neither path requires a scanner outage.
+
+ACT 03 completes in CA2 while L3 exits the preceding Write. The
+subsequent scanner enable and Attention are separate from that
+automatic 0C. The bench counts fresh line 23 owner and status reads
+for the simulated DSR delay on re-enable. The Attention handler
+reads 2801 on ACT and 0801 on INACT because ACT retains inbound
+validity. Both paths use the same ordered L3 service check.
+
+ACT 32 shares the twelve L3 selection operations with INACT 52.
+With inbound validity retained, IN 55 reads 2101 and IN 5A reads
+3200. OUT 51 selects 4C48 and OUT 55 sets 1000, bringing control
+to 3000. No data moves during selection. Both line interfaces
+keep DTR and simulated DSR asserted through release.
+
+The ACT Read uses outbound CWs 1070/4C35 and 4041/3CF6 at
+4C48 and 4C4C. The odd first address selects the low byte.
+After 28 bytes the terminal CW clears outbound validity as its
+high half is accepted. Control falls from 3000 to 2000 before
+the low half is fetched. The last 16 bytes come from 13CF6–13D05,
+reusing the ACT Write buffer. Release leaves pointer 13D06 and
+INCWAR 5854. INACT instead finishes with both validity bits clear.
+
+## SDLC on interface 020, 2026-12-25
+
+The controller exposes synchronous NRZ data and clock enables for 020.
+Assert line20_bit_tick for one system clock at each transmit bit time,
+sample line20_tx with line20_tx_valid, and provide receive data on
+line20_rx_tick. Supply synchronous CTS, DSR and carrier. Physical clock
+recovery, asynchronous pin synchronizers and NRZI are outside this model.
+The original DTR logic is independent of RTS.
+
+GC30-3004-6 sections 5-6 and 7-20 through 7-23 govern the split.
+A completed LH captures the seed and an external OUT captures the low
+data byte at levels 1–4. IN 7C returns reflected SDLC accumulation
+(polynomial 8408), IN 7B the A001 BSC calculation. NCP chooses the
+seed, complements the two transmitted FCS bytes and tests the received
+residue. The R5 CPU's constant F0B8 would defeat this test. For C1 93
+the RTL inputs at 0EA4 are D802 and 85D8. NCP emits 27 then 7A.
+R5 emits 47 then 0F. The simulation adapter checks each transmitted FCS
+before translating the transport marker and regenerates FCS on receive.
+
+At 0211C level 3 selects 0840. At 02148 through 02162 it clears the
+mode, writes SDF 003, puts a flag into PDF and selects LCD 9 PCF 8.
+The scanner asserts RTS and waits for CTS. On transfer to the shift
+register it copies SCF bit 7 to bit 5, sets service, advances to PCF 9
+and requests level 2. Thus first IN 44 reads 4D7E, versus R5 497E.
+See GC30-3004-6 7-20 for the remembrance bit. IN 40 acknowledges
+the owner, OUT 44 resets the interlock. A waiting CCU retains the
+last level number after EXIT. The scanner distinguishes WAIT_IRQ from
+an executing level 2 so another character can wake it. Bits leave low
+first. The serializer carries the ones count between bytes and bypasses
+insertion for raw flag bytes. PCF C drops RTS after drain. Back-to-back
+frames use NCP's rewrite from D to 9, with RTS held.
+
+On receive, LCD 8 PCF 5 detects a flag, advances to LCD 9 PCF 6 and
+requests service without PDF interlock. Data advances to 7, with the
+closing flag returning to 6. The receiver removes stuffed zeros, detects
+seven ones, and holds one event pending the scan slot. This is a subset.
+The dedicated shifters do not implement general SDF preload/readback,
+all turnaround variants, or full modem, underrun and retry behavior.
+Only 020 has serial data. The older 023 lead monitor is independent.
+
+### Experimental second line
+
+The separate build/pu20/both/ipl.v prototype adds a second shifter
+with stuffing bypassed for LCD C. It shares the rotating scanner,
+owner, interlock and Level 2 service with LCD 9. It uses the same
+bit strobe as 020 and assumes CTS. The receive shift register searches
+for EBCDIC SYN (32) at bit alignment, advances from PCF 5 to 7, sets
+SDF 004 and delivers one event per subsequent octet until an OUT 45.
+This follows the observed R5 BSC path. No EOT, address or poll is
+selected in Verilog. The testbench supplies a final character of marks
+beyond the peer record, matching the extra FF read by the R5 scanner
+on an empty receive queue. Verify this against physical line timing
+before integrating. There is no separate BSC overrun handling, clock
+recovery or full transparent-mode validation in this experiment.
+The FPGA snapshot predates this isolated prototype.
+
+### TSO keyboard branch
+
+The simulation branches at 84531 with the scanner enabled and the 020
+clock divider at 5208. NCP continues to run between serial exchanges
+and while waiting for Attention. The 2,500,000-clock timer, CCU and
+scanner share the simulation clock. Socket reads at expected host
+transactions still block simulation. This is a bounded test, with no
+general interactive idle loop.
+
+For TSO, SerialPeer compares outgoing frames against ordered R5
+turns after checking flags, stuffing and each FCS. Identical idle
+polls can repeat. After NOTIFY, an extra RR 31 gets RR 11 because the
+controller receive count wrapped at UNBIND. In live mode the peer
+passes the expected length to the bridge for TCP framing and keyboard
+scheduling. Only data received from i3274 can reach the scanner.
+The bridge verifies the transport envelope and the simulation checks
+each received byte. In the two-frame reply, remove the internal
+47 0F 7E 7E delimiter and independently encode each frame with flags,
+bit stuffing and FCS. The single-frame ENTER test stays independent.
+See [TSO captures](hercules.md#sdlc-tso-reference-2026-12-25).
+
+The live target models a 336-bit idle turnaround (about 70 ms) before
+the controller's NOTIFY. This is a test timing choice, not a measured
+modem delay. The time advances with scanner_run high, without clocking
+any received bits until the reply begins. It separates UNBIND from
+NOTIFY at the channel and reproduces the first R5 capture's ordering.
+At zero delay both reached the same Read chain. The earlier live guest
+rtl-dw69rgw8 then sent the 43-byte SSCP Write before the second BIND,
+and the checker stopped before answering that Write.

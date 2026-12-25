@@ -95,6 +95,20 @@ struct Bench {
             d.load=1; tick(); d.load=0;
         }
         d.io_in=0;
+        // GC30-3004-6 5-6. LH seed, OUT character and read both CRC networks.
+        mem[0x700]=mem[0x701]=0xff;
+        op(0x0101,1,0xffff,2,0x12);
+        op(0x83c1,3,0xc1,2,0x14);
+        op(0x7344,3,0xc1,2,0x16);
+        if(d.sdlc_crc!=0xd802 || d.bsc_crc!=0xd07e)
+            throw runtime_error("LH/OUT CRC");
+        d.load=1; tick(); d.load=0;
+        if(d.sdlc_crc || d.bsc_crc) throw runtime_error("CRC reset");
+        // CMDC Disable. Even next IAR must clear incoming carry before BCL.
+        op(0x8103,1,3,2,0x12);
+        op(0x05f8,5,0xa,0,0x14);
+        op(0x980c,5,0xa,0,0x16);
+        d.load=1; tick(); d.load=0;
         op(0x8103,1,3,2,0x12);
         op(0x13f8,3,1,2,0x14);  // LOR shifts a one out
         op(0x33f8,3,0,3,0x16);

@@ -1,19 +1,165 @@
 # IBM 3705 — pre-NCP adapter diagnostics and activation
 
-## Start here, 2026-12-24
+## Start here, 2026-12-25
 
-**N16A activation passed with both links down.** Preserve build/line23, build/peer11, build/read6,
+**Current priority — TSO through the SDLC 3274 on T16A20A1.**
+Use the [TSO handover](#tso-handover) and [copyable prompt](#copyable-prompt).
+Defer the broader two-line work below until this milestone is settled.
+
+Preserve the entire lab, especially build/act02, rtl-ys8jepcc,
+build/pu20 (including its private R5 captures and scratch sources),
+build/controller-real-wx7wszx6 and every disposable guest.
+The earlier sections below are historical. See the current
+[continuation prompt](#copyable-prompt), [live evidence](docs/hercules.md#live-station-branches-2026-12-25)
+and [two-line reproduction](docs/verification.md#two-line-prototype-outside-the-fpga-source-set).
+
+The integrated RTL and original NCP reached IST093I for P16A20A,
+T16A20A1 and T16A20A2 in rtl-c3cm_zjp. In rtl-blv7hnml an actual
+TN3270 Enter produced the MVS UNSUPPORTED FUNCTION screen through
+the simulated 3274. In rtl-p5aq3z1e P16A23A and T16A23A1 also
+reached IST093I. Integrated replay stops at the 023 transmit request,
+0399A, offset 84748. Keep this boundary separate from the experimental
+second serializer and receiver in build/pu20/both. Preserve its live
+guest rtl-ieldeq1a. Both 3271 polls received EOT with 108 SDLC RR
+exchanges between polls. Only the first EOT was shifted into RTL.
+Run `python3 -B scripts/host/check_dual.py build/host/rtl-ieldeq1a`
+and `python3 -B scripts/host/check_dual.py build/pu20/both/test`.
+
+The complete pre and post suites and lint passed in build/pu20/pre
+and build/pu20/final. Repeat before and after changes from the root
+using the following command and save new logs separately.
+
+```sh
+make check replay-smoke replay-ncp host-ncp-check replay-break replay-write replay-write2 replay-write3 replay-load replay-diagnostic replay-initest-next check-validity check-ca2 check-adapters check-initest-handoff check-initest-slice check-initest-plan replay-activate replay-peer replay-line23 replay-connected replay-select23 replay-write23 replay-noop23 replay-select52 replay-read02 replay-act31 replay-act09 replay-act03 replay-act32 replay-act02 replay-idle20 replay-enter replay-bsc23 && verilator --lint-only rtl/ipl.v rtl/ccu.v rtl/ca2.v
+```
+
+ISE_NETWORK_NONE=1 make resources ran once for integrated RTL.
+All staged inputs matched. XST estimated 4324 LUTs and 1220 registers.
+MAP failed license host ID validation. Do not cite old routing results
+for this design. See docs/resource-usage.md.
+
+## Prior boundary, 2026-12-24
+
+**L16A23 reactivated with simulated leads.** Preserve build/act02
+and rtl-ys8jepcc. See [live events](docs/hercules.md#l16a23-reactivated-2026-12-24)
+and [offline checks](docs/verification.md#l16a23-act-read-from-load-2026-12-24).
+The ACT Read released with 44 bytes, 0D and control 2000.
+A second IST093I L16A23 ACTIVE followed. No further host input
+arrived in 15 seconds. Offset 84455 is the capture end.
+Both full suites and lint passed in build/act02/pre and post.
+Post includes replay-act02. No RTL change or new route.
+
+### Previous ACT 32 boundary
+
+**ACT 32 released with 0C, ACT Read unanswered.** Preserve
+build/act32 and rtl-29zu8n57. See [live events](docs/hercules.md#l16a23-act-32-2026-12-24)
+and [offline checks](docs/verification.md#l16a23-act-32-from-load-2026-12-24).
+Only one IST093I for L16A23. Full suites and lint passed in
+build/act32/pre and post. Post adds replay-act32. No RTL change
+or route. The next header is from the new live guest only.
+
+### Previous ACT 03 boundary
+
+**ACT 03 and Attention released, 32 unanswered.** Preserve
+build/act03 and rtl-grssypdw. See [live events](docs/hercules.md#l16a23-act-03-and-attention-2026-12-24)
+and [offline checks](docs/verification.md#l16a23-act-03-from-load-2026-12-24).
+The first remaining command is 32 count 0001 at 84439. There is
+only one IST093I for L16A23. Both full suites and lint passed in
+build/act03/pre and post. Post adds replay-act03. No RTL change
+or route.
+
+### Previous ACT Write boundary
+
+**ACT 09 released, 03 unanswered.** Preserve build/act09 and
+rtl-as8o0t6w. See [live Write](docs/hercules.md#l16a23-act-write-2026-12-24)
+and [replay](docs/verification.md#l16a23-act-write-from-load-2026-12-24).
+The first remaining command is 03 count 0001 at 84431. No second
+IST093I for L16A23. Both suites and lint passed in build/act09/pre
+and post. Post adds replay-act09. No RTL change or route.
+
+### Previous ACT selection boundary
+
+**ACT accepted, 31 released, 09 unanswered.** Preserve build/react23,
+rtl-9pl99qj7 and rtl-pc0j1p7q. See [live events](docs/hercules.md#l16a23-act-after-ist105i-2026-12-24)
+and [offline checks](docs/verification.md#l16a23-act-selection-from-load-2026-12-24).
+Both suites and lint passed in build/react23/pre and post. Post
+adds replay-act31. No RTL change or route. The next write has only
+an isolated offline probe. See the prompt below.
+
+### Previous Read boundary
+
+**IST105I L16A23 NODE NOW INACTIVE** followed the live Read release.
+Preserve build/inact02 and rtl-9zys6fvx with all earlier evidence.
+See [offline Read](docs/verification.md#l16a23-inact-read-from-load-2026-12-24)
+and [live result](docs/hercules.md#l16a23-inactive-2026-12-24).
+make live-read02 stops at 84397. No pending header was captured.
+Both suites and lint passed in build/inact02/pre and post. Post adds
+replay-read02. The strengthened IST105I check passed on the saved
+guest and rejected four altered copies. No RTL change or route.
+
+### Previous 52 boundary
+
+Preserve build/inact52 and rtl-o2fm0ro1 along with all earlier evidence.
+See [offline 52](docs/verification.md#l16a23-inact-52-from-load-2026-12-24)
+and [live 52](docs/hercules.md#l16a23-inact-52-2026-12-24).
+make live-select52 stops after 52 release. The first unanswered
+header is 02 at 84389. Full suites and lint passed in build/inact52/pre
+and post, adding replay-select52 in post. No RTL change or route.
+
+### Previous Attention boundary
+
+Preserve build/inact03 and rtl-1i8eej8c along with all earlier evidence.
+See [offline 03](docs/verification.md#l16a23-inact-03-from-load-2026-12-24)
+and [live Attention](docs/hercules.md#l16a23-inact-03-and-attention-2026-12-24).
+make live-noop23 stops after Attention release. The first unanswered
+header is 52 at 84381. Include replay-select23, replay-write23 and
+replay-noop23 in both suites going forward. Full suites and lint
+passed in build/inact03/pre and post, adding replay-noop23 in post. No RTL changes or route.
+
+### Previous write boundary
+
+Preserve build/inact09 and rtl-0kscvo75 as well as all earlier evidence.
+[Offline write checks](docs/verification.md#l16a23-inact-write-from-load-2026-12-24)
+and [live outcome](docs/hercules.md#l16a23-inact-write-2026-12-24)
+passed through 09 release. Add make replay-select23 and replay-write23
+to both suites. Full checks and lint passed in build/inact09/pre and
+post, with the new target in post. No RTL change or route.
+make live-write23 leaves 03 at 84373 unanswered.
+
+### Previous selection boundary
+
+Preserve build/inact51 and rtl-fn33dzhe. See [offline checks](docs/verification.md#inact-selection-from-load-2026-12-24)
+and [live outcome](docs/hercules.md#l16a23-inactivation-selection-2026-12-24).
+Add make replay-select23 to the full before/after suite. Both suites
+and lint passed in build/inact51/pre and post (new target in post).
+No RTL changes or route. make live-select23 stops after 51 release.
+The first unserved input is 09 at 84347. See the prompt below.
+
+### Previous connected boundary
+
+**N16A, L16A20 and L16A23 ACTIVE on live RTL with simulated leads.**
+Preserve build/live12, rtl-q8_7m4v6 and rtl-d7uky1_l. Read the
+[live evidence](docs/hercules.md#live-connected-retries-2026-12-24)
+and [checks](docs/verification.md#connected-live-checks-2026-12-24).
+make live-connected stops after Read 12, 44 bytes and 0D. No host
+input arrived for 15 seconds. Separately make live-inactivate23
+requested VARY INACT after both links activated. The first header
+at 84339 is 51 count 0001, recorded only. No release yet. Full
+regressions and lint passed in build/live12/pre and post2. No RTL
+change or route. Older boundaries below are historical.
+
+Preserve build/read12, build/setmode, build/line23, build/peer11, build/read6,
 all build/x403 evidence, build/service, build/wrap26, build/diagnostics,
 every rtl-* guest and every routed build. Read Preserve the lab below.
 Work in a fresh ignored directory. Skip diagnostic media searches.
 Steps 1–6 passed for installed YES. Step 7 reached IST093I from
 uninterrupted NO LOAD. Earlier boundaries below are historical.
 
-### Current evidence
+### Earlier evidence
 
-Live RTL remains at Read 10, N16A ACTIVE with both links down.
+The disconnected live run ends at Read 10, N16A ACTIVE with both links down.
 Preserve rtl-dx92cqu8 and rtl-otl72qwb. See [live evidence](docs/hercules.md#live-n16a-activation-with-idle-lines-2026-12-24).
-Run make replay-activate, replay-peer and replay-line23. The first
+Run make replay-activate, replay-peer, replay-line23 and replay-connected. The first
 two preserve the disconnected boundary and line 20 retry through
 Read 11 at 1329171/3742384. Only R5 demonstrated live L16A20 ACTIVE.
 
@@ -28,27 +174,55 @@ used 1271 slices, 18.014 ns and zero timing errors. Docker access
 failed before synthesis, so the Docker stage resumed on the same
 snapshot. See build/line23/route and audit.
 
-### Next investigation
+### Isolated R5 result and next investigation
 
-The normal scanner still diverges. With no carrier on 23, L2
-03742 replaces E8 at 058B5 with F4 at 1332286. L3 04250 reports
-06F4 and suffix 671 fails at 1368985. With carrier and DSR, suffix
-635 already differs. See build/line23/controls and the
-[R5 limits](docs/hercules.md#line-23-retry-and-end-of-capture).
-R5's scanner trace is empty. Determine why Set Mode service failed
-to replace E8 before the enable timeout. Compare shared scanner
-ownership, PCF transitions on 20 and 23, svc_req_L2, IN 40, masks,
-modem leads and timer delivery in a bounded isolated R5 reproduction.
-Keep load release as the CPU comparison cutoff. Never drive RTL
-from a scratch trace. No host command follows 84450 in the capture.
-Keep X602 and X627 deferred.
+Read the [R5 reproduction](docs/hercules.md#isolated-r5-line-23-reproduction)
+and [status path](docs/verification.md#line-23-pending-status-in-stock-r5).
+Stock R5 matched Read 12. It never issues retry Set Mode on 23.
+At first Disable, 036AA leaves C set because of stale Rfld=0.
+036AC branches to DTRCKMD. Timer 097FA generates E8 at 058B7,
+035EE restores it as pending status and retry 03684 forces Disable.
+058AE stays F4 at the 06E8 report. Only the injected RTL case
+retains E8 at 058B5 through enable timeout.
+
+Preserve build/setmode including bothLOR, bothCorrected, pre and
+final. Full regressions and lint passed with new public and replay
+checks. No RTL change or route. Discard bothFix as evidence due to
+a bind collision. Use separate network-none containers for each run.
+The corrected selector and RTL take 036AE and store 9C. Connected
+retry differs from stock at Read 12 payload index 23, suffix 635.
+No-carrier RTL differs at 671. The earlier driver stopped on the first receive.
+
+### Healthy Read 12 and next boundary
+
+Preserve build/read12 including both12, run, play.py, pre, post,
+route and audit. See [R5 framing and ownership](docs/hercules.md#corrected-r5-terminal-read-12-2026-12-24)
+and [connected replay](docs/verification.md#healthy-connected-read-12-2026-12-24).
+Fresh FIX=1 and healthy RTL agree through all 44 bytes and terminal
+0D at suffix 656. No further command was issued. Bus offset 84339
+is the end of the Read header. Do not send the stock chained Read.
+Immediate DSR releases at 1337856/3763713. With DSR after five
+IN 44 reads per line the clocks are 1338198/3764497. RTL now
+services low DSR at PCF 4/5 and returns to 2. R5 sampled high DSR
+on 20 and repeated PCF 5 with low DSR on 23. The simulated delays
+are controlled tests. All 70 R5 issues paired with the right owner.
+
+The full before/after suite and lint passed (build/read12/pre and
+post). The single integrated block RAM ROS route controller-real-0sb28y35
+used 1273 slices, 3885 LUTs, 1127 registers and two RAMB8BWERs.
+Minimum period was 16.092 ns with zero timing errors. Staged sources
+and effective ROS matched (build/read12/audit).
+
+Keep scanner_run high, CPU comparison through load release only
+and traces out of RTL. No host command follows 84450 in the old
+capture. Defer X602/X627.
 
 ### Completion checks
 
 Run the [full regression list](#regression-and-measurement-requirements-for-all-seven-steps)
 before and after changes, plus
 
-    make check-ca2 check-adapters check-initest-handoff check-initest-slice check-initest-plan replay-activate replay-peer replay-line23
+    make check-ca2 check-adapters check-initest-handoff check-initest-slice check-initest-plan replay-activate replay-peer replay-line23 replay-connected replay-select23 replay-write23 replay-noop23 replay-select52 replay-read02 replay-act31 replay-act09 replay-act03 replay-act32 replay-act02
 
 After RTL changes run `make resources` once for the integrated block RAM ROS.
 Compare staged sources and record MAP and timing results. Keep the
@@ -236,14 +410,197 @@ At this earlier boundary only software R5 had demonstrated IST093I.
    and documentation. Record exact clocks, paths and first divergences.
    Update PLAN.md, docs and this handover and finish with a prompt.
 
+## Historical activation prompt
+
+Read NEXT_AGENT.md and preserve the lab, build/setmode, build/read12,
+build/live12, build/inact51, build/inact09, build/inact03, build/inact52,
+build/inact02, build/react23 and all guests including rtl-fn33dzhe,
+rtl-0kscvo75, rtl-1i8eej8c, rtl-o2fm0ro1, rtl-9zys6fvx, rtl-9pl99qj7
+and rtl-pc0j1p7q. Continue from IST093I for N16A and both links,
+INACT L16A23 through IST105I, then ACT L16A23 accepted with IST097I.
+Preserve build/act09, rtl-as8o0t6w, build/act03 and rtl-grssypdw.
+Preserve build/act32 and rtl-29zu8n57. Preserve build/act02 and
+rtl-ys8jepcc. The ACT Read at [84447,84455) released with 44
+bytes, 0D and control 2000. A second IST093I L16A23 ACTIVE
+confirmed reactivation with simulated leads. No further input
+arrived in 15 seconds. For a follow-up, first run replay-act02,
+then use a fresh isolated NO guest to capture the next requested
+operator action after the second IST093I. Stop before replying to
+any new command and verify it offline from uninterrupted LOAD.
+Never replay the stock chained Read. Keep stock R5 036AA and outage
+through 84450 separate. Keep scanner_run high and end CPU comparison
+at load release. Run required regressions including replay-select23,
+replay-write23, replay-noop23, replay-select52, replay-read02,
+replay-act31, replay-act09, replay-act03, replay-act32 and replay-act02
+before and after changes. Route integrated block RAM ROS once
+after RTL changes. Update PLAN.md,
+docs and NEXT_AGENT.md with verified results and a copyable prompt.
+
+## Deferred two-line and BSC work
+
+Read NEXT_AGENT.md, PLAN.md, docs/architecture.md, docs/verification.md,
+docs/hercules.md and docs/resource-usage.md first. Preserve the entire
+existing lab, dirty work, captures, guests, routes, build/act02,
+rtl-ys8jepcc, build/pu20 and its experimental two-line sources.
+Never run installation jobs or edit original disks or reference profiles.
+Use fresh directories, network-none Docker and disposable INITEST=NO
+copies. Run the full suite at the top of NEXT_AGENT.md before and after.
+Keep scanner_run high, CPU comparison through LOAD release only,
+synchronous ROS, cycle timing, stable stalls, byte lanes, reset and
+reboot. Keep stock 036AA, the outage through 84450 and historical
+chained Read separate from connected offset 84339.
+
+Continue from the live 3274 Enter exchange and the separate BSC scanner
+prototype documented in docs/verification.md. Reproduce both timings
+and check the exact R5 and IBM responsibilities for synchronization,
+turnaround and final mark bits. Integrate line 023 with independent
+clock enables, CTS and error handling. Retain the old 0399A boundary.
+Use a powered 3277 on i3271 to study station polls, transparent mode,
+block checks, retries and contention with 020. Confirm NCP makes the
+decisions. Use independent serial tests, negative inputs and recovery.
+Investigate the 9600 bit/s ACTPU dependency. Continue autonomous CPU,
+timer and scanner execution across host waits with bounded pacing.
+Work toward a positive application session. Capture new commands
+without answering, verify uninterrupted replay before extending live,
+and preserve all guest evidence. Run ISE_NETWORK_NONE=1 make resources
+once after integration, verify staged inputs and report any license
+blocker. Update the plan, evidence, limitations and continuation prompt.
+
+## TSO handover
+
+Full historical pre/post suite, lint and dual-line checks passed.
+Keep build/tso20-8Vp6xj6x/{pre,post,verified3,target}. No integrated RTL
+changes or resource rerun. Include replay-tso20 in future suites.
+
+**R5 and live RTL reached IKJ56700A ENTER USERID - on T16A20A1.**
+The 136 pre-authentication terminal bytes match. No authorised account
+source was available. No login, READY, command or LOGOFF was attempted.
+Preserve the two R5 references build/tso20-8Vp6xj6x and
+build/tso20-IUaoBmdC, the wrapper check build/tso20-PF1djihT,
+every rtl-* guest including rtl-34kudq29
+(success) and rtl-dw69rgw8 (zero-delay ordering), and all earlier
+materials listed at the top. Do not boot those directories.
+
+Use [reference reproduction](docs/hercules.md#sdlc-tso-reference-2026-12-25),
+[live checks](docs/hercules.md#live-rtl-userid-prompt) and
+[transaction table](docs/verification.md#tso-prompt-replay-2026-12-25).
+Run `make replay-tso20` and `make live-tso20`. The latter creates a
+fresh isolated guest. Last verified offset 85345, 1756 assignment
+response bytes and 24 tags, INCWAR 5860, control 2000, no residual.
+The terminal is at address 80, unprotected field starting after 25.
+UNSUPPORTED FUNCTION is an intermediate SSCP screen even on the way
+to the prompt. The undoubled FF in the 3274 Query needs the measured
+s3270 compatibility handling. Retain the 336-bit test turnaround for
+NOTIFY. With zero delay VTAM sent an SSCP Write before BIND and the
+live verifier correctly stopped at the unexpected header.
+
+Existing capture modes are unsafe for credentials. Do not feed real
+credentials to these targets. Obtain an authorized lab account via a
+private source and design a separate no-record path before typing.
+The current controller and bridge are bounded. They stop after the
+prompt acknowledgement. Eliminate blocking host waits for interactive
+operation without relaxing verification of the deterministic mode.
+
+## Previous TSO investigation instructions (historical)
+
+### What is proven
+
+The pinned R5 experiment in `build/pu20/enter` and the live RTL guest
+`build/host/rtl-blv7hnml` returned identical 39-byte connection and
+32-byte UNSUPPORTED FUNCTION records. The test sent an empty Enter
+(`7D4040 FFEF`). It never attempted the documented TSO procedure.
+The cause of that screen and the readiness of TSO for this LU remain
+unproven. Establish the R5 result before considering MVS changes.
+
+Use `make replay-display replay-enter` and compare the two terminal.bin
+files with `cmp`. The branch point for new keyboard input is the powered
+ACTLU Read release at **84531** after uninterrupted LOAD via 84339.
+Wait for IST093I T16A20A1 ACTIVE before typing. Offset 84671 is the end
+of the existing empty-Enter regression. A Clear action may already
+diverge from that experiment. Preserve both tests independently.
+
+### First experiment
+
+Read `build/pu20/detail/src/README.md` lines 354–358. Use the first
+LU on 127.0.0.1 port 32741 inside the isolated guest. The 3274 line
+socket is 37520. Keep the existing preconnected 3274 startup order.
+The 3271 NETSOL procedure belongs to a different line.
+
+Stage a fresh reference from the project root in Bash. Only copy
+known inputs. Never boot a preserved guest directory.
+
+```bash
+set -eu
+running=$(docker ps --format '{{.Image}}')
+if echo "$running" | grep -q ibm3705-host; then exit 1; fi
+d=$(mktemp -d "$PWD/build/tso20-XXXXXXXX")
+echo "$d"
+cp -R build/host/ncp/{mvs.cnf,dasd} "$d/"
+cp build/pu20/enter/{i3705,i3274,i3271,r5.cnf,start.rc,terminal20.py,run} "$d/"
+mkdir "$d"/{jcl,prt,log,pch}
+touch "$d/jcl/dummy"
+```
+
+Before launching, adapt the copied terminal client or use an available
+scriptable TN3270 emulator in the isolated lab. The copied client still
+sends empty Enter. Check the 120-second run window and 64 MB file limit.
+Keep timeouts bounded. Execute in the same shell after making the changes.
+
+```bash
+docker run --rm --network none -v "$d:/lab" -v "$PWD/build/host/install:/work/install:ro" -w /lab ibm3705-host:24.04 timeout 170 bash run
+```
+
+Use RESET, CLEAR, RESET, type `LOGON APPLID(TSO) LOGMODE(MHP3278E)`,
+then press **SYSREQ**. Determine which actions are local and capture
+the actual TN3270 records, including IAC escaping and EOR. Verify the
+emulator's SYSREQ encoding against the pinned controller. A Telnet
+interrupt handler alone does not establish SYSREQ semantics. Decode
+the 3270 presentation space and fields before sending further input.
+Keep captures private and exclude secrets from logs, fixtures and docs.
+The copied run records all TCP traffic. Stop that capture before any
+credential entry and check other traces for sensitive data too.
+
+### Moving the reference to RTL
+
+- Correlate terminal records, 3274 line frames, scanner requests, timer
+  activity, channel bytes, CCWs, Attention, releases and VTAM messages.
+  If stock R5 fails, first check the key sequence, LU, TSO availability,
+  VTAM application and logmode definitions. Record the first divergence.
+- Inspect `scripts/host/{terminal20,serial20,live,stations}.py` and
+  `sim/{replay.cpp,assignment.h,sdlc.h}`. The live bridge calls
+  `Peer.enter()`. Its record lengths, response checks and the C++
+  peer are specific to the old exchange. Changing the keyboard bytes
+  alone is insufficient. Preserve the existing R5 marker conversion
+  and independent serial FCS checks. Start with the verified 4800 bit/s
+  simulation timing. Keep actual peer responses external to RTL.
+- Add separate bounded replay and live targets, suggested names
+  `replay-tso20` and `live-tso20`. Both targets now exist.
+  Run both memory timings through every new boundary before answering
+  it live. Compare decoded screens with R5 and explain variable fields.
+- Distinguish application selection, a TSO sign-on prompt, authentication
+  and an operational session. With authorized lab credentials demonstrate
+  READY or the configured initial application, a harmless command such
+  as TIME where supported, its response and clean logoff. If blocked,
+  preserve the last verified boundary and state exactly what is missing.
+
 ## Copyable prompt
 
-Read NEXT_AGENT.md and preserve the lab. Continue from live IST093I
-N16A ACTIVE, offline Read 11 and the modeled scanner outage through
-Read 14 and final Attention at 84450. Reproduce the line 23 Set Mode
-failure in isolated R5 and explain why E8 survives at 058B5. Compare
-line 20 traffic, scanner ownership, L2 service and interval timing.
-Keep normal and injected cases separate. Run required regressions
-before and after changes, route integrated block RAM ROS once after
-RTL changes and update PLAN.md, docs and NEXT_AGENT.md with verified
-results, the first remaining divergence and a copyable prompt.
+Read NEXT_AGENT.md, PLAN.md, docs/architecture.md, docs/verification.md,
+docs/hercules.md and docs/resource-usage.md. Preserve the dirty tree,
+disks, captures, guests, experiments, routes and regression logs.
+Use fresh network-none INITEST=NO copies only. Never run installation
+jobs. Follow the complete before/after suite and resource instructions
+at the top. Preserve scanner_run high, LOAD-only CPU comparison, the
+84339 connected path and independent ENTER, BSC and TSO regressions.
+
+Continue from the verified TSO userid prompt at 85345. Compare
+rtl-34kudq29 against build/tso20-IUaoBmdC. Keep the 4800 bit/s tests
+and independent FCS. Obtain an authorized account source without
+disclosing credentials. Build a private, capture-free path that also
+excludes channel, terminal, simulator and scanner traces. Verify R5
+authentication, READY or initial application, TIME and LOGOFF before
+extending RTL. Support idle CPU, scanner and timer operation. Verify
+each new deterministic transaction in fast and delayed replay from
+uninterrupted LOAD before live use. Never answer an unverified command
+or force NCP state. Defer BSC work. Report milestones separately and
+update all relevant documentation and this prompt.

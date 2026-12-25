@@ -2,7 +2,9 @@ module ipl #(parameter integer STORAGE_KIB=128)(
  input scanner_run, timer_tick, bypass_ccu_check, output hard_stop,
  input clk, load, csb1_present,
  input line20_dcd, line20_dsr, output reg line20_dtr,
- input line23_dcd, line23_dsr, output reg line23_dtr,
+ input line20_rx, line20_rx_tick, line20_cts, line20_bit_tick, output line20_rts, line20_tx, line20_tx_valid,
+ input line23_dcd, line23_dsr, line23_cts, line23_bit_tick, b_rx, b_tick,
+ output b_rts, b_valid, b_tx, output reg line23_dtr,
  input cmd_valid, input [7:0] cmd, input [15:0] count, output cmd_ready,
  input data_valid, input [7:0] data, output data_ready,
  output response_data, response_tag, output response_valid, output [7:0] response, input response_ready,
@@ -64,7 +66,9 @@ module ipl #(parameter integer STORAGE_KIB=128)(
    end
  end
  reg scanner_check, service;
- ccu cpu(.irq1(scanner_check),.irq2(service && csb1_present),.timer_tick(timer_tick),.bypass_ccu_check(bypass_ccu_check),.hard_stop(hard_stop),.clk(clk),.load(load),.preload(1'b0),
+ wire [15:0] sdlc_crc,bsc_crc;
+ wire waiting;
+ ccu cpu(.waiting(waiting),.sdlc_crc(sdlc_crc),.bsc_crc(bsc_crc),.irq1(scanner_check),.irq2(service && csb1_present),.timer_tick(timer_tick),.bypass_ccu_check(bypass_ccu_check),.hard_stop(hard_stop),.clk(clk),.load(load),.preload(1'b0),
    .irq3(irq),.req(cpu_req),.addr(cpu_addr),.be(cpu_be),.wd(cpu_wd),.ack(ack && !steal),.rd(rd),
    .io_req(io_req),.io_write(io_write),.port_no(port_no),.io_out(io_out),
    .io_in(io_in),.io_ack(io_req),.retire(retire),.pc(pc),.ir(ir),
@@ -97,16 +101,61 @@ module ipl #(parameter integer STORAGE_KIB=128)(
  wire monitor_dsr=candidate[13:10]==2;
  wire carrier=(line20 && line20_dcd) || (line23 && line23_dcd);
  wire dsr=line20 ? line20_dsr : line23_dsr;
- wire complete=scanner_run && csb1_present && !service && level!=2 && !candidate[32] &&
+ // Type 2 monitor (PCF 4/5) returns to PCF 2 on low DSR.
+ // Preserve DTR and the latched carrier indication during service.
+ wire lost_dsr=(line20 || line23) && candidate[13:11]==3'b010 && !dsr;
+ // GC30-3004-6 ch. 7. Transfer PDF to the line serializer and
+ // request the next character only when the previous one has drained.
+ wire tx_mode=line20 && candidate[17:14]==9;
+ wire tx_idle;
+ wire tx_start=tx_mode && candidate[13:10]==8;
+ wire b_mode=line23 && candidate[17:14]==12;
+ wire b_idle;
+ wire b_start=b_mode && candidate[13:10]==8;
+ wire b_take=b_mode && (b_start || candidate[13:10]==9) && b_rts && line23_cts && b_idle;
+ wire b_end=b_mode && candidate[13:10]==12 && b_idle && b_rts;
+ wire tx_take=b_take || tx_mode && (tx_start || candidate[13:10]==9) &&
+              line20_rts && line20_cts && tx_idle;
+ wire tx_end=b_end || tx_mode && candidate[13:10]==12 && tx_idle && line20_rts;
+ wire rx_flag,rx_abort,rx_pending,rx_error;
+ wire [7:0] rx_data;
+ wire rx_mode=line20 && dsr && carrier &&
+              (candidate[17:10]==8'h85 || candidate[17:10]==8'h84 ||
+               candidate[17:10]==8'h96 || candidate[17:10]==8'h97);
+ wire receive=rx_mode && rx_pending;
+ wire repeat_flag=receive && rx_flag && candidate[13:10]==6;
+ wire [7:0] b_data;
+ wire b_pending;
+ wire b_receive=b_pending && b_mode && (candidate[13:10]==5 || candidate[13:10]==7);
+ wire complete=scanner_run && csb1_present && !service && (level!=2 || waiting) && !candidate[32] &&
                (candidate[13:10]==1 || candidate[13:10]==15 ||
-                (monitor_dsr && carrier));
- wire [3:0] next_pcf=monitor_dsr ? (dsr ? 4'h4 : 4'h2) : 4'h0;
+                (monitor_dsr && carrier) || lost_dsr || tx_take || tx_end || receive || b_receive);
+ wire [3:0] next_pcf=tx_take ? 9 : tx_end ? 5 : monitor_dsr ? (dsr ? 4'h4 : 4'h2) : lost_dsr ? 4'h2 : 4'h0;
+ wire grant=complete && !clearing && !write_icw;
+ bsc_rx b_receiver(.clk(clk),.rx(b_rx),.tick(b_tick && scanner_run),
+   .reset(load || !line23_dtr || !line23_dcd || !line23_dsr || b_rts ||
+          (write_icw && bar[6:1]==6'h23 && port_no==7'h45)),
+   .ack(grant && b_receive),.pending(b_pending),.data(b_data));
+ sdlc_rx receiver(.clk(clk),.reset(load || !line20_dtr || line20_rts),
+   .tick(line20_rx_tick && scanner_run && line20_dsr && line20_dcd),.rx(line20_rx),
+   .ack(grant && receive),.pending(rx_pending),.flag(rx_flag),.aborted(rx_abort),
+   .error(rx_error),.data(rx_data));
+ sdlc_tx b_sender(.clk(clk),.reset(load || !line23_dtr),
+   .start(b_start && !clearing && !write_icw && scanner_run && csb1_present),
+   .take(grant && b_take),.done(grant && b_end),.pdf(candidate[25:18]),
+   .raw(1'b1),.tick(line23_bit_tick && line23_cts && scanner_run),
+   .idle(b_idle),.rts(b_rts),.tx(b_tx),.valid(b_valid));
+ sdlc_tx transmitter(.clk(clk),.reset(load || !line20_dtr),
+   .start(tx_start && !clearing && !write_icw && scanner_run && csb1_present),
+   .take(grant && tx_take && line20),.done(grant && tx_end && line20),.pdf(candidate[25:18]),
+   .raw(candidate[26]),.tick(line20_bit_tick && line20_cts && scanner_run),
+   .idle(tx_idle),.rts(line20_rts),.tx(line20_tx),.valid(line20_tx_valid));
  always @(posedge clk)
    if(load) begin
      line20_dtr<=0;
      line23_dtr<=0;
    end
-   else if(!clearing && !write_icw && complete && !monitor_dsr) begin
+   else if(!clearing && !write_icw && complete && !monitor_dsr && !lost_dsr && !tx_take && !tx_end && !receive && !b_receive) begin
      if(line20) line20_dtr<=candidate[13:10]==1;
      if(line23) line23_dtr<=candidate[13:10]==1;
    end
@@ -115,6 +164,9 @@ module ipl #(parameter integer STORAGE_KIB=128)(
    updated=current;
    case(port_no)
      7'h44: begin
+       updated[33]=current[33] && !io_out[15];
+       updated[31]=current[31] && !io_out[13];
+       updated[28]=current[28] && !io_out[10];
        updated[32]=current[32] && !io_out[14];
        updated[27:18]=io_out[9:0];
      end
@@ -126,11 +178,11 @@ module ipl #(parameter integer STORAGE_KIB=128)(
    if(load) begin
      in_l2<=0; scan<=0; clearing<=1; service<=0; owner<=0;
    end else begin
-     in_l2<=level==2;
+     in_l2<=level==2 && !waiting;
      if(service && level==2 && io_req && !io_write && port_no==7'h40) service<=0;
      if(clearing || !write_icw) scan<=scan+1'b1;
      if(clearing && &scan) clearing<=0;
-     if(!clearing && !write_icw && complete) begin
+     if(grant && !repeat_flag) begin
        owner<=scan; service<=1;
      end
    end
@@ -139,8 +191,16 @@ module ipl #(parameter integer STORAGE_KIB=128)(
  always @(posedge clk)
    if(clearing) words[scan]<=0;
    else if(write_icw) words[bar[6:1]]<=updated;
+   else if(complete && b_receive)
+     words[scan]<={candidate[33],1'b1,candidate[31:26],b_data,8'hc7,candidate[9:0]|10'd4};
+   else if(complete && receive)
+     words[scan]<={candidate[33] || rx_abort,!(rx_flag || rx_abort),candidate[31] || rx_error,
+                   candidate[30:29],candidate[28] || rx_flag,candidate[27:26],
+                   (rx_flag || rx_abort) ? candidate[25:18] : rx_data,
+                   4'h9,(rx_flag || rx_abort) ? 4'h6 : 4'h7,10'b0};
    else if(complete) words[scan]<={candidate[33],1'b1,candidate[31:30],
-                                    monitor_dsr,candidate[28:14],next_pcf,candidate[9:0]};
+                                    monitor_dsr || ((lost_dsr || tx_take || tx_end) && candidate[29]),
+                                    tx_take ? candidate[26] : candidate[28],candidate[27:14],next_pcf,candidate[9:0]};
  wire [15:0] interrupt_bar={8'h08,~owner[5],owner,1'b0};
  wire [33:0] visible=level==1 ? current : snapshot;
 
@@ -149,7 +209,7 @@ module ipl #(parameter integer STORAGE_KIB=128)(
      bar<=0; scanner_check<=0; snapshot<=0;
      test_mode<=1;
      program_check<=0;
-   end else if(service && level==2 && !in_l2) begin
+   end else if(service && level==2 && !waiting && !in_l2) begin
      bar<=interrupt_bar;
      snapshot<=words[owner];
    end else if(io_req && io_write) begin
@@ -172,7 +232,9 @@ module ipl #(parameter integer STORAGE_KIB=128)(
    end
  end
  // Type 2 ABAR readback, fixed bit 4 and nine interface bits (B-6).
- assign io_in=port_no==7'h77 ? adapter_in | {3'b0,service && csb1_present,14'b0} :
+ assign io_in=port_no==7'h7c ? {2'b0,sdlc_crc} :
+              port_no==7'h7b ? {2'b0,bsc_crc} :
+              port_no==7'h77 ? adapter_in | {3'b0,service && csb1_present,14'b0} :
               port_no==7'h40 ? {8'b00000010,bar[9:1],1'b0} :
               port_no==7'h43 ? {2'b0,{12{csb1 && scanner_check}},4'b0} :
               port_no==7'h76 ? {3'b0,scanner_check,14'b0} :
@@ -192,4 +254,95 @@ module ipl #(parameter integer STORAGE_KIB=128)(
    .dma(dma),.addr(ca_addr),.be(ca_be),.wd(ca_wd),.ack(ack && steal),.rd(rd),
    .flags(flags),.command_reg(command_reg),.data_buffer(data_buffer),
    .incwar(incwar),.control(control),.error(error),.irq(irq),.pointer(pointer),.residual(residual));
+endmodule
+
+// Synchronous bit enable. The receiver samples tx when valid is asserted.
+// SCF bit 7 inhibits stuffing for flag and abort characters.
+module sdlc_tx(input clk, reset, start, take, done, raw, tick,
+               input [7:0] pdf, output idle, output reg rts, output tx, valid);
+ reg [7:0] shift;
+ reg [3:0] remaining;
+ reg [2:0] ones;
+ reg bypass;
+ wire stuff=ones==5;
+ assign idle=remaining==0 && !stuff;
+ assign valid=tick && !idle;
+ assign tx=idle || (!stuff && shift[0]);
+ always @(posedge clk)
+   if(reset || done) begin
+     rts<=0; remaining<=0; ones<=0; bypass<=0; shift<=0;
+   end else begin
+     if(start) rts<=1;
+     if(take) begin
+       shift<=pdf; remaining<=8; bypass<=raw;
+       if(raw) ones<=0;
+     end else if(valid) begin
+       if(stuff) ones<=0;
+       else begin
+         ones<=(!bypass && shift[0]) ? ones+1'b1 : 0;
+         shift<={1'b0,shift[7:1]};
+         remaining<=remaining-1'b1;
+       end
+     end
+   end
+endmodule
+
+// NRZ receive clock enable. Recognize flags before committing the eighth
+// bit and discard each stuffed zero. Hold one event until its scan slot.
+module sdlc_rx(input clk, reset, tick, rx, ack,
+               output reg pending, flag, aborted, error, output reg [7:0] data);
+ reg synced;
+ reg [2:0] ones, count;
+ reg [7:0] shift;
+ reg [6:0] history;
+ wire delimiter={rx,history}==8'h7e;
+ always @(posedge clk)
+   if(reset) begin
+     pending<=0; flag<=0; aborted<=0; error<=0; synced<=0;
+     ones<=0; count<=0; shift<=0; history<=7'h7f; data<=0;
+   end else begin
+     if(ack) pending<=0;
+     if(tick) begin
+       history<={rx,history[6:1]};
+       ones<=!rx ? 0 : ones==7 ? 7 : ones+1'b1;
+       if(delimiter || (synced && ones==6 && rx)) begin
+         synced<=delimiter; count<=0;
+         pending<=1; flag<=delimiter; aborted<=!delimiter;
+         error<=(pending && !ack) || (delimiter && synced && count!=7);
+       end else if(synced && (rx || ones!=5)) begin
+         shift<={rx,shift[7:1]};
+         count<=count+1'b1;
+         if(count==7) begin
+           data<={rx,shift[7:1]};
+           pending<=1; flag<=0; aborted<=0; error<=pending && !ack;
+         end
+       end
+     end
+   end
+endmodule
+
+// Hunt for EBCDIC SYN at any bit phase. NCP consumes SYN and checks
+// the block via the CCU CRC register. Never overwrite an unread PDF.
+module bsc_rx(input clk, reset, tick, rx, ack,
+              output reg pending, output reg [7:0] data);
+ reg [7:0] shift;
+ reg [2:0] count;
+ reg synced;
+ wire [7:0] assembled={rx,shift[7:1]};
+ always @(posedge clk)
+   if(reset) begin
+     count<=0; pending<=0; synced<=0; shift<=0; data<=0;
+   end else begin
+     if(ack) pending<=0;
+     if(tick) begin
+       shift<=assembled;
+       if(synced) count<=count+1'b1;
+       if(synced ? &count : assembled==8'h32) begin
+         if(pending && !ack) synced<=0;
+         else begin
+           synced<=1; pending<=1; data<=assembled;
+         end
+       end
+     end
+   end
 endmodule

@@ -1,5 +1,38 @@
 # IBM 3705 on the XC6SLX16
 
+## TSO sign-on, 2026-12-25
+
+The R5 reference and live RTL reached IKJ56700A ENTER USERID - on
+T16A20A1. The pre-authentication records match byte for byte.
+See [evidence](docs/hercules.md#live-rtl-userid-prompt) and
+[replay](docs/verification.md#tso-prompt-replay-2026-12-25).
+The priority is still TSO. Defer the two-line work below. Obtain an
+authorized account reference and build a credential-safe interactive
+path before attempting authentication, TIME and LOGOFF. Keep the
+bounded public exchange as a separate regression.
+
+## Station communication, 2026-12-25
+
+The unmodified NCP now polls a simulated 3274 on the serial 020 path.
+From connected offset 84339 the PU and both LUs reached IST093I.
+A separate display run carried Enter to MVS and returned its
+UNSUPPORTED FUNCTION screen. BSC cluster and terminal activation
+also reached IST093I. The integrated BSC path ends at 0399A.
+A separate two-line prototype in build/pu20/both reached serial
+GPOLL, EOT reception and another GPOLL alongside SDLC in replay and live rtl-ieldeq1a.
+Both 3271 responses matched. Between polls there were 108 RR
+exchanges and 22 interval services.
+
+Next integrate the prototype after checking synchronization and
+turnaround against IBM documentation. Exercise a powered 3277,
+transparent blocks, invalid block checks and recovery. Investigate
+ACTPU at 9600 bit/s and the remaining host wait points. Demonstrate
+a positive application session. The new FPGA image has XST estimates
+only. A valid isolated MAP license is needed for placement and timing.
+See [live runs](docs/hercules.md#live-station-branches-2026-12-25),
+[verification](docs/verification.md#keyboard-and-bsc-continuation)
+and [resources](docs/resource-usage.md#type-2-sdlc-snapshot-2026-12-25).
+
 ## Decision to make
 
 Can this board run unmodified 3705 software, service Hercules and four physical lines concurrently, and retain enough resources for the original panel? Start with the CCU executing the local IPL bootstrap under Verilator. Measure the growing RTL in ISE from the first working instructions. Defer electrical panel bring-up until the complete design routes and passes the workload.
@@ -153,8 +186,119 @@ Live RTL remains at N16A ACTIVE with both links down.
 [Read 12 through the last Attention](docs/verification.md#line-23-adapter-check-and-capture-end-2026-12-24)
 match in both replay modes with a modeled scanner outage. Run
 `make replay-line23`. Keep the healthy scanner as the normal input.
-The remaining question is why R5 retained the E8 adapter check.
-Trace Set Mode service and interrupt ownership in an isolated R5
-reproduction with line 20 traffic before assuming a hardware fault.
-Further host commands require new evidence past 84450. Live RTL
-remains at N16A ACTIVE with both links down.
+The [isolated R5 reproduction](docs/hercules.md#isolated-r5-line-23-reproduction)
+matched Read 12 without a scanner outage. The [first Disable](docs/verification.md#line-23-pending-status-in-stock-r5)
+exposes stale LOR carry at 036AA. Stock R5 forces another Disable on
+retry. Correcting the selector restores Set Mode and moves the first
+channel mismatch to suffix 635, as in connected RTL. Preserve the
+injected regression independently.
+
+## Connected Read 12, 2026-12-24
+
+[Corrected R5](docs/hercules.md#corrected-r5-terminal-read-12-2026-12-24)
+and healthy RTL agree through 44 bytes and terminal 0D. Run
+`make replay-connected` for immediate and delayed DSR on 20 and 23.
+Monitor PCF 4/5 now returns to 2 with service on low DSR.
+Live RTL remains N16A ACTIVE at Read 10 with both links down.
+The full before/after suite and lint passed (build/read12/pre and
+post). The single integrated block RAM ROS route controller-real-0sb28y35
+used 1273 slices, 3885 LUTs, 1127 registers and two RAMB8BWERs.
+Minimum period was 16.092 ns with zero timing errors. Staged sources
+and effective ROS matched (build/read12/audit).
+
+## Live connected links, 2026-12-24
+
+[Both links reached IST093I](docs/hercules.md#live-connected-retries-2026-12-24).
+Read 12 terminated with 44 bytes and 0D. The passive guest saw no
+input for 15 seconds. Only the separate L16A23 inactivation request
+produced 51 count 0001 at 84339. The selection was initially recorded only. Full checks and lint passed in build/live12/pre
+and post2. No RTL change or route.
+
+## L16A23 inactivation, 2026-12-24
+
+[Selection passed from LOAD](docs/verification.md#inact-selection-from-load-2026-12-24)
+and [live](docs/hercules.md#l16a23-inactivation-selection-2026-12-24).
+51 released with 0C. Next verify the operator-driven 09 count 0012
+at 84347 offline before extending live-select23. IST097I confirms
+acceptance only. Keep the passive, stock R5 and outage runs separate.
+Full suites and lint passed. No RTL change or new route.
+
+## L16A23 write completion, 2026-12-24
+
+[09 passed from LOAD](docs/verification.md#l16a23-inact-write-from-load-2026-12-24)
+and [released live](docs/hercules.md#l16a23-inact-write-2026-12-24)
+with 0C and residual 003C. The next unserved command is 03 count
+0001 at 84373. Verify it and any subsequent Attention offline
+before extending the bridge. VTAM inactivation remains unconfirmed.
+Full suites including replay-select23 and lint passed before and
+after, with replay-write23 added after. No RTL change or route.
+
+## L16A23 INACT 03 and Attention, 2026-12-24
+
+[Replay from LOAD](docs/verification.md#l16a23-inact-03-from-load-2026-12-24)
+and [live NO](docs/hercules.md#l16a23-inact-03-and-attention-2026-12-24)
+passed 03 status 0C, line 23 Disable and Attention 80. The next
+unserved command is 52 count 0001 at 84381 in rtl-1i8eej8c.
+Verify that selection offline before extending the bridge. VTAM
+inactivation remains unconfirmed. No RTL change or route.
+
+## L16A23 INACT 52, 2026-12-24
+
+[Four replays from LOAD](docs/verification.md#l16a23-inact-52-from-load-2026-12-24)
+and [live NO](docs/hercules.md#l16a23-inact-52-2026-12-24) passed
+52 with 0C, OUTCWAR 4C48 and control 1000. Verify the actual
+post-INACT Read 02 count 0FB0 at 84389 in rtl-o2fm0ro1 offline
+before extending the bridge. VTAM inactivation remains unconfirmed.
+Keep the stock chained Read out of this path. No RTL change or route.
+
+## L16A23 inactivation confirmed, 2026-12-24
+
+[Replay from LOAD](docs/verification.md#l16a23-inact-read-from-load-2026-12-24)
+and [live NO](docs/hercules.md#l16a23-inactive-2026-12-24) passed
+the actual post-INACT Read with 44 bytes and terminal 0D. VTAM
+confirmed IST105I L16A23 NODE NOW INACTIVE in rtl-9zys6fvx.
+No command followed at 84397 in 15 seconds. A useful next test is
+an explicit reactivation of L16A23 after IST105I in a fresh guest.
+Capture its first header before extending replay. No RTL change or route.
+
+## L16A23 reactivation selection, 2026-12-24
+
+[Live ACT](docs/hercules.md#l16a23-act-after-ist105i-2026-12-24)
+and [selection replay](docs/verification.md#l16a23-act-selection-from-load-2026-12-24)
+passed through 31 release. Promote the offline 09 probe to a
+checked replay before serving that write. Require a second IST093I
+for L16A23 before claiming reactivation.
+
+## L16A23 reactivation Write, 2026-12-24
+
+[ACT 09 replay](docs/verification.md#l16a23-act-write-from-load-2026-12-24)
+and [live Write](docs/hercules.md#l16a23-act-write-2026-12-24)
+passed through 0C release with control 2000. Next replay the unanswered
+03 at 84431 from rtl-as8o0t6w and check for Attention before extending
+the live boundary. A second IST093I for L16A23 remains outstanding.
+
+## L16A23 ACT 03, 2026-12-24
+
+[Replay](docs/verification.md#l16a23-act-03-from-load-2026-12-24)
+and [live capture](docs/hercules.md#l16a23-act-03-and-attention-2026-12-24)
+passed through 03 status 0C and Attention 80 release. Next replay
+32 count 0001 at 84439 from rtl-grssypdw with uninterrupted LOAD.
+Verify L3 selection, control and release before extending the bridge.
+Reactivation still requires a second IST093I for L16A23.
+
+## L16A23 ACT 32, 2026-12-24
+
+Replay and isolated live selection passed with 0C and control
+3000. Preserve build/act32 and rtl-29zu8n57. The next step is
+the unanswered live ACT Read 02 count 0FB0 at 84447 from LOAD.
+Require a second IST093I L16A23 ACTIVE to establish reactivation.
+See [live evidence](docs/hercules.md#l16a23-act-32-2026-12-24).
+
+## L16A23 reactivated, 2026-12-24
+
+[ACT Read replay](docs/verification.md#l16a23-act-read-from-load-2026-12-24)
+and [isolated live verification](docs/hercules.md#l16a23-reactivated-2026-12-24)
+passed through the second IST093I L16A23 ACTIVE with simulated
+leads. Preserve build/act02 and rtl-ys8jepcc. The 15-second
+observation ended at 84455 with no pending command. Further channel
+work needs a new live stimulus and capture after this milestone.

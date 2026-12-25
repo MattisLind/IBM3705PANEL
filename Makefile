@@ -262,3 +262,218 @@ replay-peer: replay-activate
 .PHONY: replay-line23
 replay-line23: replay-peer
 	build/ipl/Vipl probe-activation
+
+.PHONY: replay-connected
+replay-connected: replay-peer
+	build/ipl/Vipl connected
+	build/ipl/Vipl late-dsr
+
+.PHONY: live-connected
+live-connected: replay-connected
+	python3 -B scripts/host/live.py connected
+
+.PHONY: live-inactivate23
+live-inactivate23: replay-connected
+	python3 -B scripts/host/live.py inactivate23
+
+.PHONY: replay-select23
+replay-select23: replay-connected
+	build/ipl/Vipl select23
+	build/ipl/Vipl select23-late
+
+.PHONY: live-select23
+live-select23: replay-select23
+	python3 -B scripts/host/live.py select23
+
+.PHONY: replay-write23
+replay-write23: replay-select23
+	python3 -B scripts/host/live.py extract-inact
+	build/ipl/Vipl write23
+	build/ipl/Vipl write23-late
+
+.PHONY: live-write23
+live-write23: replay-write23
+	python3 -B scripts/host/live.py write23
+
+.PHONY: replay-noop23
+replay-noop23: replay-write23
+	python3 -B scripts/host/live.py extract-noop
+	build/ipl/Vipl noop23
+	build/ipl/Vipl noop23-late
+
+.PHONY: live-noop23
+live-noop23: replay-noop23
+	python3 -B scripts/host/live.py noop23
+
+.PHONY: replay-select52
+replay-select52: replay-noop23
+	python3 -B scripts/host/live.py extract-52
+	build/ipl/Vipl select52
+	build/ipl/Vipl select52-late
+
+.PHONY: live-select52
+live-select52: replay-select52
+	python3 -B scripts/host/live.py select52
+
+.PHONY: replay-read02
+replay-read02: replay-select52
+	python3 -B scripts/host/live.py extract-02
+	build/ipl/Vipl read02
+	build/ipl/Vipl read02-late
+
+.PHONY: live-read02
+live-read02: replay-read02
+	python3 -B scripts/host/live.py read02
+
+.PHONY: live-reactivate23
+live-reactivate23: replay-read02
+	python3 -B scripts/host/live.py reactivate23
+
+.PHONY: replay-act31
+replay-act31: replay-read02
+	python3 -B scripts/host/live.py extract-act31
+	build/ipl/Vipl act31
+	build/ipl/Vipl act31-late
+
+.PHONY: live-act31
+live-act31: replay-act31
+	python3 -B scripts/host/live.py act31
+
+.PHONY: replay-act09
+replay-act09: replay-act31
+	python3 -B scripts/host/live.py extract-act09
+	build/ipl/Vipl act09
+	build/ipl/Vipl act09-late
+
+.PHONY: live-act09
+live-act09: replay-act09
+	python3 -B scripts/host/live.py act09
+
+.PHONY: replay-act03
+replay-act03: replay-act09
+	python3 -B scripts/host/live.py extract-act03
+	build/ipl/Vipl act03
+	build/ipl/Vipl act03-late
+
+.PHONY: live-act03
+live-act03: replay-act03
+	python3 -B scripts/host/live.py act03
+
+.PHONY: replay-act32
+replay-act32: replay-act03
+	python3 -B scripts/host/live.py extract-act32
+	build/ipl/Vipl act32
+	build/ipl/Vipl act32-late
+
+.PHONY: live-act32
+live-act32: replay-act32
+	python3 -B scripts/host/live.py act32
+
+.PHONY: replay-act02
+replay-act02: replay-act32
+	python3 -B scripts/host/live.py extract-act02
+	build/ipl/Vipl act02
+	build/ipl/Vipl act02-late
+
+.PHONY: live-act02
+live-act02: replay-act02
+	python3 -B scripts/host/live.py act02
+
+.PHONY: replay-idle20 live-pu20
+replay-idle20: replay-connected
+	build/ipl/Vipl idle20
+
+live-pu20: replay-connected
+	python3 -B scripts/host/live.py pu20
+
+.PHONY: replay-pu20 live-pu-read
+replay-pu20: replay-connected
+	build/ipl/Vipl pu20
+
+live-pu-read: replay-pu20
+	python3 -B scripts/host/live.py pu-read
+build/ipl/Vipl: sim/sdlc.h
+
+.PHONY: check-sdlc replay-link20 peer20 live-contact20
+check: check-sdlc
+check-sdlc:
+	mkdir -p build
+	iverilog -g2012 -s sdlc_tb -o build/sdlc-test rtl/ipl.v sim/sdlc_tb.v
+	vvp build/sdlc-test
+
+replay-link20: replay-pu20
+	build/ipl/Vipl link20
+
+peer20: replay-pu20
+	python3 -B scripts/host/serial20.py
+
+live-contact20: replay-link20
+	python3 -B scripts/host/live.py contact20
+
+.PHONY: replay-actpu replay-lus live-actpu live-lus
+replay-actpu: replay-link20
+	build/ipl/Vipl actpu
+
+replay-lus: replay-actpu
+	build/ipl/Vipl lus
+
+live-actpu: replay-actpu
+	python3 -B scripts/host/live.py actpu
+
+live-lus: replay-lus
+	python3 -B scripts/host/live.py lus
+
+.PHONY: replay-display replay-enter replay-bsc23 live-display live-enter live-bsc23
+replay-display: replay-actpu
+	build/ipl/Vipl display
+
+replay-enter: replay-display
+	python3 -B scripts/host/stations.py enter
+	build/ipl/Vipl enter
+
+replay-bsc23: replay-lus
+	python3 -B scripts/host/stations.py bsc23
+	build/ipl/Vipl bsc23
+
+live-display: replay-display
+	python3 -B scripts/host/live.py display
+
+live-enter: replay-enter
+	python3 -B scripts/host/live.py enter
+
+live-bsc23: replay-bsc23
+	python3 -B scripts/host/live.py bsc23
+
+.PHONY: replay-tso20 live-tso20
+replay-tso20: replay-display
+	python3 -B scripts/host/stations.py tso20
+	python3 -B scripts/host/check_tso20.py
+	build/ipl/Vipl tso20
+
+live-tso20: replay-tso20
+	python3 -B scripts/host/live.py tso20
+
+.PHONY: check-bsc replay-bsc-poll live-bsc-poll
+check: check-bsc
+check-bsc:
+	mkdir -p build
+	iverilog -g2012 -s bsc_tb -o build/bsc-test rtl/ipl.v sim/bsc_tb.v
+	vvp build/bsc-test
+	python3 -B scripts/host/bsc23.py
+
+replay-bsc-poll: replay-bsc23
+	@set -e; log=$$(mktemp build/poll-XXXXXXXX); echo "$$log"; \
+	build/ipl/Vipl bsc-poll >"$$log" 2>&1; \
+	python3 -B scripts/host/check_dual.py "$$log"
+
+live-bsc-poll: replay-bsc-poll
+	python3 -B scripts/host/live.py bsc-poll
+
+.PHONY: replay-bsc-terminal live-bsc-terminal
+replay-bsc-terminal: replay-bsc-poll
+	python3 -B scripts/host/bsc23.py extract
+	python3 -B scripts/host/tso20.py build/key23.terminal
+	build/ipl/Vipl bsc-terminal
+
+live-bsc-terminal: replay-bsc-terminal
+	python3 -B scripts/host/live.py bsc-terminal

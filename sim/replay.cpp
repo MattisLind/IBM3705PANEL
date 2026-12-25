@@ -18,6 +18,7 @@ static Bytes read_file(string name){
     return Bytes(istreambuf_iterator<char>(f),{});
 }
 
+#include "sdlc.h"
 #include "load_check.h"
 
 struct Bench {
@@ -34,13 +35,16 @@ struct Bench {
     }
     void reset(){
         pending=false; writes=reads=0;
+        d.b_tick=d.b_rx=d.line23_cts=d.line23_bit_tick=0;
+        d.line20_rx_tick=d.line20_cts=d.line20_bit_tick=0;
+        d.line20_rx=1;
         d.scanner_run=1;
         d.timer_tick=0; d.load=1; d.ack=d.cmd_valid=d.data_valid=d.response_ready=0;
         d.clk=0; d.eval(); edge(); d.load=0; d.eval();
         check(!d.irq && !d.response_valid && !d.data_ready && !d.error,"reset");
     }
 #include "assignment.h"
-    void run(string mode, bool stalls, bool truncated, bool live, bool interrupt_write=false, bool absent=false, unsigned modem=0){
+    void run(string mode, bool stalls, bool truncated, bool live, bool interrupt_write=false, bool absent=false, unsigned modem=0, unsigned pcf=2){
         d.csb1_present=!absent;
         bool bsc=modem&4;
         d.line23_dcd=bsc && (modem&1);
@@ -52,7 +56,30 @@ struct Bench {
         bool alternate=false, bad_return=false;
         slow=stalls;
         bool probe=mode=="probe-activation";
-        bool peer=probe || mode=="peer";
+        bool act02=mode=="act02" || mode=="act02-late";
+        bool act32=act02 || mode=="act32" || mode=="act32-late";
+        bool act03=act32 || mode=="act03" || mode=="act03-late";
+        bool act09=act03 || mode=="act09" || mode=="act09-late";
+        bool act31=act09 || mode=="act31" || mode=="act31-late";
+        bool read02=act31 || mode=="read02" || mode=="read02-late";
+        bool select52=read02 || mode=="select52" || mode=="select52-late";
+        bool noop23=select52 || mode=="noop23" || mode=="noop23-late";
+        bool tso=mode=="tso20" || mode=="realtso20";
+        bool enter=tso || mode=="enter" || mode=="realenter";
+        bool terminal23=mode=="bsc-terminal" || mode=="realkey23"; bool poll=terminal23 || mode=="bsc-poll" || mode=="realpoll";
+        bool cluster=poll || mode=="bsc23" || mode=="realbsc";
+        bool display=enter || mode=="display" || mode=="realdisplay";
+        bool lus=cluster || display || mode=="lus" || mode=="reallus";
+        bool station_act=lus || mode=="actpu" || mode=="realpu";
+        bool link=station_act || mode=="link20" || mode=="station20";
+        bool external=mode=="realkey23" || mode=="realpoll" || mode=="realtso20" || mode=="realenter" || mode=="realbsc" || mode=="realdisplay" || mode=="reallus" || mode=="realpu" || mode=="serial20" || mode=="station20";
+        bool pu=link || external || mode=="pu20";
+        bool write23=pu || noop23 || mode=="write23" || mode=="write23-late";
+        bool select23=write23 || mode=="select23" || mode=="select23-late";
+        bool late=mode=="act02-late" || mode=="act32-late" || mode=="act03-late" || mode=="act09-late" || mode=="act31-late" || mode=="read02-late" || mode=="select52-late" || mode=="noop23-late" || mode=="write23-late" || mode=="late-dsr" || mode=="select23-late";
+        bool idle=mode=="idle20";
+        bool connected=idle || select23 || late || mode=="connected";
+        bool peer=connected || probe || mode=="peer";
         bool activate=mode=="activate" || peer;
         bool assignment=mode=="assign" || activate;
         if(assignment) mode="load";
@@ -133,14 +160,15 @@ struct Bench {
             output(0x4104,0x841); output(0x4154,0); input(0x475c,0);
             output(0x4104,0x840);
             input(0x474c,absent?0:0x5a); input(0x475c,absent?0:0xabff);
-            // Allow a full scan even without memory stalls. Interface
             // Exercise one connected interface at a time.
             if(bsc) output(0x4104,0x846);
-            output(0x4154,2);
+            output(0x4154,pcf);
             for(unsigned i=0;i<48;i++) emit(0x8000);
             unsigned pdf=bsc?0x1fe:0x5a;
-            input(0x474c,absent?0:pdf|((modem&1)?0x4800:0));
-            input(0x475c,absent?0:(modem==3?0x400:0x200)|(bsc?0xe:0xff));
+            unsigned flags=pcf==2 ? ((modem&1)?0x4800:0) : ((modem&2)?0:0x4000);
+            unsigned next=pcf==2 ? (modem==3?4:2) : ((modem&2)?pcf:2);
+            input(0x474c,absent?0:pdf|flags);
+            input(0x475c,absent?0:(next<<8)|(bsc?0xe:0xff));
             output(0x4104,bsc?0x840:0x846);
             input(0x475c,absent?0:bsc?0xabff:0x20e);
             stop_pc=0x400+bus.size()-10;
@@ -193,7 +221,7 @@ struct Bench {
                         <<" 13728 A820 -> 1374A NCP retired through release="<<proof.ncp
                         <<" R5="<<proof.steps<<" payload="<<proof.payload<<" distinct="<<proof.unique
                         <<" status=8C 31 boundary="<<clocks<<endl;
-                    if(assignment) assign_channel(bus,live,activate,peer,probe);
+                    if(assignment) assign_channel(bus,live,activate,peer,probe,connected,late,select23,write23,noop23,select52,read02,act31,act09,act03,act32,act02,idle,pu,external,link,station_act,lus,display,enter,cluster,tso,poll,terminal23);
                     return;
                 }
                 if(d.cmd==1){
@@ -565,7 +593,7 @@ struct Bench {
                 if(mode=="adapters"){
                     check(stage==expected_reads.size(),"missing adapter probes");
                     cerr<<"pre-NCP CA and CSB1 register probes="<<stage<<" absent="<<absent
-                        <<" bsc="<<bsc<<" leads="<<modem<<" delayed="<<slow<<" clocks="<<clocks<<endl;
+                        <<" pcf="<<pcf<<" bsc="<<bsc<<" leads="<<modem<<" delayed="<<slow<<" clocks="<<clocks<<endl;
                     return;
                 }
                 cerr<<mode<<" stalls="<<slow<<" clocks="<<clocks<<" R5="<<compared
@@ -588,11 +616,13 @@ int main(int argc,char **argv) try {
     Bench b;
     check(argc==2 || argc==3,"usage: Vipl builtin|smoke|ncp|break|write|write2|write3|load [live]");
     string mode=argv[1];
-    if(mode=="adapters"){
+    if(argc==2 && (mode=="serial20" || mode=="station20" || mode=="realpu" || mode=="reallus" || mode=="realdisplay")) b.run(mode,false,false,false);
+    else if(mode=="adapters"){
         for(bool delayed:{false,true}){
             b.run(mode,delayed,false,false,false,true);
             for(unsigned leads:{3,0,1,2,7,4,5,6})
-                b.run(mode,delayed,false,false,false,false,leads);
+                for(unsigned pcf:{2,4,5})
+                    b.run(mode,delayed,false,false,false,false,leads,pcf);
         }
     } else if(mode=="missing-csb"){
         b.run("load",false,false,false,false,true);

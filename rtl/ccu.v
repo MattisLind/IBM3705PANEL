@@ -6,6 +6,7 @@ module ccu #(parameter ROM_FILE="build/ros.hex")(
  input ack, input [15:0] rd,
  output io_req, io_write, output [6:0] port_no, output [17:0] io_out,
  input [17:0] io_in, input io_ack,
+ output waiting, output [15:0] sdlc_crc, bsc_crc,
  output reg retire, output reg [17:0] pc, output reg [15:0] ir,
  output reg carry, zero, output fault, copying,
  input [2:0] inspect, output [17:0] gr,
@@ -51,6 +52,7 @@ module ccu #(parameter ROM_FILE="build/ros.hex")(
  reg [3:0] saved_c, saved_z;
  assign l5_flags=active==5 ? {carry,zero} : {saved_c[3],saved_z[3]};
  assign pending={diagnostic,6'b0,call4,5'b0,interval_irq,call3,svc4};
+ assign waiting=state==WAIT_IRQ;
  assign level=copying ? 3'd0 : active;
  assign grp=active<3 ? 0 : active[1:0]-2'd2;
  wire [2:0] winner=(io_check || irq1) ? 3'd1 : (!masked[2] && (diagnostic || irq2 || entered[2])) ? 3'd2 :
@@ -88,6 +90,29 @@ module ccu #(parameter ROM_FILE="build/ros.hex")(
  wire [17:0] target=ir[0] ? g[0]-disp : g[0]+disp;
  wire [17:0] origin=base==0 ? (ir[0]?18'h700:18'h780) : g[base];
  wire [17:0] effective=(origin+{11'b0,ir[6:2],ir[1]&ir[0],1'b0}) & 18'h3fffe;
+ // GC30-3004-6 5-6. Capture only completed LH and OUT operands.
+ reg [15:0] old_crc;
+ reg [7:0] crc_data;
+ always @(posedge clk)
+   if(load) begin old_crc<=0; crc_data<=0; end
+   else if(level>=1 && level<=4) begin
+     if(state==HALF && ack && !ir[15] && !counted && !ir[11] && !ir[7]) old_crc<=rd;
+     if(state==IO && io_ack && io_write) crc_data<=io_out[7:0];
+   end
+ function [15:0] accumulate;
+   input [15:0] seed, polynomial;
+   input [7:0] data;
+   integer k;
+   reg [15:0] v;
+   begin
+     v=seed^{8'b0,data};
+     for(k=0;k<8;k=k+1)
+       v=(v>>1)^(v[0]?polynomial:16'b0);
+     accumulate=v;
+   end
+ endfunction
+ assign sdlc_crc=accumulate(old_crc,16'h8408,crc_data);
+ assign bsc_crc=accumulate(old_crc,16'ha001,crc_data);
  assign io_req=state==IO;
  assign io_write=!ir[3];
  assign port_no={base,ir[7:4]};

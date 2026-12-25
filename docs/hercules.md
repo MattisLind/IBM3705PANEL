@@ -346,3 +346,566 @@ measure elapsed R5 time. trace_S.log is empty. A stalled scanner,
 lost service or late handling cannot be distinguished from these
 logs. The adapter-check replay demonstrates a sufficient condition.
 No new guest was started.
+
+### Isolated R5 line 23 reproduction
+
+The normal R5 result changes the interpretation above. In
+`build/setmode/bothLOR`, the peer retry returns the captured 71 bytes
+of Read 12 without losing scanner service. The second command for 23
+starts **Disable**, skipping Set Mode entirely. The original guest
+has no instruction log for this interval. This is a reproduction of
+the reply and its cause in pinned R5, not a reconstruction of its
+exact scheduling.
+
+The scratch harness uses a copy of the pinned tree with loopback
+selection, event logging and a selectable LOR correction. Run one
+instance per fresh network-none container with just the scratch
+directory mounted. The CPU runs the original 128K configuration
+with blocking stdin, an 8 MB file bound and a 110 s outer deadline.
+`play.py` opens bus then tag on loopback 37051, sends 0660 and the
+captured host packets from the beginning and compares responses on
+the respective sockets through the Read 12 payload. It stops before
+that Read's status. No Hercules disks are involved. Both peers start
+after Read 10, two seconds before 84223. The driver sleeps 2.866 s
+before 84281. These are controlled timings. The 159 s gap is shortened.
+The CPU comparison in RTL still ends at load release.
+
+With FIX unset, bothLOR.log has no differences through that payload.
+The initial PCF 1 on disconnected 23 gets service. On the connected
+20 retry, PCF 1 sees leads 54 hex. There are 25 PCF 2 requests with
+54 and one with 74, plus service at 4 and 5. R5 accepts carrier before
+DSR rises. RTL's immediate DSR model takes just the two requests at
+1 and 2. In R5 the last 20 request at 13:43:11.422269 is acknowledged
+by IN 40 at .422833. L3 revisits the monitor at 13:43:13.668.
+At 13:43:14.524469 OUT 45 queues F on 23 with L2 masked and svc clear.
+The scanner publishes owner 23 at .524844 with leads 50. At .526005
+L2 is unmasked and IN 40 consumes that request. The old ABAR value
+alone is no indication of outstanding work. There is no intervening
+PCF 1 request on 23. Interval acknowledgements at 09A12 continue
+about 100 ms apart. The timer path runs at 13:43:15.668 and the
+driver sends 32 about 1.346 s after 03, versus 1.391 s in the capture.
+
+The earlier both and bothPath runs also matched the payload.
+bothPause armed a delay conditional on retry PCF 1 which never fired.
+Discard bothFix, whose same-container restart collided with occupied
+ports. Never reuse that process for a comparison.
+
+In a fresh container, bothCorrected sets FIX=1 for the LOR destination
+test only. At 036AA carry clears and 036B4 stores 9C. On retry
+03682 branches to 0368C. At 13:50:01.512991 037AC presets E8,
+037CC queues PCF 1 at .513317, the scanner issues it at .513810
+and L2 03742 writes F4 at .514712. PCF 2 and monitor service follow.
+The first channel difference is Read 12 at payload index 23, response
+suffix 635, with 44 bytes received versus 71 expected. The driver
+stops on the first receive for this payload, so no complete corrected
+transaction or later link result is claimed. This agrees with the
+location of the connected RTL mismatch. See the
+[status path](verification.md#line-23-pending-status-in-stock-r5).
+
+### Corrected R5 terminal Read 12, 2026-12-24
+
+The fresh network-none run in build/read12 used FIX=1 and a copy of
+the instrumented executable from build/setmode. No guest disks were
+mounted. play.py verified both streams from the beginning with the
+same peer start and shortened host waits as bothCorrected. After the
+Read header ending at bus offset 84339 it read 38 bytes, used the
+big-endian length at 36–37 for the remaining six bytes and collected
+one status byte separately. This framing applies to this record format.
+No further command was sent. See run and both12/{events,read12}.
+
+**44 bytes and terminal 0D** replace the stock 71 and chained 0C.
+The first change is 40 in place of 50 at index 23 (suffix 635).
+Relative to the preceding terminal Read 11 only indices 26 and 35
+change, from 16 to 72 and 06 to 07 hex. Status is at suffix 656.
+The captured chained Read at 84339 has no established counterpart
+on this path. This result gives no new VTAM link message.
+
+Each issue paired with an IN 40 with the same owner and svc set.
+Times below are scanner samples in the R5 log. The LIB thread updates
+DSR independently, so the exact lead transition lies between samples.
+
+| Retry | PCF 1 | First PCF 2 | PCF 4 | PCF 5 count | Last sampled issue |
+|---|---|---|---|---:|---|
+| 20 | 14:38:18.008642 | .010371 | .012030 | 1 | .070729 PCF 2, leads 74 |
+| 23 | 14:38:21.071254 | .073053 | .074692 | 33 | .142033 PCF 5, leads 54 |
+
+20 had 26 PCF 2 issues at 54, including the first before monitor
+entry. IN 40 at .071088 saw PCF 4 after the high DSR sample.
+23 had one PCF 2 at 54. Its monitor kept returning to 2 and L2
+025C2 rewrote 5. The final IN 40 at .142483 still saw PCF 2.
+There is no observed high DSR issue on 23 before the driver stopped.
+
+### Live connected retries, 2026-12-24
+
+Run `make live-connected` for the passive experiment. The NO guest
+rtl-q8_7m4v6 used its own disks and network none. start.rc waited
+30 seconds after requesting N16A and five seconds between the two
+link activation requests. Both carrier inputs rose at the Read 10
+boundary. DSR followed each DTR. The links use simulated leads only.
+
+| Guest time | VTAM console |
+|---|---|
+| 16.56.21 | IST270I N16A loaded |
+| 16.56.27 | IST631I L16A23 I/O error |
+| 16.56.28 | IST631I L16A20 I/O error, then IST093I N16A ACTIVE |
+| 16.56.44 | IST093I L16A20 ACTIVE |
+| 16.56.49 | IST093I L16A23 ACTIVE |
+
+Both retries used 09 count 0012 and 03, then Attention, release
+and 02 count 0FB0. The first used 51/52 and the second 31/32.
+Both Reads ended with 44 bytes and 0D. Hercules released the lock.
+No bus or tag input followed in 15 seconds of passive observation.
+Verilator had stopped at release, so this window tests unsolicited
+host activity only. It cannot show what a later NCP Attention would do.
+
+**Operator-driven next command.** The separate `make live-inactivate23`
+experiment in rtl-d7uky1_l repeated IST093I for N16A at 16.58.58,
+L16A20 at 16.59.14 and L16A23 at 16.59.19. Read 12 released at
+1337876. Eight seconds after requesting activation of 23, start.rc
+requested /v net,inact,id=L16A23. At 16.59.27 IST097I accepted VARY.
+The first subsequent bus header at 84339 was **51 count 0001**
+with fields 60 00 after the address, 7.931841462 s after 0D.
+Hercules logged the same CCW, send and eight-byte write. The bridge
+only recorded it. No status, release or link inactivation is proved.
+See build/live12/probe and the guest wire and console.log.
+
+## L16A23 inactivation selection, 2026-12-24
+
+After offline replay, the live-select23 bridge ran in fresh isolated
+NO guest rtl-fn33dzhe (build/inact51/live). IST093I confirmed N16A
+at 17.49.10, L16A20 at 17.49.25 and L16A23 at 17.49.30. The
+operator request /v net,inact,id=L16A23 received IST097I VARY
+ACCEPTED at 17.49.38. The 51 at 84339 followed terminal 0D by
+7.907424378 seconds. Hercules logged Release Lock OK after 0C.
+
+The next header arrived 96 microseconds after 0C. It was **09 count
+0012** at offset 84347 with fields 60 40 after the address.
+Hercules logged consecutive writes of 8 and 18 bytes. The wire
+contains the entire payload at [84355,84373). The bridge observed
+for 15 seconds after selection and never answered 09. No release
+for 09 or VTAM confirmation of L16A23 becoming inactive was seen.
+The earlier live-inactivate23 target still stops before 51.
+
+## L16A23 INACT write, 2026-12-24
+
+After all four offline runs passed, the live-write23 bridge ran in
+fresh network-isolated NO guest rtl-0kscvo75. See build/inact09/live
+and the guest wire and console.log. IST093I confirmed N16A at
+18.32.36, L16A20 at 18.32.52 and L16A23 at 18.32.57. L2 IN 40
+returned 0840 twice then 0846 twice. Both lines returned 4020 then
+4A20 on IN 44 with simulated DSR high. Terminal Read 12 released at
+1337856. VARY INACT L16A23 received IST097I at 18.33.05.
+
+51 released at 1338052. The 09 payload matched rtl-fn33dzhe byte
+for byte. Hercules logged writes of 8 and 18 bytes and Release Lock
+OK after status 0C at RTL clock 1340231 (release 1340232).
+The next bus header arrived 98.625 microseconds after that status.
+At [84373,84381) it contains **03 count 0001**, fields 00 40 after
+the address. Hercules logged CCW 03, send and eight-byte write.
+The bridge observed it without replying. No 03 release or VTAM
+confirmation of L16A23 inactivation appeared in the 15-second window.
+Copies missing the 09 release or changing the payload or next count
+failed validation (build/inact09/negative).
+
+## L16A23 INACT 03 and Attention, 2026-12-24
+
+After the four [offline checks](verification.md#l16a23-inact-03-from-load-2026-12-24),
+the live-noop23 bridge ran in fresh network-isolated NO guest
+rtl-1i8eej8c. Preserve its wire and console.log and build/inact03/live.
+IST093I confirmed N16A at 18.42.45, L16A20 at 18.43.01 and L16A23
+at 18.43.06. Both simulated lines showed high DSR during activation.
+Read 12 ended with 0D. VARY INACT L16A23 received IST097I at 18.43.14.
+
+After 51 and 09 released with 0C, Hercules sent 03 count 0001.
+RTL returned 0C at 1340233 and released at 1340234. L2 read 0846
+at 1342587 and 41FE at 1342593 with DSR low on 23. The ninth tag
+was 80 at bus reply offset 988. Hercules logged bus release, ATTN
+received 80, device idle, Attention raised with rc=0 and tag release.
+The next header arrived 190.083 microseconds after the tag. It was
+**52 count 0001** at [84381,84389), fields 60 00 after the address.
+Hercules logged CCW, send and eight-byte write. The bridge left it
+unanswered. No 52 release or VTAM confirmation of inactivation
+appeared during the 15-second observation. IST097I confirms acceptance only.
+
+## L16A23 INACT 52, 2026-12-24
+
+After [offline verification](verification.md#l16a23-inact-52-from-load-2026-12-24),
+the live-select52 bridge ran in fresh network-isolated NO guest
+rtl-o2fm0ro1. Preserve its console.log and wire and build/inact52/live.
+IST093I confirmed N16A at 18.51.10, L16A20 at 18.51.26 and L16A23
+at 18.51.31. Terminal Read 12 released at 1337864 with 44 bytes
+and 0D. VARY INACT L16A23 received IST097I at 18.51.39.
+
+After 51, 09 and 03 released with 0C, L2 read 0846 at 1342622
+and 41FE at 1342628 with DSR low on 23. Attention 80 released
+at 1362689. Hercules raised Attention with rc=0 and released the tag.
+RTL accepted 52 at 1362708, returned 0C at 1363364 and released
+at 1363365. Hercules logged bus release. Live clocks differ from
+the offline run.
+
+The next header arrived 124.208 microseconds after the 0C on the
+wire. It was **02 count 0FB0** at [84389,84397), fields 60 40.
+Hercules logged CCW, send and eight-byte write. This Read follows
+the INACT 52. The bridge left it unanswered. No Read release or
+VTAM confirmation of inactivation appeared in the 15-second window.
+IST097I confirms acceptance only. Removing the 52 release, changing
+its status or altering the next count failed validation on copies.
+
+## L16A23 inactive, 2026-12-24
+
+After [four offline runs](verification.md#l16a23-inact-read-from-load-2026-12-24),
+the live-read02 bridge ran in fresh network-isolated INITEST=NO guest
+rtl-9zys6fvx with simulated leads. Preserve console.log, wire and
+build/inact02/live. IST093I confirmed N16A at 19.20.13, L16A20 at
+19.20.29 and L16A23 at 19.20.34. At 19.20.42 VTAM accepted VARY
+INACT L16A23 with IST097I. After 51, 09 and 03, L2 read 0846 at
+1342587 and 41FE at 1342593 with line 23 DSR low. Hercules raised
+Attention 80 with rc=0 and released the tag.
+
+52 released with 0C at 1363357. The actual 02 count 0FB0 arrived
+91.250 microseconds after that status on the wire. The simulation
+accepted it at 1363357, sent 44 bytes followed by 0D at 1363588
+and released at 1363589. Hercules logged Release Lock OK followed
+by **IST105I L16A23 NODE NOW INACTIVE** at 19.20.42. No further
+host input arrived in 15 seconds. Offset 84397 is the end of input.
+
+The final console validator passed on this preserved capture.
+Removing IST105I or the final release, changing a data byte or
+changing status failed on copies (build/inact02/check).
+
+## L16A23 ACT after IST105I, 2026-12-24
+
+The observation run (live-reactivate23, rtl-9pl99qj7) reached
+IST105I at 19.31.53. The gated ACT received IST097I at 19.32.00
+and Hercules sent 31 count 0001 at [84397,84405). No reply was
+sent to that selection. See build/react23/capture.
+
+After offline verification, a fresh NO guest (live-act31,
+rtl-pc0j1p7q) reported IST093I for N16A at 19.34.50, L16A20 at
+19.35.06 and L16A23 at 19.35.12. IST105I followed INACT at
+19.35.20. The second ACT received IST097I at 19.35.26. The live
+simulation accepted 31 at 1363630, returned 0C at 1363801 and
+released at 1363802. Hercules logged Release Lock OK, then sent
+09 count 0012 at [84405,84413) and all 18 bytes at [84413,84431).
+This write is unanswered. IST097I confirms acceptance only.
+See build/react23/live and the guest console.log and wire.
+
+## L16A23 ACT Write, 2026-12-24
+
+After all four offline runs passed, the bounded act09 bridge ran
+in fresh network-none NO guest rtl-as8o0t6w. IST093I appeared for
+N16A at 20.26.37, L16A20 at 20.26.53 and L16A23 at 20.26.58.
+L2 read owners 0840 and 0846 respectively, each with IN 44 values
+4020 then 4A20 and DSR high. INACT produced IST105I at 20.27.06.
+The second ACT received IST097I at 20.27.13.
+
+31 released at 1363789. The live 09 at [84405,84431) was accepted
+that cycle, returned 0C at 1364649 and released at 1364650. Hercules
+logged Release Lock OK and sent 03 count 0001 at [84431,84439).
+The wire ends there after the 15-second observation. No reply to
+03 or second IST093I for L16A23. See build/act09/live and the
+guest console.log and wire. Use `make live-act09` to repeat.
+
+## L16A23 ACT 03 and Attention, 2026-12-24
+
+After the four offline checks passed, the bounded bridge ran in
+fresh network-isolated NO guest rtl-grssypdw with simulated leads.
+See build/act03/live and the guest's console.log and wire. Repeat
+with `make live-act03`.
+
+The guest logged IST093I for N16A at 21.07.18, L16A20 at 21.07.35
+and L16A23 at 21.07.40. INACT reached IST105I at 21.07.48 and
+the following ACT received IST097I at 21.07.55. ACT 31 and 09
+released at live clocks 1363789 and 1364650. The simulator accepted
+03 at 1364650, returned 0C at 1364651 and released at 1364652.
+Attention 80 followed at 1371392 and released at 1371393. These
+live clocks are 14 earlier than the immediate offline ACT results.
+
+Hercules logged the bus release, ATTN received 80, rc=0 and tag
+release in order. The tenth tag followed 1037 total bus reply bytes.
+The only following input was 32 count 0001, flags 60/00, at
+[84439,84447). Hercules sent eight bytes. No reply or second
+IST093I for L16A23 was observed.
+
+## L16A23 ACT 32, 2026-12-24
+
+After replay passed, the live-act32 bridge ran on isolated NO
+copy build/host/rtl-29zu8n57. Preserve its wire and console.log
+with build/act32/live. Guest times for IST093I were 22.08.48
+(N16A), 22.09.04 (L16A20) and 22.09.09 (L16A23).
+IST105I for L16A23 followed at 22.09.17 and IST097I accepted
+the new ACT at 22.09.24. There was no second L16A23 IST093I.
+
+After the tenth Attention release, device 0660 logged CCW 32
+count 0001, send, eight bytes and Release Lock OK. Live RTL
+accepted at 1371425, returned 0C at 1372077 and released at
+1372078 with control 3000. The next CCW was 02 count 0FB0,
+sent as eight bytes at [84447,84455). The bridge observed for
+15 seconds without answering it. Use this guest's header only.
+Keep the stock chained Read and outage trace separate.
+
+The validator rejected eight changed copies covering bus status,
+Attention, CCW send, both releases and three VTAM events.
+See build/act32/live-negative.
+
+## L16A23 reactivated, 2026-12-24
+
+After all four offline runs passed, the live-act02 bridge used
+a fresh network-isolated INITEST=NO copy, rtl-ys8jepcc. Preserve
+build/host/rtl-ys8jepcc/{wire,console.log} and build/act02/live.
+The guest logged IST093I for N16A at 22.43.45, L16A20 at 22.44.01
+and L16A23 at 22.44.06. INACT reached IST105I at 22.44.14.
+At 22.44.21 VTAM accepted ACT with IST097I. Device 0660 serviced
+31, 09, 03, Attention and 32 before sending 02 count 0FB0.
+
+Live RTL accepted the eight-byte Read at clock 1372079, delivered
+44 bytes and status 0D at 1372310, and released at 1372311.
+Hercules logged Release Lock OK before the second IST093I L16A23
+ACTIVE at 22.44.21. This confirms reactivation with simulated
+leads. No bus or tag input followed in 15 seconds. Offset 84455
+is the end of input. There is no next header to replay.
+
+The validator rejected ten altered copies covering payload, status,
+Read opcode, Attention, CCW send, both releases, IST105I, ACT
+acceptance and the second IST093I. See build/act02/live-negative.
+
+## SDLC station experiments, 2026-12-25
+
+Preserve build/pu20 in full. Stock uses build/host/i3705 with the
+128K configuration. The first instrumented run (ref) stalled after
+the second post-LOAD 03. Both stock and the independently instrumented
+detail succeeded. FIX was unset in all three. No LOR fix was applied.
+Detail contains a copy of the scratch SIMH sources, GCC command, run
+script, events (including IN/OUT 40–47 and 7C), trace_S.log, start.rc,
+console.log, capture and all.pcap. The file final is the timestamped
+payload index in UTC, including per-socket TCP sequence offsets.
+The pcap is authoritative for fragmentation and tags. Console times
+are one hour ahead. No installation jobs were used.
+
+To repeat detail from the preserved lab, choose an unused directory.
+Check docker ps for a stopped reference guest before copying. The
+following example stops if any lab guest is running.
+
+```bash
+set -eu
+running=$(docker ps --format '{{.Image}}')
+if echo "$running" | grep -q ibm3705-host; then exit 1; fi
+d=$(mktemp -d "$PWD/build/pu20/detail-next-XXXXXXXX")
+cp -R build/host/ncp/{mvs.cnf,dasd} "$d/"
+cp -R build/pu20/detail/{src,i3271,i3274,r5.cnf,start.rc,run} "$d/"
+mkdir "$d"/{jcl,prt,log,pch}
+touch "$d/jcl/dummy"
+docker run --rm --network none -v "$d:/lab" -v "$PWD/build/host/install:/work/install:ro" -w /lab ibm3705-host:24.04 timeout 170 bash run
+python3 build/pu20/dump.py "$d/all.pcap" >"$d/final"
+```
+
+For stock, omit src, use build/pu20/stock/{i3705,start.rc,run}
+in the new directory in place of the detail build and command files.
+Start R5 first, both peers two seconds later, then Hercules. In stock,
+IST093I N16A at 22.57.28 preceded DISPLAY L16A20 STATUS ACT.
+P16A20A VARY generated 51, 09 count 0012, 03, Attention, 52 and
+02 at bus offsets 84207 through 84265 exclusive. The Write body was
+`1e0080000800000600080b80000102018006`. After the 44-byte response,
+the first line traffic at 21:57:46.813619 UTC was C1 93, answered by
+C1 73. Three RR 11 exchanges surrounded the next Attention, 32 and
+47-byte Read. The following 31/09/03 delivered ACTPU. NCP sent
+I control 00 and RR 11 together, received I 30, then raised Attention
+for 52 and a 61-byte Read. IST093I P16A20A followed. ACTLU at
+local addresses 2 and 3 produced I 22 and 44 with RR 31 and 51,
+responses 52 and 74 and then RR 71 polling. Both LUs reached ACTIVE
+without a connected display.
+
+In detail, 23:22:37.156141 UTC OUT 45 E598 at 02162 preceded
+PCF 9 owner 20 with leads FC at .295123. IN 40 returned 0840 at
+.295255. The six PDF bytes were 7E C1 93 47 0F 7E, followed by
+PCF C and monitor 5. The 3274 received this record on 37520 at
+.306767 and answered at .316268. In i3705_defs.h FC includes
+CTS 80, DSR 20, DCD 10, RTS 08 and DTR 04. F4 after turnaround
+clears RTS. These are R5 internal leads. Its TCP records carry
+literal flags and a fixed 47 0F trailer. See i3274_cc.c's search
+for 47 0F 7E and the fixed IN 7C in i3705_cpu.c.
+
+Detail also reached IST093I P16A23A at 00.23.02 and T16A23A1 at
+00.23.08. The first BSC traffic at 23:23:08.702330 UTC on 37523
+was 32 32 37 FF, then 32 32 40 40 7F 7F 2D FF and the 3271
+answered 32 32 37 FF. General polls recurred about two seconds
+apart alongside SDLC. The installed GPOLL and POLL fields are
+40407F7F and 40404040. These records establish R5 general polling
+only. No terminal-specific poll, transparency or block check is inferred.
+
+## Live station branches, 2026-12-25
+
+Use one guest at a time. Run the following targets individually from
+the project root with the preserved private lab. Each live target
+boots fresh INITEST=NO copies with network none. The PU script is
+written only after IST093I for N16A and both links. Subsequent VARY
+commands depend on the preceding node becoming active. See start.rc,
+station.rc, lu1.rc, lu2.rc and cluster.rc in the applicable directory.
+Offsets below exclude tag traffic. Each row starts again at LOAD.
+
+| Command | build/host guest | Last verified event |
+| --- | --- | --- |
+| make live-pu20 | rtl-giqfldgk | 51 at 84339 left unanswered |
+| make live-pu-read | rtl-8340ktqs | 44-byte Read through 84397 |
+| make live-contact20 | rtl-6w0ndv5z | SNRM, UA, RR and 47-byte Read to 84413, next 31 held |
+| make live-actpu | rtl-l9scpfq0 | 61-byte Read to 84475, IST093I P16A20A |
+| make live-lus | rtl-c3cm_zjp | IST093I T16A20A1 and T16A20A2, 84587 |
+| make live-bsc23 | rtl-p5aq3z1e | IST093I P16A23A and T16A23A1, 84748 |
+
+Read wire for nanosecond host timestamps, console.log for VTAM and
+comm3705, station-wire for paired R5 transport records and simulation.log
+in LU runs for CCU clocks. The two ACTLU Reads in the LU run released
+at 21354993 and 28854997, 65 bytes each, 0D, control 2000. All 41
+exchanges involved the pinned i3274. Neither LU needed a display.
+In the BSC guest the cluster request and terminal request used
+51/09(22)/03, 31/09(23)/03, 32/02/02, 51/09(20)/03. The two Reads
+belong to this new sequence. The integrated RTL stops at clock
+28868467 after level 3 selects 0846 at 0398A, writes SDF 003,
+SCF/PDF EEAA and LCD C PCF 8 at 0399A. The 023 interface has
+simulated leads only. No live 3271 traffic is implied by IST093I.
+The final 15 seconds monitor guest sockets with the simulator stopped.
+
+For the R5 keyboard experiment use the detail reproduction procedure
+above with a new directory and copy the following in place of its
+detail files before starting Docker.
+
+```sh
+cp build/pu20/enter/{i3705,i3271,i3274,r5.cnf,start.rc,terminal20.py,run} "$d/"
+```
+
+With a display present the ACTLU response changes RU byte 10 from
+01 to 03. After T16A20A1 ACTIVE, Enter (7D4040 FFEF) produces I 54
+in response to RR 51. The next RR 71 gets RR **51** because each end
+acknowledges the other direction independently. Echoing 71 here in
+an experimental offline peer caused a second queued report and Read
+status 0C. The reference guest answers the input with two Writes,
+17 and 43 bytes. NCP sends I 64, I 66 and RR 71 together. The 3274
+returns I 96, then RR 91 polling follows. terminal.bin holds the
+39-byte connection record and a 32-byte UNSUPPORTED FUNCTION screen.
+This exercises a negative application response without a logon.
+
+`make live-enter` reproduced the keyboard experiment in rtl-blv7hnml.
+The i3274 negotiated IBM-3278-2, binary and EOR over loopback. The
+test sent Enter after IST093I T16A20A1. The input and response Reads
+released at 26354954 and 33854984 through offsets 84547 and 84671.
+The 48 exchanges in station-wire include the input and both screen
+frames. The live validator compares both terminal records, the channel
+responses, Attention offsets, CCWs and releases. Recheck the screen with
+`cmp build/host/rtl-blv7hnml/terminal.bin build/pu20/enter/terminal.bin`.
+
+## Concurrent 3271 and 3274 experiment
+
+In the separate build/pu20/both prototype, guest rtl-ieldeq1a
+reported IST093I for all eight nodes from N16A through T16A23A1.
+The observed last host offset remained 84748. With both actual R5
+peers attached, NCP transmitted EOT, then GPOLL twice. The bridge
+removed lead AA before forwarding each record. i3271 returned
+323237FF twice. The first reply was clocked back into the scanner.
+The second was verified at the socket and the experiment stopped
+before shifting it back. Between polls the simulation recorded
+108 RR 71 exchanges with i3274 and 22 interval services with no
+further channel status. Spacing was 54,777,771 clocks or 2.191111
+simulated seconds. These results cover GPOLL and turnaround with no
+powered 3277. Block check, transparent data, terminal-specific
+polls and error recovery remain open. See the [reproduction steps](verification.md#two-line-prototype-outside-the-fpga-source-set).
+Revalidate with `python3 -B scripts/host/check_dual.py build/host/rtl-ieldeq1a`.
+
+## SDLC TSO reference, 2026-12-25
+
+Keep both private guests. The first, build/tso20-8Vp6xj6x, ran the
+measured CLEAR and SYSREQ without answering the subsequent Query.
+The second, build/tso20-IUaoBmdC, reached IKJ56700A ENTER USERID -.
+Neither entered credentials. TCAS reported IKT007I and the console
+showed ATSO and T16A20A1 active. No configuration edits were required.
+
+To repeat in Bash on the lab host, check that no reference or live
+guest owns the lab. Run from the repository root.
+
+```bash
+set -eu
+running=$(docker ps --format '{{.Image}}')
+if echo "$running" | grep -q ibm3705-host; then exit 1; fi
+d=$(mktemp -d "$PWD/build/tso20-XXXXXXXX")
+echo "$d"
+cp -R build/host/ncp/{mvs.cnf,dasd} "$d/"
+cp build/pu20/enter/{i3705,i3274,i3271,r5.cnf,start.rc} "$d/"
+cp scripts/host/{terminal20,tso20}.py "$d/"
+mkdir "$d"/{jcl,prt,log,pch}
+touch "$d/jcl/dummy"
+echo 'from tso20 import reference
+reference()' > "$d/keyboard.py"
+sed -e 's/python3 terminal20.py/python3 keyboard.py/' -e 's/time.sleep(120)/time.sleep(145)/' build/pu20/enter/run > "$d/run"
+docker run --rm --network none -v "$d:/lab" -v "$PWD/build/host/install:/work/install:ro" -w /lab ibm3705-host:24.04 timeout 170 bash run
+python3 -B scripts/host/tso20.py "$d/terminal.bin"
+```
+
+This wrapper uses the 64 MB per-file limit and captures all loopback
+TCP. It is exclusively for the public application request through the
+userid prompt. Stop before credential entry. Channel dumps, controller
+and scanner logs, console tracing, wire, terminal records and simulation
+logs can all expose typed data. Keep the existing guests private.
+
+The s3270 3.6ga9 loopback measurements in the first guest directory
+(`keys`, `query`) used non-TN3270E model 2 with aidWait cleared.
+The emulator identified itself as IBM-3278-2-E. The lab Python client
+used the previously proven IBM-3278-2 negotiation on port 32741.
+RESET unlocked locally. CLEAR sent 6D FF EF and cleared the protected
+connection display. RESET and 35 characters of typing were local on
+the unformatted screen. SYSREQ sent 01 6C 61 02, the CP037 command,
+and FF EF. No cursor bytes or Telnet interrupt. The R5 I327x/i3270_tn.c
+input loop handles EOR, doubled FF and interrupt separately.
+
+In the second capture use TCP ports 46958/32741 for the terminal,
+48116/37520 for the line, 41258/37051 for the bus and 41270/37051 for
+Attention. Correlate all.pcap with console.log and the scanner log
+trace_S.log. The first 31 client bytes negotiate terminal type, EOR
+and binary. CLEAR and SYSREQ begin at 31 and 34. On the line they
+are I 54 and I 76 with TH 2E0000020001 and 2E0000020002, RH 038020.
+NCP returns 938000 responses. The first BIND names TSO and receives
+EB800031. SDT, CLEAR (session control A1), UNBIND and NOTIFY follow.
+A second BIND names TSO0001. The SSCP message UNSUPPORTED FUNCTION
+has destination LU 02 and origin 00, distinct from application traffic
+from 01. It arrives even on this successful application selection.
+The exact USS rejection behind the earlier empty Enter remains open.
+
+The terminal records occupy offsets 0, 39, 71, 84 and 92. The fourth
+is F3 00 05 01 FF 02 FF EF. The pinned controller sends the partition
+FF undoubled. s3270 gave no response to these raw bytes and produced a
+166-byte framed Query Reply when that FF was doubled. The bounded
+client recognizes this exact Query and returns the measured response.
+It appears as I BC, then I EA carries the 44-byte framed prompt.
+The 24 by 80 display has fields at 1919, 0 and 25 and cursor 80.
+Authentication, READY, TIME and LOGOFF are separate outstanding tests.
+
+### Live RTL userid prompt
+
+`make live-tso20` runs the deterministic prerequisites and then
+`python3 -B scripts/host/live.py tso20`. Use a free lab and the same
+two preserved captures. The successful guest build/host/rtl-34kudq29
+used the latter command after both strict replays. Hercules reported
+IST093I for N16A at 14.40.38, L16A20 at 14.40.53, P16A20A at 14.41.14
+and T16A20A1 at 14.41.31. Compare the records directly.
+
+```bash
+l=build/host/rtl-34kudq29
+cmp "$l/terminal.bin" build/tso20-IUaoBmdC/terminal.bin
+python3 -B scripts/host/tso20.py "$l/terminal.bin"
+grep -E '7ec1(54|76|bc|ea)' "$l/station-wire"
+grep -E 'verified ACTLU|status [cd] incwar|TSO release' "$l/simulation.log" | tail -65
+```
+
+All 136 bytes matched. station-wire has 113 controller exchanges.
+In simulation.log the 42-byte CLEAR and 80-byte SYSREQ Reads have
+status 0D at clocks 26354950 and 33855061. The paired NOTIFY and
+BIND reports finish with 0C at 61355074 then 0D at 61355301.
+The two acknowledgements for SDT and SSCP have 0C at 68855104
+and 0D at 68855329. The Query Reply reaches the host at 86355426.
+The prompt acknowledgement has 0D at 93855026 and release at
+93855027. The bridge verified CCW order, payload lengths, Attention
+positions and releases, then observed 15 seconds without host input.
+This observation occurs after simulation exits. No user ID was sent.
+The guest is a preserved test result, not a running session.
+
+The documented Python wrapper also reproduced all 136 bytes in
+build/tso20-PF1djihT, with keyboard.py exit status zero and no packets
+dropped by the kernel. Preserve this independent guest.
