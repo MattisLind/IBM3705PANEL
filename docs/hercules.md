@@ -1010,3 +1010,24 @@ python3 -B scripts/host/check_bsc23.py build/host/rtl-utb5zha8
 python3 -B scripts/host/tso20.py build/host/rtl-utb5zha8/terminal.bin
 cmp build/bsc23-ahZCshZ9/terminal.bin build/host/rtl-utb5zha8/terminal.bin
 ```
+
+## Saved 023 audit and offline peer limits, 2026-12-27
+
+The three checks above still apply. The saved rtl-utb5zha8 run passed
+check_bsc23.py, including the three recorded keyboard actions, 40
+wire turns, 166 RR pairs, 34 timer services and IKJ56700A at 85710.
+Both 213-byte files have the SHA-256 recorded in verification.md.
+See build/bsc-study-vcQxbplh/{recheck,hashes}. The original guest
+and bsc23-ahZCshZ9 remained stopped. No new guest or CCW capture
+was needed. Keep stock R5 LOR at 036AA and never enter credentials.
+
+[IBM GA27-2749-10, remote BSC operations](https://www.bitsavers.org/pdf/ibm/3270/GA27-2749-10_3270_Information_Display_System_Component_Description_Feb80.pdf#page=179)
+specifies retransmission of the preceding text block on NAK. In the
+pinned R5 I327x/i3271_cc.c lines 200–204 the incoming NAK path sets
+BSCrlen to zero and logs the event. It does not retransmit that block.
+The [offline peer](verification.md#bsc-response-variants-2026-12-27)
+keeps the original input available for retry. This is separate from
+the saved live terminal experiment. The unselected transparent
+monitor is also a standalone test, with no change to i3271 or the
+live bridge. The 200 ms divergence is an offline Read payload
+difference. No new live chain is approved by that result.

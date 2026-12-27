@@ -499,3 +499,9 @@ replay-bsc-tso: replay-bsc-terminal
 
 live-bsc-tso: replay-bsc-tso
 	python3 -B scripts/host/live.py bsc-tso
+
+.PHONY: replay-bsc-variants
+replay-bsc-variants: replay-bsc-tso
+	build/ipl/Vipl bsc-retry
+	build/ipl/Vipl bsc-ack180
+	build/ipl/Vipl bsc-ack200

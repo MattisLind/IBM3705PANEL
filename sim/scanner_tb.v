@@ -78,6 +78,8 @@ module scanner_tb #(parameter FRAMING=0);
  endtask
  integer i,j,seed;
  reg [7:0] syn,control,ch;
+ // DLE STX, apparent EOT and selection, escaped DLE, bare ETX, fill and end.
+ localparam [127:0] transparent = 128'h100237606040402d10100310321003ff;
  initial if(FRAMING) begin
    seed=3705;
    for(i=0;i<32;i=i+1) begin
@@ -105,6 +107,14 @@ module scanner_tb #(parameter FRAMING=0);
    put('h44,'h4000);leave_l2;line23_dcd=0;settle;snap;get('h44,0);get('h45,'hc720);
    line23_dcd=1;line23_dsr=0;settle;snap;get('h44,'h1800);
    line23_dsr=1;send('h37);enter('h846);get('h44,'h1837);
+   // The scanner must deliver all octets unchanged, including escapes.
+   init;put('h45,'hc5);send('h32);
+   send('h32);enter('h846);get('h44,'h4832);put('h44,'h4000);leave_l2;
+   for(j=0;j<16;j=j+1) begin
+     ch=transparent[127-8*j -: 8];
+     send(ch);enter('h846);get('h44,'h4800|ch);
+     put('h44,'h4000);leave_l2;
+   end
    // Abort during a framed octet. Subsequent fragments cannot finish it.
    sample(1);sample(0);sample(1);init;put('h45,'hc4);
    repeat(5) sample(1);
@@ -151,7 +161,13 @@ module scanner_tb #(parameter FRAMING=0);
    put('h44,'h4000);leave_l2;send('h32);send('h61);
    enter('h846);get('h44,'h4861);check(b_rts,"D receive while RTS asserted");
    init;start_tx('h1aa,'h32);emit(2,2);line23_cts=0;settle;snap;get('h44,'h1832);
+   repeat(3) begin
+     line23_bit_tick=1;#1;check(!b_valid && b_tx && b_rts,"CTS outage mark");
+     cycle;line23_bit_tick=0;settle;
+   end
+   check(!service,"CTS loss alone requested L2");
    line23_cts=1;put('h44,'h1032);settle;snap;get('h44,'h0832);
+   emit('h2a,6);emit('h32,8);enter('h846);get('h44,'h4832);leave_l2;
    load=1;cycle;check(!b_rts && !b_valid && !line23_dtr,"TX reset");
 
    // The transmitter must run even before L2 entry, and continue

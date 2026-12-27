@@ -563,3 +563,19 @@ The simulation supplies one byte of marks beyond the TCP PAD.
 This is compatibility evidence, not a physical modem measurement.
 Transparent text, ETB, retries and malformed line recovery still
 need independent end-to-end coverage.
+
+## BSC recovery experiments, 2026-12-27
+
+The offline peer in sim/assignment.h can vary CTS and the first
+selection ACK0, damage an incoming BCC or return NAK on output.
+NCP decides whether to acknowledge or retry. A complete byte-for-byte
+match of the serialized block is required on output retry. The peer
+changes only its own traffic and the comparison copy of one report
+address. The CPU, guest images and captured vectors are unchanged.
+All experimental modes reject live operation. CPU comparison ends at
+LOAD release and scanner_run stays high throughout connected operation.
+
+The scanner handles bit phase and character service. A separate
+unselected 3271 monitor test interprets DLE sequences outside RTL.
+See [modem and transparent checks](type2-bsc.md#modem-and-transparent-traffic-checks-2026-12-27)
+and [offline timing results](verification.md#bsc-response-variants-2026-12-27).

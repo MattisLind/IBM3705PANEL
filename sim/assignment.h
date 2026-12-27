@@ -1,5 +1,5 @@
 // Continue the same clocks, RAM and ready/valid transfers after the load proof.
-void assign_channel(Bytes &bus,bool live,bool activate,bool peer,bool probe,bool connected,bool late,bool select23,bool write23,bool noop23,bool select52,bool read02,bool act31,bool act09,bool act03,bool act32,bool act02,bool idle,bool pu,bool external,bool link,bool station_act,bool lus,bool display,bool enter,bool cluster,bool tso,bool poll,bool terminal23,bool tso23){
+void assign_channel(Bytes &bus,bool live,bool activate,bool peer,bool probe,bool connected,bool late,bool select23,bool write23,bool noop23,bool select52,bool read02,bool act31,bool act09,bool act03,bool act32,bool act02,bool idle,bool pu,bool external,bool link,bool station_act,bool lus,bool display,bool enter,bool cluster,bool tso,bool poll,bool terminal23,bool tso23,bool retry23,unsigned ackMs){
     string prefix=peer?"build/continuation":activate?"build/activation":"build/assignment";
     auto suffix=read_file(prefix+".bus");
     auto status=read_file(prefix+".reply");
@@ -108,6 +108,12 @@ void assign_channel(Bytes &bus,bool live,bool activate,bool peer,bool probe,bool
             auto more=read_file(prefix+".bus"), resp=read_file(prefix+".reply");
             check(more.size()==(tso23?962:114) && resp.size()==(tso23?860:108),"023 vectors");
             suffix.insert(suffix.end(),more.begin(),more.end());
+            if(retry23){
+                // Discarding the bad input consumes one extra 92-byte buffer.
+                check(resp.at(26)==0x41 && resp.at(27)==0xfe,"Enter buffer");
+                resp[26]=0x42;
+                resp[27]=0x5a;
+            }
             status.insert(status.end(),resp.begin(),resp.end());
             tags.insert(tags.end(),tso23?11:2,128);
         }
@@ -213,6 +219,8 @@ void assign_channel(Bytes &bus,bool live,bool activate,bool peer,bool probe,bool
     Bytes rec, screen23;
     unsigned byte23=0, turn23=0;
     unsigned latency23=0, next23=0, key23=0;
+    bool badCheckSent=false, nakSent=false, heldAck=false;
+    unsigned ctsWait=0;
     Bytes turns23;
     if(tso23) turns23=read_file("build/tso23.turns");
     else if(terminal23) screen23=read_file("build/key23.tx");
@@ -454,7 +462,9 @@ void assign_channel(Bytes &bus,bool live,bool activate,bool peer,bool probe,bool
             }
         }
         if(poll && phase>=70){
-            d.line23_cts=d.b_rts;
+            // Delay the modem grant on the initial transmission only.
+            if(retry23 && !frames23 && d.b_rts && !sending23) ctsWait=3*5208;
+            d.line23_cts=d.b_rts && !ctsWait;
             d.line23_bit_tick=clocks%5208==17;
             if(latency23) --latency23;
             d.b_tick=!latency23 && rx23<8*eot.size() && clocks%5208==31;
@@ -463,7 +473,12 @@ void assign_channel(Bytes &bus,bool live,bool activate,bool peer,bool probe,bool
                 ++rx23;
             }
             d.eval();
+            if(ctsWait){
+                check(!d.b_valid && d.b_tx && d.b_rts,"mark while awaiting CTS");
+                --ctsWait;
+            }
             if(tso23 && phase==148){
+                check(heldAck && ackMs!=200,"unexpected selection ACK path");
                 check(next23==turns23.size() && pos==85710 && received==1929 && tagged==24 &&
                       !issued && !wait_tag && packet.empty() && d.scanner_run &&
                       !d.irq && !d.response_valid && !d.residual && !d.control &&
@@ -472,6 +487,7 @@ void assign_channel(Bytes &bus,bool live,bool activate,bool peer,bool probe,bool
                 return;
             }
             if(terminal23 && !tso23 && phase==89){
+                check(!retry23 || (badCheckSent && nakSent),"missing BSC retries");
                 check(turn23==9 && pos==84862 && received==1177 && tagged==15 &&
                       !issued && !wait_tag && packet.empty() && d.scanner_run &&
                       !d.irq && !d.response_valid && !d.residual && d.control==0x2000 &&
@@ -513,21 +529,44 @@ void assign_channel(Bytes &bus,bool live,bool activate,bool peer,bool probe,bool
                         eot=unpack();
                         // Hold the first selection ACK until the two pending
                         // reports can be read separately from screen completion.
-                        if(expected.at(3)==96 && phase==111) latency23=4400000;
+                        if(expected.at(3)==96 && phase==111){
+                            check(!heldAck && eot==Bytes{50,50,16,112,255},"first selection ACK");
+                            latency23=ackMs*25000;
+                            heldAck=true;
+                            cerr<<"BSC selection ACK delay "<<dec<<latency23<<endl;
+                        }
                     }
                 }else if(terminal23){
                     // Two adjacent idle polls here, one in the R5 capture.
                     switch(turn23++){
                     case 0: break;
-                    case 1: eot=read_file("build/key23.rx"); break;
+                    case 1:
+                        eot=read_file("build/key23.rx");
+                        if(retry23 && !badCheckSent){
+                            eot.at(eot.size()-3)^=1; // First BCC octet on the wire.
+                            badCheckSent=true;
+                            --turn23;
+                        }else if(retry23){
+                            // Only an actual NCP NAK permits the intact retry.
+                            expected={170,50,50,61,255};
+                        }
+                        break;
                     case 2: expected={170,50,50,16,97,255}; break;
                     case 3: expected=initial; eot.clear(); break;
-                    case 4: case 5: break;
+                    case 4: if(retry23) ++turn23; break; // One fewer idle poll after retransmission.
+                    case 5: break;
                     case 6: expected={170,50,50,96,96,64,64,45,255};
                             eot={50,50,16,112,255}; break;
                     case 7: expected={170};
                             expected.insert(expected.end(),screen23.begin(),screen23.end());
-                            eot={50,50,16,97,255}; break;
+                            if(retry23 && !nakSent){
+                                // Simulate the CU rejecting this block. Require
+                                // the entire same transmission before ACK1.
+                                eot={50,50,61,255};
+                                nakSent=true;
+                                --turn23;
+                            }else eot={50,50,16,97,255};
+                            break;
                     case 8: expected=initial; expected.insert(expected.begin(),170);
                             eot.clear(); break;
                     case 9: --turn23; break;
@@ -911,6 +950,15 @@ void assign_channel(Bytes &bus,bool live,bool activate,bool peer,bool probe,bool
         bool tag=d.response_tag,payload=d.response_data;
         if(d.response_valid){
             unsigned expected=tag?tags.at(tagged):status.at(received);
+            // Negative timing test. Stop before accepting the changed Read
+            // byte. The original captured response remains mandatory elsewhere.
+            if(tso23 && ackMs==200 && received==1628 && !tag){
+                check(heldAck && phase==125 && pos==85376 && d.cmd==2 && payload &&
+                      expected==0xe6 && d.response==0x8a && !d.irq && d.scanner_run,
+                      "unexpected 200 ms divergence");
+                cerr<<dec<<clocks<<" BSC 200 ms stopped at 85376 response 1628 (8A vs E6)"<<endl;
+                return;
+            }
             if(d.response!=expected)
                 cerr<<"response "<<dec<<received<<" actual "<<hex<<int(d.response)<<" expected "<<expected<<dec<<" bus "<<pos<<" phase "<<phase<<endl;
             check(d.response==expected && !d.irq,"assignment status or data");

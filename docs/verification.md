@@ -1646,3 +1646,65 @@ interval for CTS release, retaining the longer measured-script delay
 where applicable. These are simulation schedules. All line and host
 byte comparisons remain enabled. The historical trailing FF beyond
 the peer response is a wire mark interval supplied by the testbench.
+
+## BSC response variants, 2026-12-27
+
+Run `make check replay-bsc-variants` with the preserved private
+captures. The target includes replay-bsc-tso and its dependencies.
+All variants start at LOAD, retain the truncated-transfer reset pass,
+end CPU comparison at LOAD release, keep scanner_run asserted and
+use connected 84339. Each new name rejects a live argument before
+any channel exchange. The outage through 84450 remains independent.
+
+| Vipl mode | Stimulus | Fast clock | Delayed clock | Last check |
+|---|---|---:|---:|---|
+| bsc-terminal | original Enter | 46437009 | 48896744 | 84862 |
+| bsc-retry | delayed CTS, bad BCC and output NAK | 46437009 | 48896604 | 84862 |
+| bsc-tso | 176 ms selection ACK0 | 113937052 | 116396715 | 85710 |
+| bsc-ack180 | 180 ms selection ACK0 | 113937052 | 116396715 | 85710 |
+| bsc-ack200 | 200 ms selection ACK0 | 71436828 | 73896518 | 85376, mismatch before acceptance |
+
+Positive clocks are the final 0D status log entries. ACK delays are
+minimum waits at 25 MHz from the first phase 111 selection. The first
+RX bit still waits for the next 5208-clock strobe. The 180 ms case
+converges on the same release despite the later ACK. In the fast run
+the eighth transmission ends at 49913514 instead of 49809362, but
+the eleventh ends at 54314312 in both. At 200 ms that eleventh
+transmission ends at 56814095, about one 100 ms timer period later.
+The delayed equivalents are 56772489 and 59267087. At 200 ms the
+first different response byte is index 1628 in phase 125, Read 02.
+The low byte of the mapped report pointer at suffix offset 558 gives
+498A instead of 49E6, one 92-byte slot earlier. The negative test
+requires this exact difference and exits before the handshake.
+No alternate chain or new mapping is inferred. These three samples
+do not establish a timing threshold.
+
+The retry peer delays the initial CTS by three bit periods, flips
+bit zero in the first check byte of the captured keyboard block and
+waits for the serialized NAK before returning the intact block.
+NCP sends ACK1 and the input report. The initial strict run stopped
+at response 1095, bus 84764. The retry comparison alone expects
+425A in place of 41FE at offsets 26–27 of key23.reply, consistent
+with an extra 92-byte slot. There is one idle poll before selection
+instead of two. The peer then sends NAK once for the displayed text
+and requires the identical full transmission before ACK1. Eleven
+transmissions lead to 1177 reply bytes, 15 tags and INCWAR 586C.
+The input address change is an offline observation. Its allocation
+mechanism and equivalent live host behavior remain unverified.
+
+See [IBM modem and transparent monitor coverage](type2-bsc.md#modem-and-transparent-traffic-checks-2026-12-27)
+and [R5 differences](hercules.md#saved-023-audit-and-offline-peer-limits-2026-12-27).
+Private evidence is under build/bsc-study-vcQxbplh. The original
+suite and lint use separate pre and post trees with suite.log in
+each. The three final additional Vipl commands used the same sources
+and private baseline vectors in try5, with logs retry, ack180 and
+result respectively. Earlier trial directories are exploratory.
+slow200 ran delayed alone, changing the stall sequence relative to
+the standard harness. Use try5/result for the table.
+
+Both full suites and lint passed. The pre/post stop records matched
+for connected Read 12, outage, 0399A/84748, Enter 84671, BSC 84862
+and 85710, and SDLC 85345. Independent decoding in audit.py counted
+11, 40 and 18 complete transmissions respectively per timing in the
+three variant logs. The 200 ms stop can interrupt a later transmission.
+The rejection checks are in try5/reject-bsc-*.

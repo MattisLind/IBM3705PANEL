@@ -1,5 +1,23 @@
 # IBM 3705 — pre-NCP adapter diagnostics and activation
 
+## BSC follow-up, 2026-12-27
+
+Preserve build/bsc-study-vcQxbplh in full along with all earlier
+materials. The saved 023 prompt matched R5 again. No new guest was
+started. Keep stock 036AA and stop at IKJ56700A before credentials.
+Run the full root command below before and after changes, adding
+`replay-bsc-variants` alongside `replay-bsc-tso`. See the
+[measured schedules and recovery](docs/verification.md#bsc-response-variants-2026-12-27)
+and [IBM monitor rules](docs/type2-bsc.md#modem-and-transparent-traffic-checks-2026-12-27).
+
+Next trace the 92-byte report buffer choices after bad input and
+at 200 ms ACK0. Keep the latter as a strict stop at response 1628,
+bus 85376. Neither case authorizes live extensions. Use only fresh
+network-none INITEST=NO guests if live investigation is needed.
+Capture unknown CCWs without answering and prove each new exchange
+at both memory timings from uninterrupted LOAD. The existing SDLC
+and scanner work below remains open.
+
 ## Session 2 handover, 2026-12-27
 
 Start with [the remediation log](docs/rtl-remediation.md), [Type 2

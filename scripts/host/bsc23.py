@@ -29,7 +29,54 @@ def decode(frame):
     return ('SOH' if body[0]==1 else 'STX')+' '+body[1:-3].hex()
 
 
+class TransparentMonitor:
+    """Unselected EBCDIC 3271, GA23-0060-0 p. 5-3. Times in ms."""
+
+    def __init__(self):
+        self.deadline = None
+        self.dle = False
+
+    def feed(self, byte, now):
+        """Return True when the byte is hidden from normal address recognition."""
+        if self.deadline is not None and now >= self.deadline:
+            self.deadline = None
+            self.dle = False
+        active = self.deadline is not None
+        if self.dle:
+            self.dle = False
+            if active:
+                if byte == 0x32:  # DLE SYN
+                    self.deadline = now + 3000
+                elif byte in (0x1f, 0x03, 0x26, 0x2d):  # ITB ETX ETB ENQ
+                    self.deadline = None
+            elif byte == 0x02:
+                self.deadline = now + 3000
+                return True
+        elif byte == 0x10:
+            self.dle = True
+        return active or self.dle
+
+
+def test_monitor():
+    for end in (0x1f, 0x03, 0x26, 0x2d):
+        monitor = TransparentMonitor()
+        # Embedded EOT, selection, escaped DLE and bare ETX are data.
+        for byte in bytes.fromhex('1002 37 606040402d 1010 03'):
+            assert monitor.feed(byte, 0)
+        assert monitor.feed(0x10, 2900)
+        assert monitor.feed(0x32, 2901)
+        assert monitor.feed(0x10, 4000)
+        assert monitor.feed(end, 4001)
+        assert not monitor.feed(0x60, 4002)
+    monitor = TransparentMonitor()
+    for byte in (0x10, 0x02):
+        assert monitor.feed(byte, 0)
+    assert monitor.feed(0x32, 2999)  # Bare SYN cannot maintain sync.
+    assert not monitor.feed(0x60, 3000)
+
+
 def test():
+    test_monitor()
     assert crc(b'123456789') == bytes.fromhex('3dbb')
     good = bytes.fromhex('323202404003')
     good += crc(good[3:])+b'\xff'

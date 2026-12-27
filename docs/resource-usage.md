@@ -164,3 +164,11 @@ NGDBUILD completed with zero errors and warnings. MAP stopped at
 Security 9c and Map 258 (FLEXnet -5,357 and -9,57, no usable license
 in the network-isolated container). PAR and TRCE did not run. Actual
 fit, slack and post-route period remain blocked.
+
+## BSC response variants, 2026-12-27
+
+The [recovery and timing tests](verification.md#bsc-response-variants-2026-12-27)
+change the simulation peer, scanner bench and host checks only.
+The synthesis inputs are unchanged. No ISE run was made. The Type 2
+XST estimates above and the MAP license limitation still apply.
+Replay clocks measure simulated events, not routed timing.

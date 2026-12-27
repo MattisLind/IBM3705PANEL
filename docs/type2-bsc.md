@@ -120,3 +120,28 @@ release can acquire the slot. There is one shared priority class in this
 implementation. Physical port assignment remains fixed. For SDLC only,
 the existing serializer takes over after the unstuffed SDF prefix.
 Complete SDLC tag/stuff timing and ICW readback remain Session 2 work.
+
+## Modem and transparent traffic checks, 2026-12-27
+
+GC30-3004-6 PDF pp. 81, 86–88 distinguishes waiting for CTS in 8
+from losing CTS in 9. The offline peer withholds the first grant for
+15,624 clocks. The port test removes CTS two bits into the 1AA
+prefix in 9. IN 44 reads 1832, with modem check set and interlock
+clear. Three more bit enables give mark with RTS high, no valid
+data and no service. Restore CTS, clear check with OUT 44 1032 and
+verify the six remaining prefix bits, 32 and service 4832. This
+tests the model's pause and resume policy. It does not establish
+physical clock behavior when a modem loses CTS.
+
+[IBM GA23-0060-0, p. 5-3](https://www.bitsavers.org/pdf/ibm/3270/GA23-0060-0_3271_3272_3275_Description_and_Programmers_Guide_Nov80.pdf#page=81)
+describes an unselected EBCDIC 3271 observing traffic for another
+station. In control mode DLE STX starts monitoring. The monitor
+ignores apparent EOT, addresses and ordinary text, including an
+escaped DLE. DLE SYN renews a three-second interval. DLE followed
+by ITB, ETX, ETB or ENQ ends monitoring. The Python test models
+that interval with supplied millisecond timestamps. A bare SYN
+does not renew it. The separate serial test observes every octet
+after initial synchronization at IN 44, including doubled DLE and
+DLE SYN. Neither test represents a selected 3271 accepting binary
+display data. No transparent BCC, ITB chaining or line timeout
+hardware is implemented by these tests.

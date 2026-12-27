@@ -1,5 +1,20 @@
 # IBM 3705 on the XC6SLX16
 
+## Offline BSC recovery and timing, 2026-12-27
+
+[Two-timing replay](docs/verification.md#bsc-response-variants-2026-12-27)
+now exercises bidirectional NAK recovery through 84862 and a second
+ACK0 schedule through 85710. At 200 ms both runs detect the same
+report pointer difference at 85376. Trace buffer allocation before
+considering another mapping. Keep the 176 ms live schedule and
+the credential boundary. Preserve the [R5 differences](docs/hercules.md#saved-023-audit-and-offline-peer-limits-2026-12-27).
+
+The unselected 3271 transparent monitor and scanner octet checks
+are separate. Future transparent data transfer needs an appropriate
+other endpoint, independent block checks and a captured host path.
+Physical modem timing, sustained error handling, SDLC work and
+priority arbitration remain open.
+
 ## BSC TSO investigation, 2026-12-25
 
 The 023 branch now serves an actual simulated 3271 and TN3270 client
