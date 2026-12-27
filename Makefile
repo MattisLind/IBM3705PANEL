@@ -456,17 +456,28 @@ live-tso20: replay-tso20
 	python3 -B scripts/host/live.py tso20
 
 .PHONY: check-bsc replay-bsc-poll live-bsc-poll
-check: check-bsc
+check: check-bsc check-scanner check-elaboration
+.PHONY: check-scanner check-elaboration
+check-elaboration:
+	iverilog -g2012 -s controller -tnull rtl/controller.v $(IPL_RTL)
+	verilator --lint-only --top-module controller rtl/controller.v $(IPL_RTL)
+
+SCANNER_TEST = rtl/scanner.v rtl/sdlc_line.v rtl/bsc_line.v sim/scanner_tb.v
+check-scanner:
+	mkdir -p build
+	iverilog -g2012 -s scanner_tb -o build/scanner-test $(SCANNER_TEST)
+	vvp build/scanner-test
+
 check-bsc:
 	mkdir -p build
-	iverilog -g2012 -s bsc_tb -o build/bsc-test rtl/bsc_line.v sim/bsc_tb.v
+	iverilog -g2012 -s bsc_tb -o build/bsc-test $(SCANNER_TEST) sim/bsc_tb.v
 	vvp build/bsc-test
 	python3 -B scripts/host/bsc23.py
 
 replay-bsc-poll: replay-bsc23
 	@set -e; log=$$(mktemp build/poll-XXXXXXXX); echo "$$log"; \
 	build/ipl/Vipl bsc-poll >"$$log" 2>&1; \
-	python3 -B scripts/host/check_dual.py "$$log"
+	python3 -B scripts/host/check_dual.py --ibm "$$log"
 
 live-bsc-poll: replay-bsc-poll
 	python3 -B scripts/host/live.py bsc-poll

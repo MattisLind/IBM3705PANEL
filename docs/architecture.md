@@ -1,5 +1,11 @@
 # CCU through N16A load
 
+For the current Type 2 scanner see [BSC operation](type2-bsc.md) and
+[remediation status](rtl-remediation.md). The dated modem, SDLC and
+023 experiments below describe earlier revisions. In particular,
+first SYN service, DCD-triggered PCF 2 and serialization starting
+at PDF have been superseded.
+
 [Verification and reproduction](verification.md) · [Instruction coverage](instruction-set.md) · [ISE results](resource-usage.md)
 
 rtl/ccu.v is a synchronous multicycle Verilog core. It implements the group 0 path for 256 KiB storage. Eight 18-bit registers include the byte-addressed IAR in R0. C and Z are independent. The first IPL phase is represented by synchronous LOAD clearing this group and flags. Hold LOAD for a rising edge with other transactions quiescent. Tie preload low for normal operation. While copying, the ROM drives 512 byte writes from address zero upward. The first fetch occurs after the final acknowledgement at level 1 with R0 = X'10'. Preload bypasses only the copy. The synchronous block ROM uses 256 big-endian words. LOAD primes word zero on its rising edge. Each acknowledged odd byte advances the ROM address, so both byte lanes use the same registered data and a stall preserves it. The copy preserves the unused byte lane on each write, whereas IBM describes an intermediate zero in the low lane on the first write (Vol. 1 p. 186). No simultaneous panel or channel access is modeled.

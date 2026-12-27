@@ -167,8 +167,9 @@ struct Bench {
             output(0x4154,pcf);
             for(unsigned i=0;i<48;i++) emit(0x8000);
             unsigned pdf=bsc?0x1fe:0x5a;
-            unsigned flags=pcf==2 ? ((modem&1)?0x4800:0) : ((modem&2)?0:0x4000);
-            unsigned next=pcf==2 ? (modem==3?4:2) : ((modem&2)?pcf:2);
+            unsigned flags=(modem&1?0x800:0) | (pcf==2 && (modem&2)?0x4000:0)
+                           | (pcf==5 && !(modem&2)?0x1000:0);
+            unsigned next=pcf==2 && (modem&2) ? 4 : pcf;
             input(0x474c,absent?0:pdf|flags);
             input(0x475c,absent?0:(next<<8)|(bsc?0xe:0xff));
             output(0x4104,bsc?0x840:0x846);

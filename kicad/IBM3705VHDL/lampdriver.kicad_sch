@@ -1848,7 +1848,7 @@
 				)
 			)
 		)
-		(symbol "power:+3.3V"
+		(symbol "power:+3V3"
 			(power)
 			(pin_numbers hide)
 			(pin_names
@@ -1865,7 +1865,7 @@
 					(hide yes)
 				)
 			)
-			(property "Value" "+3.3V"
+			(property "Value" "+3V3"
 				(at 0 3.556 0)
 				(effects
 					(font
@@ -1891,7 +1891,7 @@
 					(hide yes)
 				)
 			)
-			(property "Description" "Power symbol creates a global label with name \"+3.3V\""
+			(property "Description" "Power symbol creates a global label with name \"+3V3\""
 				(at 0 0 0)
 				(effects
 					(font
@@ -1909,7 +1909,7 @@
 					(hide yes)
 				)
 			)
-			(symbol "+3.3V_0_1"
+			(symbol "+3V3_0_1"
 				(polyline
 					(pts
 						(xy -0.762 1.27) (xy 0 2.54)
@@ -1947,7 +1947,7 @@
 					)
 				)
 			)
-			(symbol "+3.3V_1_1"
+			(symbol "+3V3_1_1"
 				(pin power_in line
 					(at 0 0 90)
 					(length 0)
@@ -12078,7 +12078,7 @@
 		)
 	)
 	(symbol
-		(lib_id "power:+3.3V")
+		(lib_id "power:+3V3")
 		(at 54.61 149.86 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -12096,7 +12096,7 @@
 				(hide yes)
 			)
 		)
-		(property "Value" "+3.3V"
+		(property "Value" "+3V3"
 			(at 54.61 144.78 0)
 			(effects
 				(font
@@ -12122,7 +12122,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Power symbol creates a global label with name \"+3.3V\""
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
 			(at 54.61 149.86 0)
 			(effects
 				(font
@@ -12805,7 +12805,7 @@
 		)
 	)
 	(symbol
-		(lib_id "power:+3.3V")
+		(lib_id "power:+3V3")
 		(at 208.915 25.4 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -12823,7 +12823,7 @@
 				(hide yes)
 			)
 		)
-		(property "Value" "+3.3V"
+		(property "Value" "+3V3"
 			(at 208.915 20.32 0)
 			(effects
 				(font
@@ -12849,7 +12849,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Power symbol creates a global label with name \"+3.3V\""
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
 			(at 208.915 25.4 0)
 			(effects
 				(font
@@ -13680,7 +13680,7 @@
 		)
 	)
 	(symbol
-		(lib_id "power:+3.3V")
+		(lib_id "power:+3V3")
 		(at 208.915 86.995 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -13698,7 +13698,7 @@
 				(hide yes)
 			)
 		)
-		(property "Value" "+3.3V"
+		(property "Value" "+3V3"
 			(at 208.915 81.915 0)
 			(effects
 				(font
@@ -13724,7 +13724,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Power symbol creates a global label with name \"+3.3V\""
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
 			(at 208.915 86.995 0)
 			(effects
 				(font
@@ -13746,7 +13746,7 @@
 		)
 	)
 	(symbol
-		(lib_id "power:+3.3V")
+		(lib_id "power:+3V3")
 		(at 208.915 149.86 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -13764,7 +13764,7 @@
 				(hide yes)
 			)
 		)
-		(property "Value" "+3.3V"
+		(property "Value" "+3V3"
 			(at 208.915 144.78 0)
 			(effects
 				(font
@@ -13790,7 +13790,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Power symbol creates a global label with name \"+3.3V\""
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
 			(at 208.915 149.86 0)
 			(effects
 				(font
@@ -14274,7 +14274,7 @@
 		)
 	)
 	(symbol
-		(lib_id "power:+3.3V")
+		(lib_id "power:+3V3")
 		(at 54.61 25.4 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -14292,7 +14292,7 @@
 				(hide yes)
 			)
 		)
-		(property "Value" "+3.3V"
+		(property "Value" "+3V3"
 			(at 54.61 20.32 0)
 			(effects
 				(font
@@ -14318,7 +14318,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Power symbol creates a global label with name \"+3.3V\""
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
 			(at 54.61 25.4 0)
 			(effects
 				(font
@@ -14995,7 +14995,7 @@
 		)
 	)
 	(symbol
-		(lib_id "power:+3.3V")
+		(lib_id "power:+3V3")
 		(at 54.61 212.725 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -15013,7 +15013,7 @@
 				(hide yes)
 			)
 		)
-		(property "Value" "+3.3V"
+		(property "Value" "+3V3"
 			(at 54.61 207.645 0)
 			(effects
 				(font
@@ -15039,7 +15039,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Power symbol creates a global label with name \"+3.3V\""
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
 			(at 54.61 212.725 0)
 			(effects
 				(font
@@ -15363,7 +15363,7 @@
 		)
 	)
 	(symbol
-		(lib_id "power:+3.3V")
+		(lib_id "power:+3V3")
 		(at 54.61 86.995 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -15381,7 +15381,7 @@
 				(hide yes)
 			)
 		)
-		(property "Value" "+3.3V"
+		(property "Value" "+3V3"
 			(at 54.61 81.915 0)
 			(effects
 				(font
@@ -15407,7 +15407,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Power symbol creates a global label with name \"+3.3V\""
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
 			(at 54.61 86.995 0)
 			(effects
 				(font

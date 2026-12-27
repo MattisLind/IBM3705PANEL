@@ -51,6 +51,9 @@ struct SerialPeer {
         flag();
     }
     void exchange(bool external){
+        // The NCP preload 003 precedes its opening flag by one mark.
+        check(!bits.empty() && bits.front()==1,"missing SDLC SDF mark");
+        bits.erase(bits.begin());
         const Bytes flag{0,1,1,1,1,1,1,0};
         check(bits.size()>=48 && equal(flag.begin(),flag.end(),bits.begin()) &&
               equal(flag.begin(),flag.end(),bits.end()-8),"SDLC flags");

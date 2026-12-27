@@ -5,7 +5,142 @@
 	(uuid "82c112ac-0791-47f9-b4b6-d7b694b9fcf2")
 	(paper "A3")
 	(lib_symbols
-		(symbol "Connector:Raspberry_Pi_4"
+		(symbol "Device:C_Small"
+			(pin_numbers hide)
+			(pin_names
+				(offset 0.254) hide)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "C"
+				(at 0.254 1.778 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "C_Small"
+				(at 0.254 -2.032 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "~"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "Unpolarized capacitor, small symbol"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_keywords" "capacitor cap"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_fp_filters" "C_*"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "C_Small_0_1"
+				(polyline
+					(pts
+						(xy -1.524 -0.508) (xy 1.524 -0.508)
+					)
+					(stroke
+						(width 0.3302)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.524 0.508) (xy 1.524 0.508)
+					)
+					(stroke
+						(width 0.3048)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "C_Small_1_1"
+				(pin passive line
+					(at 0 2.54 270)
+					(length 2.032)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -2.54 90)
+					(length 2.032)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+		)
+		(symbol "IBM3705:Raspberry_Pi_4_Powered"
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
@@ -75,7 +210,7 @@
 					(hide yes)
 				)
 			)
-			(symbol "Raspberry_Pi_4_0_1"
+			(symbol "Raspberry_Pi_4_Powered_0_1"
 				(rectangle
 					(start -30.48 25.4)
 					(end 30.48 -25.4)
@@ -88,7 +223,7 @@
 					)
 				)
 			)
-			(symbol "Raspberry_Pi_4_1_1"
+			(symbol "Raspberry_Pi_4_Powered_1_1"
 				(pin power_out line
 					(at 33.02 20.32 180)
 					(length 2.54)
@@ -287,7 +422,7 @@
 						)
 					)
 				)
-				(pin power_out line
+				(pin power_in line
 					(at 33.02 22.86 180)
 					(length 2.54)
 					(name "5V"
@@ -737,7 +872,7 @@
 						)
 					)
 				)
-				(pin power_out line
+				(pin passive line
 					(at 0 -27.94 90)
 					(length 2.54)
 					(name "GND"
@@ -10540,7 +10675,7 @@
 		(uuid "ffe3fdfc-eeee-45dc-abde-103c1f24633b")
 	)
 	(symbol
-		(lib_id "Connector:Raspberry_Pi_4")
+		(lib_id "IBM3705:Raspberry_Pi_4_Powered")
 		(at 220.345 86.36 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -11128,7 +11263,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "CY62146"
+		(property "Value" "CY62146EV30LL-45ZSXI"
 			(at 185.42 137.795 0)
 			(effects
 				(font
@@ -11146,7 +11281,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8588936566550482944"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/10/49/infineon-cy62146ev30-mobl-4-mbit-256k-x-16-static-ram-datasheet-en.pdf"
 			(at 182.245 133.985 0)
 			(effects
 				(font
@@ -12127,5 +12262,269 @@
 				)
 			)
 		)
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 178.435 136.525 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "7e7d497d-ed6d-49b3-9e2f-3a4c9b1b8e10")
+		(property "Reference" "#PWR0200" (at 178.435 136.525 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "+3V3" (at 178.435 132.715 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 178.435 136.525 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 178.435 136.525 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "35ef5122-a6be-45eb-adc3-b4f948a9b247"))
+		(instances (project "IBM3705VHDL" (path "/90ac5510-943f-4570-bbc9-9c6fe2abb490/5ffcb658-1380-4eca-bc33-309fefb12dc4" (reference "#PWR0200") (unit 1))))
+	)
+	(wire
+		(pts (xy 178.435 136.525) (xy 183.515 136.525))
+		(stroke (width 0) (type default))
+		(uuid "326bd6ea-4ef2-4b37-a46a-5aa1cbecabf5")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 180.975 212.725 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "6cb538d3-017f-4bc6-8999-5b07fb31ef50")
+		(property "Reference" "#PWR0202" (at 180.975 212.725 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "GND" (at 180.975 216.535 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 180.975 212.725 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 180.975 212.725 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "6304e2c0-3f8f-490a-856a-c33a9f2a7f32"))
+		(instances (project "IBM3705VHDL" (path "/90ac5510-943f-4570-bbc9-9c6fe2abb490/5ffcb658-1380-4eca-bc33-309fefb12dc4" (reference "#PWR0202") (unit 1))))
+	)
+	(wire
+		(pts (xy 180.975 212.725) (xy 184.785 212.725))
+		(stroke (width 0) (type default))
+		(uuid "6b0aedb7-1fb2-41df-a237-8665c97ec837")
+	)
+	(symbol
+		(lib_id "Device:C_Small")
+		(at 177.8 231.14 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "af9d8020-92d8-490f-8a54-3a498dd048cd")
+		(property "Reference" "C20"
+			(at 180.34 229.8762 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 180.34 232.4162 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 177.8 231.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 177.8 231.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 177.8 231.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C1525"
+			(at 177.8 231.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "5266067f-cb9e-49b4-9280-d521e2e89d8e")
+		)
+		(pin "2"
+			(uuid "76d37949-48b1-410d-96be-223cbd2c66ce")
+		)
+		(instances
+			(project ""
+				(path "/90ac5510-943f-4570-bbc9-9c6fe2abb490/5ffcb658-1380-4eca-bc33-309fefb12dc4"
+					(reference "C20")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 177.8 228.6 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "ad4647c5-0450-441a-8c41-1438d495d381")
+		(property "Reference" "#PWR0210" (at 177.8 228.6 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "+3V3" (at 177.8 224.79 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 177.8 228.6 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 177.8 228.6 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "5710d367-c94d-4a77-a737-031427a6219c"))
+		(instances (project "IBM3705VHDL" (path "/90ac5510-943f-4570-bbc9-9c6fe2abb490/5ffcb658-1380-4eca-bc33-309fefb12dc4" (reference "#PWR0210") (unit 1))))
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 177.8 233.67999999999998 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "c41fb192-fc66-4d5a-b820-c9e1ad780aaf")
+		(property "Reference" "#PWR0212" (at 177.8 233.67999999999998 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "GND" (at 177.8 237.49 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 177.8 233.67999999999998 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 177.8 233.67999999999998 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "e25ce630-f5fa-4dec-8630-980558db1a1c"))
+		(instances (project "IBM3705VHDL" (path "/90ac5510-943f-4570-bbc9-9c6fe2abb490/5ffcb658-1380-4eca-bc33-309fefb12dc4" (reference "#PWR0212") (unit 1))))
+	)
+	(symbol
+		(lib_id "Device:C_Small")
+		(at 194.31 231.14 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "5c6c7679-1041-4c91-a6bc-8e72b2fa93fb")
+		(property "Reference" "C21"
+			(at 196.85 229.8762 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 196.85 232.4162 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 194.31 231.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 194.31 231.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 194.31 231.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C1525"
+			(at 194.31 231.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "d94c3880-56b9-48f3-86d5-b10197d1f4e3")
+		)
+		(pin "2"
+			(uuid "128cbec8-3a50-452a-a9fc-17eb1fc31045")
+		)
+		(instances
+			(project ""
+				(path "/90ac5510-943f-4570-bbc9-9c6fe2abb490/5ffcb658-1380-4eca-bc33-309fefb12dc4"
+					(reference "C21")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 194.31 228.6 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "89aeb92a-c207-4379-8e04-e9df97e06c95")
+		(property "Reference" "#PWR0211" (at 194.31 228.6 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "+3V3" (at 194.31 224.79 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 194.31 228.6 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 194.31 228.6 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "1f974953-8d9d-419c-a96c-50d87f50f67c"))
+		(instances (project "IBM3705VHDL" (path "/90ac5510-943f-4570-bbc9-9c6fe2abb490/5ffcb658-1380-4eca-bc33-309fefb12dc4" (reference "#PWR0211") (unit 1))))
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 194.31 233.67999999999998 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "764a104d-a732-40f0-8ead-4635d6b07584")
+		(property "Reference" "#PWR0213" (at 194.31 233.67999999999998 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "GND" (at 194.31 237.49 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 194.31 233.67999999999998 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 194.31 233.67999999999998 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "be0e5728-4847-413e-bf63-229cb45444ff"))
+		(instances (project "IBM3705VHDL" (path "/90ac5510-943f-4570-bbc9-9c6fe2abb490/5ffcb658-1380-4eca-bc33-309fefb12dc4" (reference "#PWR0213") (unit 1))))
 	)
 )

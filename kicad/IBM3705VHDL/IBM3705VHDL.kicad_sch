@@ -35,7 +35,7 @@
 				(justify left top)
 			)
 		)
-		(pin "SER1_RI" input
+		(pin "SER1_RI" output
 			(at 96.52 160.02 0)
 			(effects
 				(font
@@ -65,7 +65,7 @@
 			)
 			(uuid "0772af06-d846-4447-af43-4fdc6b935d1b")
 		)
-		(pin "SER1_RXCLK" input
+		(pin "SER1_RXCLK" output
 			(at 96.52 161.925 0)
 			(effects
 				(font
@@ -85,7 +85,7 @@
 			)
 			(uuid "cd32509a-64ad-4d00-894b-cb015fe41b0b")
 		)
-		(pin "SER1_CTS" input
+		(pin "SER1_CTS" output
 			(at 96.52 163.83 0)
 			(effects
 				(font
@@ -95,7 +95,7 @@
 			)
 			(uuid "d2fb27ec-544b-4f42-b84c-980f9f08ded9")
 		)
-		(pin "SER1_DSR" input
+		(pin "SER1_DSR" output
 			(at 96.52 165.735 0)
 			(effects
 				(font
@@ -105,7 +105,7 @@
 			)
 			(uuid "e08a6986-f04e-4fd8-9924-27a0cea07679")
 		)
-		(pin "SER1_RXD" input
+		(pin "SER1_RXD" output
 			(at 96.52 167.64 0)
 			(effects
 				(font
@@ -115,7 +115,7 @@
 			)
 			(uuid "e21fc17f-cd64-48d4-a1e6-8fc4d5a80276")
 		)
-		(pin "SER4_RXD" input
+		(pin "SER4_RXD" output
 			(at 96.52 200.025 0)
 			(effects
 				(font
@@ -145,7 +145,7 @@
 			)
 			(uuid "e0eae2ce-f8f3-4940-b904-dad08f6f0328")
 		)
-		(pin "SER2_RXD" input
+		(pin "SER2_RXD" output
 			(at 96.52 178.435 0)
 			(effects
 				(font
@@ -185,7 +185,7 @@
 			)
 			(uuid "56c7be05-14d9-4cd5-ab27-85027e4bf759")
 		)
-		(pin "SER2_RI" input
+		(pin "SER2_RI" output
 			(at 96.52 170.815 0)
 			(effects
 				(font
@@ -195,7 +195,7 @@
 			)
 			(uuid "73055653-616a-46d7-b1d3-7eec9b7c6321")
 		)
-		(pin "SER2_CTS" input
+		(pin "SER2_CTS" output
 			(at 96.52 174.625 0)
 			(effects
 				(font
@@ -205,7 +205,7 @@
 			)
 			(uuid "1a9be29e-d1a2-47c3-9523-3def1a53c9ea")
 		)
-		(pin "SER2_RXCLK" input
+		(pin "SER2_RXCLK" output
 			(at 96.52 172.72 0)
 			(effects
 				(font
@@ -215,7 +215,7 @@
 			)
 			(uuid "1ecd1400-d13d-45c0-9617-b9fb74dfbcdb")
 		)
-		(pin "SER2_DSR" input
+		(pin "SER2_DSR" output
 			(at 96.52 176.53 0)
 			(effects
 				(font
@@ -235,7 +235,7 @@
 			)
 			(uuid "2f5d9067-813b-44e9-9c00-2692c1e72876")
 		)
-		(pin "SER4_RXCLK" input
+		(pin "SER4_RXCLK" output
 			(at 96.52 194.31 0)
 			(effects
 				(font
@@ -245,7 +245,7 @@
 			)
 			(uuid "799c0b8c-9cb8-4c5b-afeb-478e4bdaa946")
 		)
-		(pin "SER4_DSR" input
+		(pin "SER4_DSR" output
 			(at 96.52 198.12 0)
 			(effects
 				(font
@@ -255,7 +255,7 @@
 			)
 			(uuid "37238d92-d098-4285-a7d5-5a7ffe5389ee")
 		)
-		(pin "SER4_CTS" input
+		(pin "SER4_CTS" output
 			(at 96.52 196.215 0)
 			(effects
 				(font
@@ -265,7 +265,7 @@
 			)
 			(uuid "feed2227-ee76-40fd-9df8-84b83ac5965e")
 		)
-		(pin "SER4_RI" input
+		(pin "SER4_RI" output
 			(at 96.52 192.405 0)
 			(effects
 				(font
@@ -275,7 +275,7 @@
 			)
 			(uuid "d9c84f07-d8dc-4690-9491-7058466118af")
 		)
-		(pin "SER3_CTS" input
+		(pin "SER3_CTS" output
 			(at 96.52 185.42 0)
 			(effects
 				(font
@@ -285,7 +285,7 @@
 			)
 			(uuid "471de614-c287-4529-b9ca-9a1ba1ca822d")
 		)
-		(pin "SER3_RXD" input
+		(pin "SER3_RXD" output
 			(at 96.52 189.23 0)
 			(effects
 				(font
@@ -295,7 +295,7 @@
 			)
 			(uuid "3e7d9e0b-347f-44e0-b120-195d143d47d6")
 		)
-		(pin "SER3_DSR" input
+		(pin "SER3_DSR" output
 			(at 96.52 187.325 0)
 			(effects
 				(font
@@ -305,7 +305,7 @@
 			)
 			(uuid "a05ef607-2a85-405f-8602-17fbf8ff6f43")
 		)
-		(pin "SER3_RXCLK" input
+		(pin "SER3_RXCLK" output
 			(at 96.52 183.515 0)
 			(effects
 				(font
@@ -315,7 +315,7 @@
 			)
 			(uuid "a9e9ccdb-9e63-4d8c-8202-0f8ae5ba5936")
 		)
-		(pin "SER3_RI" input
+		(pin "SER3_RI" output
 			(at 96.52 181.61 0)
 			(effects
 				(font
@@ -999,7 +999,7 @@
 			)
 			(uuid "de1196ab-ad03-4618-a4f6-5f3cfa1cdba8")
 		)
-		(pin "~{PWR_ON}" input
+		(pin "~{PWR_ON}" output
 			(at 158.115 156.845 0)
 			(effects
 				(font
@@ -1057,7 +1057,7 @@
 			)
 			(uuid "9b726e41-b862-4633-aaed-96dfbdd889e3")
 		)
-		(pin "PWR_OK" input
+		(pin "PWR_OK" output
 			(at 90.805 90.17 0)
 			(effects
 				(font
@@ -1079,5 +1079,25 @@
 		(path "/"
 			(page "1")
 		)
+	)
+	(wire
+		(pts (xy 62.23 91.44) (xy 54.61 91.44))
+		(stroke (width 0) (type default))
+		(uuid "f7c1de51-9d36-4e6f-a4ee-496019d611f2")
+	)
+	(label "~{PWR_ON}"
+		(at 54.61 91.44 0)
+		(effects (font (size 1.27 1.27)) (justify left bottom))
+		(uuid "518db226-a629-4b90-a137-141e0bf4a444")
+	)
+	(wire
+		(pts (xy 158.115 156.845) (xy 165.735 156.845))
+		(stroke (width 0) (type default))
+		(uuid "0b96259b-ee35-4825-95fa-342b71a4279d")
+	)
+	(label "~{PWR_ON}"
+		(at 165.735 156.845 0)
+		(effects (font (size 1.27 1.27)) (justify left bottom))
+		(uuid "af9a1a87-eceb-45bd-b3cd-3a9de695cdff")
 	)
 )

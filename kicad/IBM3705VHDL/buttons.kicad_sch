@@ -7895,16 +7895,6 @@
 	)
 	(wire
 		(pts
-			(xy 121.285 168.275) (xy 121.285 167.64)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "8c8f7bf5-cc3b-4860-847a-fbaef9b20f26")
-	)
-	(wire
-		(pts
 			(xy 33.655 69.215) (xy 60.96 69.215)
 		)
 		(stroke
@@ -8922,16 +8912,6 @@
 			(type default)
 		)
 		(uuid "d00007ac-9490-4c04-8acf-47f15fe6856e")
-	)
-	(wire
-		(pts
-			(xy 122.555 239.395) (xy 122.555 238.76)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d143204c-afe6-45c1-9baf-d8a9d95ec069")
 	)
 	(wire
 		(pts
@@ -11469,7 +11449,7 @@
 		(uuid "640164ff-8429-4e95-a0ed-d90e00f42500")
 	)
 	(hierarchical_label "~{PWR_ON}"
-		(shape input)
+		(shape output)
 		(at 161.925 97.79 0)
 		(effects
 			(font
@@ -17591,7 +17571,7 @@
 		)
 	)
 	(symbol
-		(lib_id "power:+5V")
+		(lib_id "power:+3V3")
 		(at 209.55 260.985 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -17609,7 +17589,7 @@
 				(hide yes)
 			)
 		)
-		(property "Value" "+5V"
+		(property "Value" "+3V3"
 			(at 209.55 256.54 0)
 			(effects
 				(font
@@ -17635,7 +17615,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Power symbol creates a global label with name \"+5V\""
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
 			(at 209.55 260.985 0)
 			(effects
 				(font
@@ -24776,4 +24756,306 @@
 			)
 		)
 	)
+	(wire
+		(pts (xy 45.72 97.79) (xy 45.72 95.25))
+		(stroke (width 0) (type default))
+		(uuid "26d90efc-a359-47df-a081-1bd01b95c708")
+	)
+	(wire
+		(pts (xy 45.72 102.87) (xy 45.72 105.41))
+		(stroke (width 0) (type default))
+		(uuid "0e03673d-fcd3-4a70-8986-f93049344e73")
+	)
+	(global_label "+5VSB"
+		(shape input)
+		(at 45.72 95.25 90)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "da259f16-cde7-47b9-997f-ed49860f367a")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 45.72 105.41 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "3134ab76-dbc1-481a-a084-4d95ef1ab3f0")
+		(property "Reference" "#PWR0204" (at 45.72 105.41 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "GND" (at 45.72 109.22 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 45.72 105.41 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 45.72 105.41 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "8bcc3e09-c509-4142-9d70-8f2ce8924048"))
+		(instances (project "IBM3705VHDL" (path "/90ac5510-943f-4570-bbc9-9c6fe2abb490/a0ee17f6-4627-4f0a-9ac3-a3e0e125113e" (reference "#PWR0204") (unit 1))))
+	)
+	(symbol
+		(lib_id "74xx:74HCT00")
+		(at 128.27 106.68 0)
+		(unit 3)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "f9cf5919-a624-412b-8fcb-b311933dac8c")
+		(property "Reference" "U20"
+			(at 128.2617 98.425 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "SN74HC00DR"
+			(at 128.2617 100.965 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm"
+			(at 128.27 106.68 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.ti.com/cn/lit/gpn/sn74hc00"
+			(at 128.27 106.68 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "quad 2-input NAND gate"
+			(at 128.27 106.68 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C10090"
+			(at 128.27 106.68 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "6"
+			(uuid "8241a69a-ed94-4f27-ac30-7f3f75585c18")
+		)
+		(pin "9"
+			(uuid "2bffe81c-3c28-42bd-aec5-1e574f0d0526")
+		)
+		(pin "1"
+			(uuid "160b5424-e1a5-4711-939f-5d66221b5e14")
+		)
+		(pin "11"
+			(uuid "b28778bd-8051-4141-bc62-0206f626d925")
+		)
+		(pin "12"
+			(uuid "68fc710c-5cac-4188-8a9a-f393be00379a")
+		)
+		(pin "8"
+			(uuid "ff5ad86e-8645-45ee-821f-2e34869811f0")
+		)
+		(pin "10"
+			(uuid "4f3692ad-6c8b-44eb-900c-7eb27ff9111a")
+		)
+		(pin "14"
+			(uuid "c9a36a3b-a824-4920-9adb-ad2d4a135143")
+		)
+		(pin "5"
+			(uuid "f145f65e-fc32-4c2e-9dfa-32e601125bdf")
+		)
+		(pin "7"
+			(uuid "a6c0cde3-33c9-483c-95aa-d2068cdb86d5")
+		)
+		(pin "4"
+			(uuid "5c55664e-1e25-4b1c-913e-8771c2c36008")
+		)
+		(pin "2"
+			(uuid "47c5d030-ae22-4180-9c52-15c619b481aa")
+		)
+		(pin "3"
+			(uuid "ec02de93-5184-4da1-a286-9bf64a765bf6")
+		)
+		(pin "13"
+			(uuid "7a11fbcd-9969-492f-8623-f5fc76e9ba31")
+		)
+		(instances
+			(project ""
+				(path "/90ac5510-943f-4570-bbc9-9c6fe2abb490/a0ee17f6-4627-4f0a-9ac3-a3e0e125113e"
+					(reference "U20")
+					(unit 3)
+				)
+			)
+		)
+	)
+	(wire
+		(pts (xy 120.65 104.14) (xy 120.65 109.22))
+		(stroke (width 0) (type default))
+		(uuid "14c3e3ed-71c4-47e9-bacd-76dea38021d2")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 120.65 109.22 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "0fc20bc1-7115-4009-b611-300797e3eb6e")
+		(property "Reference" "#PWR0214" (at 120.65 109.22 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "GND" (at 120.65 113.03 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 120.65 109.22 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 120.65 109.22 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "62c6452a-cf82-4336-958d-019ff973e6c4"))
+		(instances (project "IBM3705VHDL" (path "/90ac5510-943f-4570-bbc9-9c6fe2abb490/a0ee17f6-4627-4f0a-9ac3-a3e0e125113e" (reference "#PWR0214") (unit 1))))
+	)
+	(no_connect (at 135.89 106.68) (uuid "81fc2417-e138-4920-a0a2-3450314e298b"))
+	(symbol
+		(lib_id "74xx:74HCT00")
+		(at 153.67 106.68 0)
+		(unit 4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "878a1634-c59f-4883-b35c-ec3ffac52161")
+		(property "Reference" "U20"
+			(at 153.6617 98.425 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "SN74HC00DR"
+			(at 153.6617 100.965 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm"
+			(at 153.67 106.68 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.ti.com/cn/lit/gpn/sn74hc00"
+			(at 153.67 106.68 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "quad 2-input NAND gate"
+			(at 153.67 106.68 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C10090"
+			(at 153.67 106.68 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "6"
+			(uuid "aee4e100-d4f7-4e06-871d-687ded6b8e69")
+		)
+		(pin "9"
+			(uuid "cba49014-6be6-4b7b-9a08-7447404d2cb3")
+		)
+		(pin "1"
+			(uuid "0560fbcc-241d-4607-8cc9-217edae9810c")
+		)
+		(pin "11"
+			(uuid "855a5826-94c3-43cf-ac72-c3bca7dc1bae")
+		)
+		(pin "12"
+			(uuid "626bd6d1-f606-41ef-a532-1029985cd653")
+		)
+		(pin "8"
+			(uuid "242f0724-da51-42d6-8dfb-c4eee9298592")
+		)
+		(pin "10"
+			(uuid "263c0cd7-9c2a-4060-bb2f-0a59ffcc5d35")
+		)
+		(pin "14"
+			(uuid "2677b501-0f81-4f9f-9f09-316b85c69588")
+		)
+		(pin "5"
+			(uuid "37e46906-949d-4189-8e0c-f38f0b27bece")
+		)
+		(pin "7"
+			(uuid "100b1db4-767a-45c1-9df2-f769f50d4657")
+		)
+		(pin "4"
+			(uuid "2b880574-8f7e-41d1-8558-e3795967ee17")
+		)
+		(pin "2"
+			(uuid "bc83342d-0c39-4f83-8ed5-b617c62dcc65")
+		)
+		(pin "3"
+			(uuid "beeebdf9-e550-4ec5-a200-b29a30cc07cc")
+		)
+		(pin "13"
+			(uuid "54588fe2-e952-4379-b389-99b648176d81")
+		)
+		(instances
+			(project ""
+				(path "/90ac5510-943f-4570-bbc9-9c6fe2abb490/a0ee17f6-4627-4f0a-9ac3-a3e0e125113e"
+					(reference "U20")
+					(unit 4)
+				)
+			)
+		)
+	)
+	(wire
+		(pts (xy 146.05 104.14) (xy 146.05 109.22))
+		(stroke (width 0) (type default))
+		(uuid "ba3f8484-ad53-4d33-9f5f-ef53cdd54233")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 146.05 109.22 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "883009b1-a499-4bf7-a8ea-c7c36f41e56c")
+		(property "Reference" "#PWR0215" (at 146.05 109.22 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "GND" (at 146.05 113.03 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 146.05 109.22 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 146.05 109.22 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "2338a039-5fa7-4aa0-a7b4-64f8f03ee9ad"))
+		(instances (project "IBM3705VHDL" (path "/90ac5510-943f-4570-bbc9-9c6fe2abb490/a0ee17f6-4627-4f0a-9ac3-a3e0e125113e" (reference "#PWR0215") (unit 1))))
+	)
+	(no_connect (at 161.29 106.68) (uuid "55344967-3340-45b7-b809-f605d784c2ba"))
 )

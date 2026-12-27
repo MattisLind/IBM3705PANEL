@@ -36,7 +36,6 @@ module ca2 #(parameter integer STORAGE_KIB=128)(
  localparam NEUTRAL=0, ADDRESSED=1, PRESENT=2, ACCEPTED=3;
  reg [1:0] selection;
  wire ca_reset=selected && state==IDLE && out && port_no==7'h58 && value[0];
- wire disconnect=mode && !entering;
  wire mode=out && port_no==7'h57;
  wire release_irq=mode && value[4] && irq;
  // The lab ROS releases IPL without OUT 55. Arm at release, after
@@ -44,6 +43,7 @@ module ca2 #(parameter integer STORAGE_KIB=128)(
  wire arm_ipl=state==SELECT && !ordinary && !write_break && release_irq;
  wire inbound_valid=control[13] || arm_ipl;
  wire entering=mode && value[3] && value[0];
+ wire disconnect=mode && !entering;
  assign cmd_ready=!ca_reset && !wrap && !entering && enabled && state==IDLE && !irq && !control[9];
  assign data_ready=state==DATA;
  assign response_data=state==OUT_SEND;

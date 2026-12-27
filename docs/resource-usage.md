@@ -118,3 +118,49 @@ block RAM/FIFO**, with the bootstrap ROS inferred as block RAM.
 NGDBUILD completed. MAP stopped at Map:258 with FLEXnet -9,57, which
 leaves mapped utilization and timing unverified. The console log is in
 `build/scanner-split-zBHUUYq7/ise.log`.
+
+## Type 2 BSC, 2026-12-27
+
+ISE 14.7, xc6slx16-2-ftg256, Speed level 1, controller, 40 ns clock.
+Compare build/controller-real-s808n5ky with build/controller-real-nf1gqgs4.
+The original seven files matched the former before edits. The latter
+matches the working RTL and ROS, with all nine staged hashes checked.
+The log is build/remediate-k2WMBZSh/ise-run. Reproduce with
+`ISE_NETWORK_NONE=1 make resources`.
+
+|XST metric|Baseline|Session 1|Nominal unused|
+|---|---:|---:|---:|
+|Slice LUTs|4358|4525|4587|
+|Slice registers (FD variants)|1261|1278|16946|
+|RAM64M|22|44|shared LUT capacity|
+|RAM64X1D|2|6|shared LUT capacity|
+|RAMB8BWER|2|1|63 half blocks|
+|Bonded IOBs|131|137|49|
+|Minimum period, ns|11.207|11.609| |
+|Input setup, ns|11.792|14.006| |
+|Output delay, ns|12.213|12.377| |
+
+These are pre-map estimates. Neither occupied slices nor routing
+margin can be derived from unused LUTs. The longest estimated register
+path moved from a CPU register to adapter left, to a CPU register
+feeding carry. LOAD to ICW RAM now limits input setup. Board timing
+and synchronization are separate requirements. Five clock-mode bits
+and New Sync account for the extra pins.
+
+The 167 LUT increase includes an inference change. XST previously
+absorbed snapshot into a block RAM read port. With a 35-bit word,
+the four ICW reads (current, scan, entry, program selection) infer
+distributed RAM copies. Only the ROS still uses block RAM. Revisit
+sharing the two snapshot addresses before widening ICWs in Session 2.
+XST reported 41 warnings versus 32 previously. Scanner truncations at
+61, 136 and 139 are zero extension of ternary constants followed by
+narrowing to values that fit. OUT 44 ignores bit 11 and snapshots
+only expose SDF [9:2], explaining unused saved_out and low snapshot
+bits. Two snapshot RAM replicas also have unused outputs. No inferred
+latch or clock generation was needed. Existing CA truncation and
+unused debug signals remain separate work.
+
+NGDBUILD completed with zero errors and warnings. MAP stopped at
+Security 9c and Map 258 (FLEXnet -5,357 and -9,57, no usable license
+in the network-isolated container). PAR and TRCE did not run. Actual
+fit, slack and post-route period remain blocked.

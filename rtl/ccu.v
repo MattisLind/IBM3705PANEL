@@ -42,12 +42,12 @@ module ccu #(parameter ROM_FILE="build/ros.hex")(
  reg [2:0] active;
  reg [5:2] masked, entered;
  reg interval_irq;
+ reg diagnostic, call3, call4, svc4, testing, bypass;
  always @(posedge clk) begin
    if(load || (io_req && io_ack && io_write && port_no==7'h77 && io_out[6]))
      interval_irq<=0;
    else if(timer_tick && !testing) interval_irq<=1;
  end
- reg diagnostic, call3, call4, svc4, testing, bypass;
  reg [17:0] bank[0:31];
  reg [3:0] saved_c, saved_z;
  assign l5_flags=active==5 ? {carry,zero} : {saved_c[3],saved_z[3]};

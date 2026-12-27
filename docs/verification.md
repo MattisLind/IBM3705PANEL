@@ -1610,3 +1610,39 @@ after 32 at 84934 where the successful reference has one. Preserve
 these separate traffic patterns. The bounded bridge accepts only the
 verified sequence. A different timing or grouping needs another
 capture and offline replay.
+
+## Session 1 scanner regressions, 2026-12-27
+
+Run `make check`. The independent targets are check-elaboration
+(Icarus and Verilator, full controller), check-scanner (port transactions
+and wire comparisons), check-bsc (seed 3705 and peer checks) and
+check-sdlc. Tests use ABAR selection, writes, L2 entry, snapshots and
+first IN 40. They do not seed private ICWs. The bsc_tb top selects the
+framing suite in scanner_tb. Test all 32 combinations of LCD C/D,
+PCF 4/5 and eight offsets. Serial spacing includes four-clock stress
+and 2604/5208 clocks at 25 MHz. See [IBM behavior](type2-bsc.md).
+
+For full offline compatibility, the previous NEXT_AGENT.md root suite
+remains applicable. The following subset follows both terminal branches
+from LOAD with both memory timings.
+
+```sh
+make replay-line23 replay-act02 replay-idle20 replay-enter replay-bsc-tso replay-tso20
+```
+
+These depend on private generated inputs and original captures. Keep
+the outage separate from the connected runs. Do not enter credentials.
+The historical traces above remain measurements of their own RTL.
+Run `python3 -B scripts/host/check_dual.py --ibm build/poll-XXXXXXXX`
+on fresh poll logs. Omit --ibm for the legacy prototype and earlier
+integrated captures. The new checker requires one 003 leading mark per
+transmission and just one SYN service in the EOT response.
+
+The replay peer drops DCD with DTR and delays DSR by 1024 clocks in
+the late cases. Previously DSR depended on a count of premature L2
+requests. The timer phase is offset by 75000 clocks after transmitter
+startup. The interval stays 100 ms. BSC peer replies allow a bit
+interval for CTS release, retaining the longer measured-script delay
+where applicable. These are simulation schedules. All line and host
+byte comparisons remain enabled. The historical trailing FF beyond
+the peer response is a wire mark interval supplied by the testbench.

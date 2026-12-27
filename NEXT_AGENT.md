@@ -1,6 +1,40 @@
 # IBM 3705 — pre-NCP adapter diagnostics and activation
 
-## Start here, 2026-12-25
+## Session 2 handover, 2026-12-27
+
+Start with [the remediation log](docs/rtl-remediation.md), [Type 2
+state tables](docs/type2-bsc.md), [regression instructions](docs/verification.md#session-1-scanner-regressions-2026-12-27)
+and [ISE results](docs/resource-usage.md). Earlier prompts below are
+historical. Preserve all KiCad work, scanner sources, original review,
+guests, captures and build/remediate-k2WMBZSh. The base commit alone
+lacks all three scanner files. Include untracked RTL, tests and docs
+when transferring this working tree.
+
+Session 1 fixed full controller elaboration, first SYN, tagged transmit,
+modem and late service behavior. The full root command below remains
+the regression set. Start with make check. Use --ibm with check_dual.py
+for new poll logs, omit it for historical audits. Both timings passed
+connected 84339, 0399A/84748, BSC terminal 84862, BSC prompt 85710
+and SDLC prompt 85345. Stop at IKJ56700A before credentials. No live
+runs this session. Keep the one-bit RTS turnaround delay and documented
+timer phase when comparing timings. No program patches or invented replies.
+
+Next address comprehensive SDLC operation (including tag/flag, stuffing,
+abort, continuous D and NRZI), then replace the one occupied slot and
+per-word pending bit arbitration with the four IPRs. Preserve first-IN-40
+release and L2 snapshot stability. Implement remaining applicable ICW,
+47 and scan-limit support before scaling toward four selectable ports.
+Use GC30-3004-6 pp.84,90–98 and SY27-0107-6 II B-080, B-310/320 and
+III p.113. Test simultaneous pending lines, priority and level preemption
+through ports. Keep CCU and CA2 findings separately deferred.
+
+The isolated ISE snapshot controller-real-nf1gqgs4 passed XST and
+NGDBUILD. MAP license failure prevents route evidence. Recheck RAM
+read-port sharing when adding priority fields. Retain the single-clock
+enable model. The six added 023 outputs expose New Sync and clock
+selection to future line hardware. No board assignment was made.
+
+## Historical starting point, 2026-12-25
 
 **BSC TSO userid prompt reached on T16A23A1. Stop before credentials.**
 The R5 guest build/bsc23-ahZCshZ9 and live Verilator guest

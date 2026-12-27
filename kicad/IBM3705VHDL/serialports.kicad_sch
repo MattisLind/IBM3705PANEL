@@ -3025,12 +3025,6 @@
 		(uuid "8f5bafc2-0113-498c-8921-11f963b26448")
 	)
 	(junction
-		(at 57.785 81.28)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "9b151bf7-b68e-4d0c-bbc6-cdbd58a383c9")
-	)
-	(junction
 		(at 107.95 151.765)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -3061,28 +3055,10 @@
 		(uuid "cc90be06-a032-47d2-b06f-f7ff5d1a1460")
 	)
 	(junction
-		(at 209.55 81.915)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "df3c2a0e-7885-4d2b-990f-f82e9c18f1dc")
-	)
-	(junction
 		(at 124.46 55.88)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "e0f5a2b3-be3d-4890-ae28-382f6e42cffa")
-	)
-	(junction
-		(at 208.915 184.15)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "e7e236ac-a440-4d70-980a-12d1aff90484")
-	)
-	(junction
-		(at 55.88 182.245)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "f89f6292-df0a-4071-997d-cc0b2e7f5f20")
 	)
 	(junction
 		(at 138.43 161.925)
@@ -3149,16 +3125,6 @@
 			(type default)
 		)
 		(uuid "0375bf4d-acc8-4191-b75d-7fc6dd13f0d2")
-	)
-	(wire
-		(pts
-			(xy 209.55 86.995) (xy 209.55 81.915)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "043cab49-84a7-4841-9bad-387cd0ff3b5d")
 	)
 	(wire
 		(pts
@@ -3269,16 +3235,6 @@
 			(type default)
 		)
 		(uuid "0e6e7861-971a-4354-85a8-97d785727b4c")
-	)
-	(wire
-		(pts
-			(xy 205.74 45.085) (xy 205.74 81.915)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "0f09ee9a-ee82-4903-9950-e50f606288ed")
 	)
 	(wire
 		(pts
@@ -3442,16 +3398,6 @@
 	)
 	(wire
 		(pts
-			(xy 208.915 189.23) (xy 208.915 184.15)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "1f3197e1-b5eb-4226-a604-3e5e6e71f262")
-	)
-	(wire
-		(pts
 			(xy 250.825 158.75) (xy 264.16 158.75)
 		)
 		(stroke
@@ -3542,16 +3488,6 @@
 	)
 	(wire
 		(pts
-			(xy 199.39 73.025) (xy 217.805 73.025)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "2fb125b2-158e-4996-b974-369049dd3ca7")
-	)
-	(wire
-		(pts
 			(xy 266.065 179.07) (xy 267.335 179.07)
 		)
 		(stroke
@@ -3612,16 +3548,6 @@
 	)
 	(wire
 		(pts
-			(xy 55.88 187.325) (xy 55.88 182.245)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "3c018842-6947-4aa6-b8be-471e800a2b90")
-	)
-	(wire
-		(pts
 			(xy 71.12 66.04) (xy 71.12 41.91)
 		)
 		(stroke
@@ -3669,16 +3595,6 @@
 			(type default)
 		)
 		(uuid "3fd4c2b8-511e-44fb-a747-d1b5d5cc0d48")
-	)
-	(wire
-		(pts
-			(xy 52.07 182.245) (xy 55.88 182.245)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "40189d64-19d6-4875-9003-d3a2d2c45a98")
 	)
 	(wire
 		(pts
@@ -3762,16 +3678,6 @@
 	)
 	(wire
 		(pts
-			(xy 45.72 173.355) (xy 64.135 173.355)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "4fd64484-4c3f-42d0-b61b-a62dc119c70c")
-	)
-	(wire
-		(pts
 			(xy 199.39 47.625) (xy 221.615 47.625)
 		)
 		(stroke
@@ -3779,16 +3685,6 @@
 			(type default)
 		)
 		(uuid "51f194be-be9c-4483-a741-411ae68c82be")
-	)
-	(wire
-		(pts
-			(xy 47.625 44.45) (xy 53.975 44.45)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "537e9fd1-4038-4f63-ac45-72c1cb779c9e")
 	)
 	(wire
 		(pts
@@ -3849,16 +3745,6 @@
 			(type default)
 		)
 		(uuid "58776641-9338-4692-9cd0-a8adcfec9543")
-	)
-	(wire
-		(pts
-			(xy 205.105 184.15) (xy 208.915 184.15)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "5987b8f4-efbc-4621-83fc-3430fc8b8d9a")
 	)
 	(wire
 		(pts
@@ -3989,16 +3875,6 @@
 			(type default)
 		)
 		(uuid "69708093-34ad-4d63-a9cf-be058cb9d81a")
-	)
-	(wire
-		(pts
-			(xy 198.755 147.32) (xy 205.105 147.32)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "6b64c700-d569-417d-9ce1-7070919a3def")
 	)
 	(wire
 		(pts
@@ -4282,16 +4158,6 @@
 	)
 	(wire
 		(pts
-			(xy 205.105 147.32) (xy 205.105 184.15)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "8e9064c1-2b2e-41d2-beba-b758325ffe6a")
-	)
-	(wire
-		(pts
 			(xy 251.46 51.435) (xy 254 51.435)
 		)
 		(stroke
@@ -4469,16 +4335,6 @@
 			(type default)
 		)
 		(uuid "a1541412-fd67-4688-a020-a0a7bc9a1804")
-	)
-	(wire
-		(pts
-			(xy 47.625 57.15) (xy 66.04 57.15)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a285f6aa-9e4a-4883-9242-0f3247825674")
 	)
 	(wire
 		(pts
@@ -4752,26 +4608,6 @@
 	)
 	(wire
 		(pts
-			(xy 198.755 160.02) (xy 217.17 160.02)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c6ac7c7b-7e81-4937-a4e9-54250681a6a6")
-	)
-	(wire
-		(pts
-			(xy 57.785 86.36) (xy 57.785 81.28)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "cbe62cf8-ff97-4286-a08c-29cf61196471")
-	)
-	(wire
-		(pts
 			(xy 97.79 161.925) (xy 123.19 161.925)
 		)
 		(stroke
@@ -4882,16 +4718,6 @@
 	)
 	(wire
 		(pts
-			(xy 53.975 44.45) (xy 53.975 81.28)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d64bbe54-192a-4c3e-ab66-1d98da308dae")
-	)
-	(wire
-		(pts
 			(xy 99.695 60.96) (xy 125.095 60.96)
 		)
 		(stroke
@@ -4902,26 +4728,6 @@
 	)
 	(wire
 		(pts
-			(xy 198.755 175.26) (xy 217.17 175.26)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "da1aa403-fe1f-4075-85a4-528c3957bdaa")
-	)
-	(wire
-		(pts
-			(xy 199.39 57.785) (xy 217.805 57.785)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "dc6bb537-ce1b-496f-84fd-27f3713ea5fd")
-	)
-	(wire
-		(pts
 			(xy 251.46 76.835) (xy 254 76.835)
 		)
 		(stroke
@@ -4929,16 +4735,6 @@
 			(type default)
 		)
 		(uuid "dca0ff6b-204e-44a5-859a-150cc74170b6")
-	)
-	(wire
-		(pts
-			(xy 47.625 72.39) (xy 66.04 72.39)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ddf0602e-49db-4c06-8a44-24f65348f8e8")
 	)
 	(wire
 		(pts
@@ -4979,16 +4775,6 @@
 			(type default)
 		)
 		(uuid "e0d0d1ca-43d5-42fb-856a-d8302255c9d2")
-	)
-	(wire
-		(pts
-			(xy 45.72 145.415) (xy 52.07 145.415)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e2830438-7412-458f-bfe1-34cf41e8cf10")
 	)
 	(wire
 		(pts
@@ -5039,16 +4825,6 @@
 			(type default)
 		)
 		(uuid "e6125bc5-3f94-4450-aa07-cbf8ab6a710f")
-	)
-	(wire
-		(pts
-			(xy 53.975 81.28) (xy 57.785 81.28)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e6ace2d2-228f-4232-b278-da86a4a449ae")
 	)
 	(wire
 		(pts
@@ -5122,16 +4898,6 @@
 	)
 	(wire
 		(pts
-			(xy 45.72 158.115) (xy 64.135 158.115)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f053f9e1-761a-4c0a-bb11-01f153a1ca0e")
-	)
-	(wire
-		(pts
 			(xy 217.805 57.785) (xy 217.805 56.515)
 		)
 		(stroke
@@ -5182,16 +4948,6 @@
 	)
 	(wire
 		(pts
-			(xy 52.07 145.415) (xy 52.07 182.245)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f606a06d-98e8-47d9-b6f3-c4e20975bebc")
-	)
-	(wire
-		(pts
 			(xy 266.7 66.04) (xy 266.7 67.945)
 		)
 		(stroke
@@ -5219,16 +4975,6 @@
 			(type default)
 		)
 		(uuid "f90ec969-7114-45e4-8ea6-0dffd8f446aa")
-	)
-	(wire
-		(pts
-			(xy 199.39 45.085) (xy 205.74 45.085)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f9e2234a-818b-4e10-86b7-2633ab02114d")
 	)
 	(wire
 		(pts
@@ -5292,16 +5038,6 @@
 	)
 	(wire
 		(pts
-			(xy 205.74 81.915) (xy 209.55 81.915)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "fd4c2737-f8ed-4e3c-9735-dc2c9cdea5bc")
-	)
-	(wire
-		(pts
 			(xy 292.1 61.595) (xy 293.37 61.595)
 		)
 		(stroke
@@ -5343,7 +5079,7 @@
 		(uuid "02263371-672c-4d7e-85d7-3eb5857592d6")
 	)
 	(hierarchical_label "SER4_RXCLK"
-		(shape input)
+		(shape output)
 		(at 289.56 189.23 0)
 		(effects
 			(font
@@ -5365,7 +5101,7 @@
 		(uuid "241f4eed-774c-4a18-9a98-4e0080230cd9")
 	)
 	(hierarchical_label "SER1_RXD"
-		(shape input)
+		(shape output)
 		(at 111.125 50.8 0)
 		(effects
 			(font
@@ -5398,7 +5134,7 @@
 		(uuid "39448c7d-d531-40ec-9172-0aa130baaa42")
 	)
 	(hierarchical_label "SER4_RXD"
-		(shape input)
+		(shape output)
 		(at 262.255 153.67 0)
 		(effects
 			(font
@@ -5409,7 +5145,7 @@
 		(uuid "3c3aa0e8-4475-4ec5-9309-d6e4c4c153af")
 	)
 	(hierarchical_label "SER4_DSR"
-		(shape input)
+		(shape output)
 		(at 292.735 163.83 0)
 		(effects
 			(font
@@ -5420,7 +5156,7 @@
 		(uuid "44fd06b6-5981-497a-9911-061ad2f35beb")
 	)
 	(hierarchical_label "SER3_RXD"
-		(shape input)
+		(shape output)
 		(at 109.22 151.765 0)
 		(effects
 			(font
@@ -5431,7 +5167,7 @@
 		(uuid "53b4f1e6-18fe-408c-aaca-6cd294fb27f2")
 	)
 	(hierarchical_label "SER1_RXCLK"
-		(shape input)
+		(shape output)
 		(at 138.43 86.36 0)
 		(effects
 			(font
@@ -5453,7 +5189,7 @@
 		(uuid "5ae09a29-1379-4505-a3d7-8565601ff9c4")
 	)
 	(hierarchical_label "SER3_RI"
-		(shape input)
+		(shape output)
 		(at 114.3 177.165 0)
 		(effects
 			(font
@@ -5464,7 +5200,7 @@
 		(uuid "6a6548cf-dc1b-4073-9d6e-7a87ed902d7f")
 	)
 	(hierarchical_label "SER3_CTS"
-		(shape input)
+		(shape output)
 		(at 124.46 156.845 0)
 		(effects
 			(font
@@ -5475,7 +5211,7 @@
 		(uuid "80f26845-29ce-455e-afc6-d047e2e1b60f")
 	)
 	(hierarchical_label "SER4_CTS"
-		(shape input)
+		(shape output)
 		(at 277.495 158.75 0)
 		(effects
 			(font
@@ -5497,8 +5233,8 @@
 		(uuid "87af07a1-a573-44ae-98fb-a756f42400c8")
 	)
 	(hierarchical_label "SER1_DSR"
-		(shape input)
-		(at 141.605 60.96 0)
+		(shape output)
+		(at 140.335 60.96 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5508,7 +5244,7 @@
 		(uuid "8c868c47-a9bd-45ff-98b9-e5836adfa6b6")
 	)
 	(hierarchical_label "SER4_RI"
-		(shape input)
+		(shape output)
 		(at 267.335 179.07 0)
 		(effects
 			(font
@@ -5519,7 +5255,7 @@
 		(uuid "93993214-809d-457b-9a54-581d705cf33a")
 	)
 	(hierarchical_label "SER1_RI"
-		(shape input)
+		(shape output)
 		(at 116.205 76.2 0)
 		(effects
 			(font
@@ -5541,7 +5277,7 @@
 		(uuid "a6b8b2a3-979f-4e2c-b6a4-b09cc8af2b2c")
 	)
 	(hierarchical_label "SER2_RXD"
-		(shape input)
+		(shape output)
 		(at 262.89 51.435 0)
 		(effects
 			(font
@@ -5563,7 +5299,7 @@
 		(uuid "b7bb9d4c-9c05-482c-8bc9-df667211317b")
 	)
 	(hierarchical_label "SER2_DSR"
-		(shape input)
+		(shape output)
 		(at 293.37 61.595 0)
 		(effects
 			(font
@@ -5574,7 +5310,7 @@
 		(uuid "b91d1a5e-03a9-4793-a0a9-bc4cd2fe0408")
 	)
 	(hierarchical_label "SER2_RI"
-		(shape input)
+		(shape output)
 		(at 267.97 76.835 0)
 		(effects
 			(font
@@ -5596,7 +5332,7 @@
 		(uuid "cb2eb5e5-0c1d-4856-bd9e-52d919b1616e")
 	)
 	(hierarchical_label "SER1_CTS"
-		(shape input)
+		(shape output)
 		(at 126.365 55.88 0)
 		(effects
 			(font
@@ -5607,7 +5343,7 @@
 		(uuid "cc4626c2-7d53-44a6-976c-5d8c6983697e")
 	)
 	(hierarchical_label "SER3_RXCLK"
-		(shape input)
+		(shape output)
 		(at 136.525 187.325 0)
 		(effects
 			(font
@@ -5618,7 +5354,7 @@
 		(uuid "ce476cf9-bb4a-4ae0-bb5b-b5c1d8a9fc57")
 	)
 	(hierarchical_label "SER2_RXCLK"
-		(shape input)
+		(shape output)
 		(at 290.195 86.995 0)
 		(effects
 			(font
@@ -5629,7 +5365,7 @@
 		(uuid "df1431a9-67b2-42fb-adfc-b11f217d4eb2")
 	)
 	(hierarchical_label "SER2_CTS"
-		(shape input)
+		(shape output)
 		(at 278.13 56.515 0)
 		(effects
 			(font
@@ -5662,7 +5398,7 @@
 		(uuid "fa885313-c41d-4a84-bd46-c8ffd2a86c0a")
 	)
 	(hierarchical_label "SER3_DSR"
-		(shape input)
+		(shape output)
 		(at 139.7 161.925 0)
 		(effects
 			(font
@@ -7683,7 +7419,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "Serial1"
+		(property "Value" "Serial2"
 			(at 186.69 69.2149 0)
 			(effects
 				(font
@@ -8817,7 +8553,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "Serial1"
+		(property "Value" "Serial4"
 			(at 186.055 171.4499 0)
 			(effects
 				(font
@@ -12050,7 +11786,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "Serial1"
+		(property "Value" "Serial3"
 			(at 33.02 169.5449 0)
 			(effects
 				(font
@@ -12552,4 +12288,360 @@
 			)
 		)
 	)
+	(wire
+		(pts (xy 45.72 168.275) (xy 48.26 168.275))
+		(stroke (width 0) (type default))
+		(uuid "fc3f810b-b1ee-46a0-b468-2e512d627309")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 48.26 168.275 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "b85f7d74-c7c2-429f-88e9-48b7fc81930f")
+		(property "Reference" "#PWR0208" (at 48.26 168.275 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "GND" (at 48.26 172.085 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 48.26 168.275 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 48.26 168.275 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "eb4321d2-4413-43f9-bd09-ef303d365fd8"))
+		(instances (project "IBM3705VHDL" (path "/90ac5510-943f-4570-bbc9-9c6fe2abb490/2bddab95-1c59-4465-85e9-ad9abaadec11" (reference "#PWR0208") (unit 1))))
+	)
+	(wire
+		(pts (xy 47.625 67.31) (xy 50.165 67.31))
+		(stroke (width 0) (type default))
+		(uuid "9e2846d6-9bde-4850-973a-a6fc1bb47b1d")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 50.165 67.31 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "2daa3405-8674-438c-b03e-be0b58a59dd4")
+		(property "Reference" "#PWR0206" (at 50.165 67.31 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "GND" (at 50.165 71.12 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 50.165 67.31 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 50.165 67.31 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "2546c8a7-1b3b-425f-8a15-c9f56a278d87"))
+		(instances (project "IBM3705VHDL" (path "/90ac5510-943f-4570-bbc9-9c6fe2abb490/2bddab95-1c59-4465-85e9-ad9abaadec11" (reference "#PWR0206") (unit 1))))
+	)
+	(wire
+		(pts (xy 198.755 170.18) (xy 201.295 170.18))
+		(stroke (width 0) (type default))
+		(uuid "c15a54d2-4dff-4bf4-ae3d-f72703b6c11c")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 201.295 170.18 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "c840aaa7-9d60-44c7-8fcc-a558e40e169e")
+		(property "Reference" "#PWR0209" (at 201.295 170.18 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "GND" (at 201.295 173.99 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 201.295 170.18 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 201.295 170.18 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "e938b77e-b526-4618-9ead-9e3f48451f43"))
+		(instances (project "IBM3705VHDL" (path "/90ac5510-943f-4570-bbc9-9c6fe2abb490/2bddab95-1c59-4465-85e9-ad9abaadec11" (reference "#PWR0209") (unit 1))))
+	)
+	(wire
+		(pts (xy 199.39 67.945) (xy 201.93 67.945))
+		(stroke (width 0) (type default))
+		(uuid "a3df46f7-de88-4ec4-a154-b4c04ae9a777")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 201.93 67.945 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "e346fb9e-d263-4fcf-9be7-cad061ab4a72")
+		(property "Reference" "#PWR0207" (at 201.93 67.945 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "GND" (at 201.93 71.755 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 201.93 67.945 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 201.93 67.945 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "83dab05b-cc77-437f-8c10-2fc9e73d600b"))
+		(instances (project "IBM3705VHDL" (path "/90ac5510-943f-4570-bbc9-9c6fe2abb490/2bddab95-1c59-4465-85e9-ad9abaadec11" (reference "#PWR0207") (unit 1))))
+	)
+	(wire
+		(pts (xy 47.625 62.23) (xy 50.165 62.23))
+		(stroke (width 0) (type default))
+		(uuid "84355cdc-d772-48ce-b23c-175ff07ee88e")
+	)
+	(label "P1_DSR_RS232"
+		(at 50.165 62.23 0)
+		(effects (font (size 1.27 1.27)) (justify left bottom))
+		(uuid "19bb9a22-d2bb-4330-b45a-1fa65f1d7455")
+	)
+	(label "P1_DSR_RS232"
+		(at 66.04 72.39 0)
+		(effects (font (size 1.27 1.27)) (justify left bottom))
+		(uuid "7bb2fb64-618e-44ab-91be-db745b74c48d")
+	)
+	(wire
+		(pts (xy 47.625 54.61) (xy 50.165 54.61))
+		(stroke (width 0) (type default))
+		(uuid "c8e98a3d-8170-4596-bde2-6421af61e108")
+	)
+	(label "P1_RXCLK_RS232"
+		(at 50.165 54.61 0)
+		(effects (font (size 1.27 1.27)) (justify left bottom))
+		(uuid "e7ee3234-2191-472b-aaed-f0de612b7522")
+	)
+	(label "P1_RXCLK_RS232"
+		(at 57.785 86.36 0)
+		(effects (font (size 1.27 1.27)) (justify left bottom))
+		(uuid "0f92c6a8-64e4-4995-aa2e-08abd90172ff")
+	)
+	(wire
+		(pts (xy 47.625 90.17) (xy 50.165 90.17))
+		(stroke (width 0) (type default))
+		(uuid "80e713b6-de65-4478-8935-0a587308e797")
+	)
+	(label "P1_TXCLK_RS232"
+		(at 50.165 90.17 0)
+		(effects (font (size 1.27 1.27)) (justify left bottom))
+		(uuid "56b93dc7-ab44-4ea2-a170-75798d017e1e")
+	)
+	(label "P1_TXCLK_RS232"
+		(at 57.785 81.28 0)
+		(effects (font (size 1.27 1.27)) (justify left bottom))
+		(uuid "3c844529-c9ec-4795-83a5-16256dd8fe6c")
+	)
+	(no_connect (at 47.625 59.69) (uuid "c2afe636-ed0f-4b39-988e-ba7c5c70005e"))
+	(no_connect (at 40.005 31.75) (uuid "ce1ef9e6-bf56-40e9-99ef-427adef713b6"))
+	(no_connect (at 47.625 36.83) (uuid "c8996b71-6bfb-4fb0-83e5-48c8cd629efa"))
+	(no_connect (at 47.625 39.37) (uuid "2871a567-658e-4c8c-9da9-588c7d1ee5bb"))
+	(no_connect (at 47.625 49.53) (uuid "1e1f9f36-fc19-473a-8bbd-94e467facce9"))
+	(no_connect (at 47.625 59.69) (uuid "054971f6-c18c-4aa3-9b38-c0b51f6f06fa"))
+	(no_connect (at 47.625 64.77) (uuid "490fb24f-5fa0-4394-94f8-438d9fda621b"))
+	(no_connect (at 47.625 69.85) (uuid "5e59e756-2340-4634-9c27-5a1f86780efa"))
+	(no_connect (at 47.625 74.93) (uuid "671be86b-d7aa-43d6-b939-8efdc1c56644"))
+	(no_connect (at 47.625 77.47) (uuid "98284679-e6ff-44c9-8c50-ec2f3bee73f1"))
+	(no_connect (at 47.625 82.55) (uuid "cf4aa232-2154-43f1-828d-8ebcd0c16a5d"))
+	(no_connect (at 47.625 85.09) (uuid "e95bc2f6-3a6c-448a-bbf5-1f725c7f9a0f"))
+	(no_connect (at 47.625 87.63) (uuid "68200192-7315-4e34-8709-e2120d448c3e"))
+	(no_connect (at 47.625 92.71) (uuid "3f077c54-34bf-426c-805e-5820b5102c42"))
+	(no_connect (at 47.625 95.25) (uuid "19f1a318-b64d-4ef5-8934-26c771b947a2"))
+	(no_connect (at 47.625 97.79) (uuid "5c5980ec-0f4a-4c46-ae79-ffbbbcb785a7"))
+	(no_connect (at 47.625 44.45) (uuid "1a86b5bf-8ab9-4b15-b492-e92135bb1fce"))
+	(wire
+		(pts (xy 199.39 62.865) (xy 201.93 62.865))
+		(stroke (width 0) (type default))
+		(uuid "33bc4e78-2827-4632-8d46-b67b1fa363c9")
+	)
+	(label "P2_DSR_RS232"
+		(at 201.93 62.865 0)
+		(effects (font (size 1.27 1.27)) (justify left bottom))
+		(uuid "6e5ef51e-921a-4f2c-9edd-bdb25e952973")
+	)
+	(label "P2_DSR_RS232"
+		(at 217.805 73.025 0)
+		(effects (font (size 1.27 1.27)) (justify left bottom))
+		(uuid "31755e60-23f4-4134-8857-1209bd0d8247")
+	)
+	(wire
+		(pts (xy 199.39 55.245) (xy 201.93 55.245))
+		(stroke (width 0) (type default))
+		(uuid "bbdb7a52-742b-4524-abd2-fd35035b8800")
+	)
+	(label "P2_RXCLK_RS232"
+		(at 201.93 55.245 0)
+		(effects (font (size 1.27 1.27)) (justify left bottom))
+		(uuid "7ba825f7-00fe-4740-bc15-81307e061223")
+	)
+	(label "P2_RXCLK_RS232"
+		(at 209.55 86.995 0)
+		(effects (font (size 1.27 1.27)) (justify left bottom))
+		(uuid "d6e49cf0-1fe6-4cfb-8174-645565775b17")
+	)
+	(wire
+		(pts (xy 199.39 90.805) (xy 201.93 90.805))
+		(stroke (width 0) (type default))
+		(uuid "c2b2997d-74b0-4b51-8d8e-74f3c6cf96bb")
+	)
+	(label "P2_TXCLK_RS232"
+		(at 201.93 90.805 0)
+		(effects (font (size 1.27 1.27)) (justify left bottom))
+		(uuid "32d079a4-9609-44cc-9b56-fe86365a2b63")
+	)
+	(label "P2_TXCLK_RS232"
+		(at 209.55 81.915 0)
+		(effects (font (size 1.27 1.27)) (justify left bottom))
+		(uuid "95b332b3-97af-4292-8b77-e1a99e665533")
+	)
+	(no_connect (at 199.39 60.325) (uuid "0d31d1cc-af46-4f40-b18d-9d0db81d7739"))
+	(no_connect (at 191.77 32.385) (uuid "3ceae7b4-03f0-4e2c-a6c2-cbf8c35d4dd7"))
+	(no_connect (at 199.39 37.465) (uuid "1e20ae80-910e-43fc-9927-287bc2f97a42"))
+	(no_connect (at 199.39 40.005) (uuid "d978d493-7781-43de-9b59-e7c8eb8b2171"))
+	(no_connect (at 199.39 50.165) (uuid "58c089dd-8613-4da8-b18a-8df312fa019e"))
+	(no_connect (at 199.39 60.325) (uuid "058640a9-e4f0-4818-821f-47d567d3be3d"))
+	(no_connect (at 199.39 65.405) (uuid "a88d6065-4c80-496f-873a-8e4ffcee75ed"))
+	(no_connect (at 199.39 70.485) (uuid "9c4f23d0-b507-4d95-ab75-42fbd6fafd4d"))
+	(no_connect (at 199.39 75.565) (uuid "2a93a56a-5a89-44fa-9435-07e8ba85c024"))
+	(no_connect (at 199.39 78.105) (uuid "5f01c494-5d9a-42d8-b941-1f33b64e5c65"))
+	(no_connect (at 199.39 83.185) (uuid "dad7e972-cd36-4f89-a5f4-85c6236a3868"))
+	(no_connect (at 199.39 85.725) (uuid "c015a3b6-ceef-407f-bb6c-c49418928937"))
+	(no_connect (at 199.39 88.265) (uuid "f9260b05-b20d-4edc-a3d3-dff19e45e9e3"))
+	(no_connect (at 199.39 93.345) (uuid "4dfe3c04-8c7f-4382-a8e6-7b347c22ca0e"))
+	(no_connect (at 199.39 95.885) (uuid "6edc1254-e6b9-447b-b7cb-291b6629dceb"))
+	(no_connect (at 199.39 98.425) (uuid "b866cda3-1727-4748-be80-9a4321805153"))
+	(no_connect (at 199.39 45.085) (uuid "ac74685a-fb73-47d5-b24d-09c87798d9a8"))
+	(wire
+		(pts (xy 45.72 163.195) (xy 48.26 163.195))
+		(stroke (width 0) (type default))
+		(uuid "ae9b0b47-d013-4d17-ab54-9848e2501455")
+	)
+	(label "P3_DSR_RS232"
+		(at 48.26 163.195 0)
+		(effects (font (size 1.27 1.27)) (justify left bottom))
+		(uuid "74118ebe-0755-4cab-840b-225a1432cd20")
+	)
+	(label "P3_DSR_RS232"
+		(at 64.135 173.355 0)
+		(effects (font (size 1.27 1.27)) (justify left bottom))
+		(uuid "13796d3f-4d1e-4364-9858-acabd04305bc")
+	)
+	(wire
+		(pts (xy 45.72 155.575) (xy 48.26 155.575))
+		(stroke (width 0) (type default))
+		(uuid "6bc3c03e-7823-480d-86ff-18eaf8e056e4")
+	)
+	(label "P3_RXCLK_RS232"
+		(at 48.26 155.575 0)
+		(effects (font (size 1.27 1.27)) (justify left bottom))
+		(uuid "df7e91e7-8667-43d7-b28e-395e52528903")
+	)
+	(label "P3_RXCLK_RS232"
+		(at 55.88 187.325 0)
+		(effects (font (size 1.27 1.27)) (justify left bottom))
+		(uuid "eec352fb-26e0-4381-9599-02365b450443")
+	)
+	(wire
+		(pts (xy 45.72 191.135) (xy 48.26 191.135))
+		(stroke (width 0) (type default))
+		(uuid "83f41e5c-f157-4de0-acc7-03eb77e71b88")
+	)
+	(label "P3_TXCLK_RS232"
+		(at 48.26 191.135 0)
+		(effects (font (size 1.27 1.27)) (justify left bottom))
+		(uuid "964d204a-3e05-42f7-bcdc-a4556c648673")
+	)
+	(label "P3_TXCLK_RS232"
+		(at 55.88 182.245 0)
+		(effects (font (size 1.27 1.27)) (justify left bottom))
+		(uuid "0ea4189e-6fc8-451c-b918-cb7cee1db539")
+	)
+	(no_connect (at 45.72 160.655) (uuid "f7a66b95-264a-4ea4-8fe9-a685cd4e0e77"))
+	(no_connect (at 38.1 132.715) (uuid "49a9a54c-cf7d-442b-ba29-de58dfe523a6"))
+	(no_connect (at 45.72 137.795) (uuid "1c513cb1-d977-4fd2-b1ae-b454f21d9466"))
+	(no_connect (at 45.72 140.335) (uuid "5c6260c6-8be1-44c9-9b7e-5cb6ce57ccf2"))
+	(no_connect (at 45.72 150.495) (uuid "3dcc465c-be45-4b68-9461-095e1750a46a"))
+	(no_connect (at 45.72 160.655) (uuid "212bfd39-cf06-486a-afba-215736f1b1a8"))
+	(no_connect (at 45.72 165.735) (uuid "f977c157-7762-4734-a63b-2a93d2fd3600"))
+	(no_connect (at 45.72 170.815) (uuid "366aef9f-297e-4027-acf9-aa91cc7799c7"))
+	(no_connect (at 45.72 175.895) (uuid "19efca5f-ff10-41e4-857f-3edb372cac55"))
+	(no_connect (at 45.72 178.435) (uuid "5ea54e70-6e4d-4ff5-a09e-b42d9378c212"))
+	(no_connect (at 45.72 183.515) (uuid "1a7c50a7-7303-4750-a04b-57af158112d0"))
+	(no_connect (at 45.72 186.055) (uuid "9d6185b1-2e45-4d42-a3f0-f7b86a8c50b7"))
+	(no_connect (at 45.72 188.595) (uuid "e758d095-6f5d-4ef7-bbe7-b344b04c513b"))
+	(no_connect (at 45.72 193.675) (uuid "a68006f3-cd86-4202-b25a-585abf22a116"))
+	(no_connect (at 45.72 196.215) (uuid "c1929092-700f-4d24-a082-e3da4d5946fe"))
+	(no_connect (at 45.72 198.755) (uuid "59273d75-ec15-4be9-b0d1-49c199a59021"))
+	(no_connect (at 45.72 145.415) (uuid "c5e1c733-5cfc-42f3-ade9-b69389da34e4"))
+	(wire
+		(pts (xy 198.755 165.1) (xy 201.295 165.1))
+		(stroke (width 0) (type default))
+		(uuid "31e49675-f119-44b1-9658-9af9996501c4")
+	)
+	(label "P4_DSR_RS232"
+		(at 201.295 165.1 0)
+		(effects (font (size 1.27 1.27)) (justify left bottom))
+		(uuid "209cf6f4-180b-4258-a8c2-c0008011a5d6")
+	)
+	(label "P4_DSR_RS232"
+		(at 217.17 175.26 0)
+		(effects (font (size 1.27 1.27)) (justify left bottom))
+		(uuid "99ccc9da-bdd7-4184-950d-f998680d790f")
+	)
+	(wire
+		(pts (xy 198.755 157.48) (xy 201.295 157.48))
+		(stroke (width 0) (type default))
+		(uuid "1b2aff54-62c1-4781-8fd2-8b2d5d0ae887")
+	)
+	(label "P4_RXCLK_RS232"
+		(at 201.295 157.48 0)
+		(effects (font (size 1.27 1.27)) (justify left bottom))
+		(uuid "66e81840-bcef-49ba-bae7-3dc7d3755ce4")
+	)
+	(label "P4_RXCLK_RS232"
+		(at 208.915 189.23 0)
+		(effects (font (size 1.27 1.27)) (justify left bottom))
+		(uuid "8234036d-360c-4333-8845-92d878e12700")
+	)
+	(wire
+		(pts (xy 198.755 193.04) (xy 201.295 193.04))
+		(stroke (width 0) (type default))
+		(uuid "79a54de2-f8e2-4df0-99f7-0c66ccb64233")
+	)
+	(label "P4_TXCLK_RS232"
+		(at 201.295 193.04 0)
+		(effects (font (size 1.27 1.27)) (justify left bottom))
+		(uuid "a287d1ca-be5f-4aa7-b18a-97c78a394128")
+	)
+	(label "P4_TXCLK_RS232"
+		(at 208.915 184.15 0)
+		(effects (font (size 1.27 1.27)) (justify left bottom))
+		(uuid "24232637-4683-4a05-9b7f-a2962617e2f6")
+	)
+	(no_connect (at 198.755 162.56) (uuid "a84f4063-e9f8-47eb-baba-367fa31940f2"))
+	(no_connect (at 191.135 134.62) (uuid "f4a76c64-1b68-46d9-9fa1-ada71f957e32"))
+	(no_connect (at 198.755 139.7) (uuid "4f6788a6-bc19-437e-a723-c427cccdf312"))
+	(no_connect (at 198.755 142.24) (uuid "6ff3d234-66e4-4c48-a762-978bdbf6deab"))
+	(no_connect (at 198.755 152.4) (uuid "6b3f05c1-3468-4150-aac2-60612b29f8c9"))
+	(no_connect (at 198.755 162.56) (uuid "535a0c1d-e2fd-4573-ad96-acb7e1cb7a6b"))
+	(no_connect (at 198.755 167.64) (uuid "b1772273-0726-40b2-a3b5-f74c0374ed57"))
+	(no_connect (at 198.755 172.72) (uuid "5513a594-8d2d-4dc7-bc63-40d77032cf8a"))
+	(no_connect (at 198.755 177.8) (uuid "93109943-dab6-43f1-9196-b7e706a1b348"))
+	(no_connect (at 198.755 180.34) (uuid "b73af1eb-eda2-4c69-be6c-116359be918b"))
+	(no_connect (at 198.755 185.42) (uuid "3f99094d-26ca-46fe-b870-8d746ed5d602"))
+	(no_connect (at 198.755 187.96) (uuid "369e5fb3-93d2-45a5-8c0b-f4e4c06c1fea"))
+	(no_connect (at 198.755 190.5) (uuid "3d51fad1-7e29-40f9-9825-0a99caf0aba9"))
+	(no_connect (at 198.755 195.58) (uuid "67315f88-c626-45e1-8382-350b408ad8b8"))
+	(no_connect (at 198.755 198.12) (uuid "8c523413-6e5d-49f1-a3cd-eecfe1211fb2"))
+	(no_connect (at 198.755 200.66) (uuid "2c27594c-f6e6-4465-a1b5-75e6eeb1404d"))
+	(no_connect (at 198.755 147.32) (uuid "4a471605-bd17-40e5-89b6-6694fd19ae53"))
+	(wire
+		(pts (xy 47.625 57.15) (xy 66.04 57.15))
+		(stroke (width 0) (type default))
+		(uuid "6d7f3bf8-a239-426d-a306-58ab94db81ac")
+	)
+	(no_connect (at 47.625 72.39) (uuid "f6d8e145-4f49-49a7-aca0-a255f4fbf9a9"))
+	(wire
+		(pts (xy 199.39 57.785) (xy 217.805 57.785))
+		(stroke (width 0) (type default))
+		(uuid "02c340ef-1399-49d6-aa45-f3c5b77880e5")
+	)
+	(no_connect (at 199.39 73.025) (uuid "a9163bbd-c400-4535-826e-5492b6ae9c2f"))
+	(wire
+		(pts (xy 45.72 158.115) (xy 64.135 158.115))
+		(stroke (width 0) (type default))
+		(uuid "91617c04-aa66-468b-a9b3-c1075fe22278")
+	)
+	(no_connect (at 45.72 173.355) (uuid "66f1285a-64fe-4f53-ac98-0dc9c6507b98"))
+	(wire
+		(pts (xy 198.755 160.02) (xy 217.17 160.02))
+		(stroke (width 0) (type default))
+		(uuid "4f5389c0-836b-4e31-bbf7-fcf77e3f9ca9")
+	)
+	(no_connect (at 198.755 175.26) (uuid "f916898a-789a-475e-b09c-d0deaadba05d"))
 )

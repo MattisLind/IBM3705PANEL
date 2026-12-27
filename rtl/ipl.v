@@ -4,7 +4,7 @@ module ipl #(parameter integer STORAGE_KIB=128)(
  input line20_dcd, line20_dsr, output line20_dtr,
  input line20_rx, line20_rx_tick, line20_cts, line20_bit_tick, output line20_rts, line20_tx, line20_tx_valid,
  input line23_dcd, line23_dsr, line23_cts, line23_bit_tick, b_rx, b_tick,
- output b_rts, b_valid, b_tx, output line23_dtr,
+ output b_rts, b_valid, b_tx, output line23_dtr, line23_new_sync, output [4:0] line23_clock_mode,
  input cmd_valid, input [7:0] cmd, input [15:0] count, output cmd_ready,
  input data_valid, input [7:0] data, output data_ready,
  output response_data, response_tag, output response_valid, output [7:0] response, input response_ready,
@@ -87,6 +87,7 @@ module ipl #(parameter integer STORAGE_KIB=128)(
    .line20_tx_valid(line20_tx_valid),
    .line23_dcd(line23_dcd),.line23_dsr(line23_dsr),.line23_cts(line23_cts),
    .line23_bit_tick(line23_bit_tick),.line23_dtr(line23_dtr),
+   .line23_clock_mode(line23_clock_mode),.line23_new_sync(line23_new_sync),
    .b_rx(b_rx),.b_tick(b_tick),.b_rts(b_rts),.b_valid(b_valid),.b_tx(b_tx));
  always @(posedge clk) begin
    if(load) begin

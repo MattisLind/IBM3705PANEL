@@ -171,7 +171,9 @@ void assign_channel(Bytes &bus,bool live,bool activate,bool peer,bool probe,bool
     bool inactive=false;
     unsigned read_dma=0, read_io=0;
     unsigned reads23=0;
-    const unsigned service_reads=late?12:4;
+    const unsigned service_reads=4;
+    unsigned ready20=0,ready23=0;
+    bool connected20=false,connected23=false;
     unsigned ticks=0, reports=0, overrides=0;
     unsigned received=0,tagged=0,quiet=0;
     bool wait_tag=false;
@@ -223,8 +225,14 @@ void assign_channel(Bytes &bus,bool live,bool activate,bool peer,bool probe,bool
     unsigned txclock=0, last_release=0;
     unsigned elapsed=0, acknowledgements=0;
     for(unsigned t=0;t<2000000+(tso?100*period:tso23?55*period:poll?42*period:station_act?22*period:pu?4*period:0)+(idle?3*period:0);t++,clocks++){
-        d.line23_dsr=d.line23_dcd && d.line23_dtr && (!late || (act03 && phase>=55 ? act_reads : reads23)>=10);
-        d.line20_dsr=d.line20_dcd && d.line20_dtr && (!late || peer_reads>=10);
+        // A modem drops both leads on Disable. Delay DSR in CLOCKS,
+        // never in a number of spurious PCF 2 interrupts.
+        ready20=d.line20_dtr ? ready20+1 : 0;
+        ready23=d.line23_dtr ? ready23+1 : 0;
+        d.line20_dcd=connected20 && d.line20_dtr;
+        d.line23_dcd=connected23 && d.line23_dtr;
+        d.line20_dsr=d.line20_dcd && (!late || ready20>1024);
+        d.line23_dsr=d.line23_dcd && (!late || ready23>1024);
         quiet=(!d.req && !d.io_req && !d.retire && !d.irq)?quiet+1:0;
         // External interval ticks, compress idle time only.
         d.timer_tick=wait_tag && quiet==64;
@@ -234,7 +242,7 @@ void assign_channel(Bytes &bus,bool live,bool activate,bool peer,bool probe,bool
         // Allow dispatch to finish during host turnaround after Attention.
         // Do not advance the interval timer while waiting for the host.
         if(connected && phase==48 && !read12){
-            check(pos==84339 && received==657 && tagged==8 && reads23==(late?10:4) &&
+            check(pos==84339 && received==657 && tagged==8 && reads23==service_reads &&
                   d.line20_dtr && d.line23_dtr && !d.irq && !d.response_valid &&
                   !d.residual && d.control==0x2000 && d.incwar==0x5874,"connected release");
             cerr<<dec<<clocks<<" verified connected Read 12 late DSR="<<late<<endl;
@@ -340,7 +348,7 @@ void assign_channel(Bytes &bus,bool live,bool activate,bool peer,bool probe,bool
                 act_released=true;
             }else{
                 check(tagged==10 && act_attention==10 && act_selects==5 &&
-                      act_reads==(late?10:4) && d.line23_dtr && d.line23_dsr,"ACT Attention release");
+                      act_reads==service_reads && d.line23_dtr && d.line23_dsr,"ACT Attention release");
                 cerr<<dec<<clocks<<" verified ACT Attention release late DSR="<<late<<endl;
                 if(!act32) return;
                 act_ready=true;
@@ -439,7 +447,9 @@ void assign_channel(Bytes &bus,bool live,bool activate,bool peer,bool probe,bool
                 if(!txclock) txclock=1;
             }
             if(txclock){
-                d.timer_tick=txclock%period==0;
+                // Start the 100 ms timer 3 ms after modem startup. This leaves
+                // room for the extra wire mark on each turnaround.
+                d.timer_tick=txclock>75000 && (txclock-75000)%period==0;
                 station.step(d,txclock++,external,station_act);
             }
         }
@@ -469,16 +479,20 @@ void assign_channel(Bytes &bus,bool live,bool activate,bool peer,bool probe,bool
                 cerr<<"terminal released "<<dec<<pos<<endl;
                 return;
             }
-            if(d.b_valid){
-                byte23|=d.b_tx<<(bit23%8);
-                if(++bit23%8==0){
+            if(d.b_valid && !bit23){
+                check(d.b_tx==1,"missing SDF leading mark");
+                bit23=1;
+                cerr<<"BSC SDF mark"<<endl;
+            }else if(d.b_valid){
+                byte23|=d.b_tx<<((bit23-1)%8);
+                if(bit23++%8==0){
                     rec.push_back(byte23);
                     cerr<<"BSC byte "<<hex<<byte23<<endl;
                     byte23=0;
                 }
             }
             if(sending23 && !d.b_rts){
-                check(bit23 && bit23%8==0 && rx23==8*eot.size(),"BSC turnaround");
+                check(bit23>1 && (bit23-1)%8==0 && rx23==8*eot.size(),"BSC turnaround");
                 cerr<<"BSC done "<<dec<<clocks<<endl;
                 bit23=0;
                 Bytes expected=frames23?general:initial;
@@ -534,6 +548,9 @@ void assign_channel(Bytes &bus,bool live,bool activate,bool peer,bool probe,bool
                 }
                 rec.clear();
                 if(++frames23==3 && !terminal23) return;
+                // Allow one full bit interval for RTS drop and CTS release
+                // before the peer clocks the first SYN.
+                if(!eot.empty() && !latency23) latency23=5208;
                 if(!eot.empty()) eot.push_back(255); // R5 empty PCF 7 read
                 rx23=0;
             }
@@ -581,8 +598,8 @@ void assign_channel(Bytes &bus,bool live,bool activate,bool peer,bool probe,bool
                 cerr<<dec<<clocks<<" verified tenth Read"<<(live?" released at ":" next 51 at ")<<pos<<endl;
                 if(!peer) return;
                 check(!d.line20_dtr,"Disable before peer");
-                d.line20_dcd=1;
-                d.line23_dcd=probe || connected;
+                connected20=true;
+                connected23=probe || connected;
             }
             if(peer && pos==84281){
                 check(cmd==0x31 && phase==43 && tagged==7 && received==608 &&
@@ -795,7 +812,7 @@ void assign_channel(Bytes &bus,bool live,bool activate,bool peer,bool probe,bool
                       (!act_ready || (step==12 && !d.irq && d.response==12)),"52/32 status only");
         }else if(act03 && phase>=55){
             check(d.scanner_run && !d.steal && !d.data_ready && d.line20_dtr &&
-                  d.line20_dsr && d.line23_dcd,"ACT 03 scanner or DMA");
+                  d.line20_dsr && d.line23_dcd==d.line23_dtr,"ACT 03 scanner or DMA");
             if(phase==55)
                 check(!d.irq && !d.io_req && !d.line23_dtr && !d.line23_dsr,"ACT 03 automatic status");
             if(d.response_valid)
@@ -811,13 +828,13 @@ void assign_channel(Bytes &bus,bool live,bool activate,bool peer,bool probe,bool
             }
             if(d.io_req && d.level==2 && !d.io_write){
                 bool flags=act_reads%2;
-                check(act_released && act_reads<(late?10:4) && d.line23_dtr &&
-                      d.line23_dsr==!late && d.pc==(flags?0x84:0x80) &&
+                check(act_released && act_reads<service_reads && d.line23_dtr &&
+                      d.line23_dsr==(!late || act_reads>=2) && d.pc==(flags?0x84:0x80) &&
                       d.port_no==(flags?0x44:0x40) &&
                       d.io_in==(flags?(act_reads==1?0x4020:0x4a20):0x846),"ACT L2 owner or leads");
                 ++act_reads;
             }
-            check_attention(act_attention,act_selects==5 && act_reads==(late?10:4) &&
+            check_attention(act_attention,act_selects==5 && act_reads==service_reads &&
                             d.line23_dtr && d.line23_dsr,0x2801);
         }else if(noop23 && phase>=50){
             check(d.scanner_run && !d.steal && !d.data_ready,"unexpected INACT transfer");
@@ -845,7 +862,7 @@ void assign_channel(Bytes &bus,bool live,bool activate,bool peer,bool probe,bool
             check((phase==41 || line23) && n<service_reads &&
                   d.port_no==(n%2?0x44:0x40) && d.io_in==(n%2?flags:owner) &&
                   (line23?d.line23_dtr:d.line20_dtr) &&
-                  (line23?d.line23_dsr:d.line20_dsr)==(!late || n>=10),"peer L2");
+                  (line23?d.line23_dsr:d.line20_dsr)==(!late || n>=2),"peer L2");
             if(live) cerr<<dec<<clocks<<" L2 line "<<(line23?23:20)<<" IN "<<hex
                          <<int(d.port_no)<<" "<<d.io_in<<dec<<" DSR "
                          <<int(line23?d.line23_dsr:d.line20_dsr)<<endl;
