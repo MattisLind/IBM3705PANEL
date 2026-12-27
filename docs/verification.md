@@ -1595,7 +1595,7 @@ The pre-change suite and lint are in build/bsc23-AxblDHBS/pre.
 The final suite and lint passed in integrated.log in that directory.
 The saved integrated-suite runs a copy of the Makefile with the
 Verilator IPL build redirected to a separate directory. For a fresh
-run use the full root command in NEXT_AGENT.md. The live launcher
+run use the [full regression suite](#full-regression-suite). The live launcher
 in strict/live.py differs from scripts/host/live.py only in the
 executable path. Its replay.cpp and assignment.h match the final
 sources. See strict/live1 and the [guest](hercules.md#live-023-userid-prompt).
@@ -1622,8 +1622,7 @@ framing suite in scanner_tb. Test all 32 combinations of LCD C/D,
 PCF 4/5 and eight offsets. Serial spacing includes four-clock stress
 and 2604/5208 clocks at 25 MHz. See [IBM behavior](type2-bsc.md).
 
-For full offline compatibility, the previous NEXT_AGENT.md root suite
-remains applicable. The following subset follows both terminal branches
+For full offline compatibility, use the [full regression suite](#full-regression-suite). The following subset follows both terminal branches
 from LOAD with both memory timings.
 
 ```sh
@@ -1669,9 +1668,11 @@ minimum waits at 25 MHz from the first phase 111 selection. The first
 RX bit still waits for the next 5208-clock strobe. The 180 ms case
 converges on the same release despite the later ACK. In the fast run
 the eighth transmission ends at 49913514 instead of 49809362, but
-the eleventh ends at 54314312 in both. At 200 ms that eleventh
-transmission ends at 56814095, about one 100 ms timer period later.
-The delayed equivalents are 56772489 and 59267087. At 200 ms the
+the eleventh ends at 54314312 in both. At 200 ms transmission 11
+is a selection ending at 56814095. At 180 ms transmission 11 is a
+general poll. The delayed equivalents are 56772489 and 59267087.
+The [dispatch trace below](#line-023-completion-and-phase-117-dispatch)
+follows the 100 ms timer service before these transmissions. At 200 ms the
 first different response byte is index 1628 in phase 125, Read 02.
 The low byte of the mapped report pointer at suffix offset 558 gives
 498A instead of 49E6, one 92-byte slot earlier. The negative test
@@ -1689,8 +1690,8 @@ with an extra 92-byte slot. There is one idle poll before selection
 instead of two. The peer then sends NAK once for the displayed text
 and requires the identical full transmission before ACK1. Eleven
 transmissions lead to 1177 reply bytes, 15 tags and INCWAR 586C.
-The input address change is an offline observation. Its allocation
-mechanism and equivalent live host behavior remain unverified.
+The [buffer trace below](#bsc-report-buffer-trace-2026-12-27) resolves
+the allocation behind the input address change in offline replay.
 
 See [IBM modem and transparent monitor coverage](type2-bsc.md#modem-and-transparent-traffic-checks-2026-12-27)
 and [R5 differences](hercules.md#saved-023-audit-and-offline-peer-limits-2026-12-27).
@@ -1708,3 +1709,128 @@ and 85710, and SDLC 85345. Independent decoding in audit.py counted
 11, 40 and 18 complete transmissions respectively per timing in the
 three variant logs. The 200 ms stop can interrupt a later transmission.
 The rejection checks are in try5/reject-bsc-*.
+
+### BSC report-buffer trace, 2026-12-27
+
+The saved try5/ack180, result and retry logs identify the first
+differing Read bytes. A scratch copy of the replay harness logged
+acknowledged memory transactions from phase 70, when line 023 peer
+traffic begins. The focused logs, instrumentation and store comparison
+are in build/bsc-buffer-pool-5tm0bf02. The full
+`make replay-bsc-variants` target passed in build/bsc-buffer-trace-ggk1qbyh
+with output in variants.log. Both memory timings ran from LOAD with
+the normal truncated-transfer reset pass. Removing the probe lines
+from the retry, 180 ms and 200 ms logs reproduces the three saved
+logs byte for byte.
+
+The saved NCP listing in build/host/ncp/prt/prt00e.txt identifies
+SYSBPCBC at 00754, the free-list head at 007C4, the free-list tail at
+007F0, and the channel input queue CXCAIQ at 04BA0. The table gives full
+buffer addresses. The trace logs their low words at 007C6, 007F2 and
+04BA2. Clock pairs are fast / delayed.
+
+| Comparison | First differing free-pool operation in trace order | Fast clock | Delayed clock |
+|---|---|---:|---:|
+| 180 ms, phase 117 | L4 at 086EC increments the free count by one (01DD to 01DE). L4 at 086FA returns 14920 at the tail. | 53930448 | 56380400 |
+| 200 ms, phase 117 | L3 at 086EC increments the count by two (01DD to 01DF) during Read setup (command 32, cursor 85214). L3 at 086FA updates the tail to 14474. | 53929434 | 56377865 |
+| Original Enter, phase 82 | L4 at 08592 advances the free head from 1424C to 142A8 for a work buffer. | 30087586 | 32565341 |
+| Bad-BCC retry, phase 82 | L3 at 086EC restores the free count (01E1 to 01E2). L3 at 086FA returns the rejected receive buffer 141F0 to the tail. | 30092391 | 32566933 |
+
+The release code marks the buffer header at 0867C before updating the
+count. At 180 ms the first such store in this divergence is to 14922
+at 53930416 / 56380327. At 200 ms it is to 1480E at
+53929361 / 56377681. After the 180 ms return of 14920 and before Read
+setup, L4 at 08592 leases work buffer 1497C at 53932539 / 56385440.
+At 200 ms Read setup runs first and the 14920 return occurs later
+at 56430353 / 58880064. The phase 124 report then takes the current
+free head at the same L4 instruction 08592. The 180 ms head is 149D8
+at 68932467 / 71385339. The 200 ms head is 1497C at
+66432467 / 68885273.
+
+Both Enter paths first take 141F0 through L2 at 024C8. The original
+path holds it for the report and starts clearing work-buffer header
+1424E at L4 08588 at 30087574 / 32565311. With bad BCC, L3 marks
+141F2 at 0867C at 30092359 / 32566861 before returning 141F0 to
+the tail. L2 at 024C8 takes 1424C for the intact replacement
+at 30477318 / 32951222. The later output NAK follows the differing Read.
+
+| Replay | Report buffer | L4 enqueue at 074FC | L3 dequeue at 074EA | L3 writes CW pointer at 07408 | L3 returns report to pool at 086FA |
+|---|---|---|---|---|---|
+| 180 ms | 149D8 | 69782935 / 72250305 | 73936542 / 76395365 | 49E6 at 73936669 / 76395702 | 83929427 / 86377728 |
+| 200 ms | 1497C | 67283095 / 69750583 | 71436542 / 73895713 | 498A at 71436669 / 73896064 | Beyond the stop |
+| Original Enter | 141F0 | 30088823 / 32568432 | 33936655 / 36395735 | 41FE at 33936782 / 36396038 | 46436406 / 48895117 |
+| Bad-BCC retry | 1424C | 30859619 / 33344677 | 33929633 / 36378323 | 425A at 33929760 / 36378630 | 46436406 / 48894972 |
+
+L3 writes the low word of the data address (buffer base plus 0E)
+at 04C4E. CA DMA fetches that word for Read 85376 or 84764. At 200 ms
+the comparator returns at 71436828 / 73896518 before the host accepts
+byte 1628. The 200 ms release of 149D8 at 67753820 / 70226739 is for
+the separate work buffer leased after 1497C. The report remains
+outside the free pool through the stop. These traces establish the
+allocation and queue order for the tested schedules.
+
+#### Line 023 completion and phase 117 dispatch
+
+The order changes in the L3 communications line timer, `CXCCLINT`.
+The general poll in transmission 10 receives EOT on opposite sides
+of the same interval tick. L2 at 026C0 records the receive completion
+in the line 023 CCB at 0587C. The subsequent L3 store at 048A4 posts
+the timer command to CCBTIME at 058AA. The first dispatch decision
+that changes the pool order is whether the preceding tick sees that
+new command. Clock pairs below are fast / delayed.
+
+| Event | 180 ms | 200 ms |
+|---|---:|---:|
+| L2 records EOT completion at 026C0 | 51022857 / 53512352 | 51517617 / 54012333 |
+| L3 posts the command at 048A4 | 51023071 / 53512849 | 51517831 / 54012842 |
+| Shared interval tick separating the two postings | 51428536 / 53875630 | 51428536 / 53875630 |
+| L3 requests scanner-completion PCI at 097CE | 53928768 / 56376188 | 56428768 / 58876178 |
+| L4 first reads the corresponding call4 cause 0100 at 00186 | 53929615 / 56378310 | 56429500 / 58878014 |
+| L5 calls the 14920 release at 11EB8 | 53930273 / 56379945 | 56430158 / 58879587 |
+| Host command 32 accepted at cursor 85214 | 53936117 / 56394258 | 53929095 / 56376959 |
+
+On the separating tick, L3 at 095EE reads CCBTIME as D000 at
+180 ms and CE00 at 200 ms. The timer loads the new one-tick count
+0140 into CTBWORK at 058A6 at 180 ms. At 200 ms it services the
+prior command and reloads 3C40. On the next tick at
+53928536 / 56375630, the 180 ms run reads D080 and takes the
+known-command path. The decrement at 0961C exhausts 0140, and
+09638 selects the CMD1 timeout path. The 200 ms run reads 5080
+and takes the new-command path, writing 0140 at 0960E. Its
+CMD1 dispatch comes on the following tick at 56428536 / 58875630.
+
+On the timeout path, L3 selects scanner owner 0846, reads the
+LCD/PCF/SDF at 096C8, updates SCF/PDF at 097C2 and posts PCI3
+at 097CE. The follow-on L3 service at 03D4C reaches 041D4 and
+requests L4 at 079E6. L4 takes the call4 interrupt and the work
+reaches L5 with 14920 in R3. L5 calls L4 at 11EB4 to clear its
+link fields at 08AA8 and 08AB2, then calls the release at 11EB8.
+L4 marks the header at 0867C and appends the buffer at 086FA.
+At 180 ms L5 then calls L4 at 117DA to lease 1497C at 08592
+and reaches 117EA with that buffer in R3, all before command 32.
+At 200 ms the host's phase 117 Read setup has already run by
+the time the timeout path releases 14920 in phase 122. The
+phase 124 report reaches the lease path with 1497C still at the
+head. The pool and channel results are recorded in the table above.
+
+The retire and storage logs are in `build/bsc-dispatch-MncGI7Nq`.
+The extended CCB timer histories are in `build/bsc-timer-W5DEtVoZ`.
+Both scratch probes ran from LOAD at both memory timings. With
+the added probe lines removed, their outputs match the saved
+180 ms and 200 ms logs byte for byte. The 200 ms runs stop at
+Read 85376 before accepting response byte 1628.
+
+## Full regression suite
+
+Run from the repository root before and after functional changes. Save each run
+in a fresh build tree with the preserved private inputs available for reading.
+See [lab preservation notes](handoff-history.md#preserve-the-lab).
+
+```sh
+make check replay-smoke replay-ncp host-ncp-check replay-break replay-write replay-write2 replay-write3 replay-load replay-diagnostic replay-initest-next check-validity check-ca2 check-adapters check-initest-handoff check-initest-slice check-initest-plan replay-activate replay-peer replay-line23 replay-connected replay-select23 replay-write23 replay-noop23 replay-select52 replay-read02 replay-act31 replay-act09 replay-act03 replay-act32 replay-act02 replay-idle20 replay-enter replay-bsc-tso replay-bsc-variants replay-tso20 && verilator --lint-only --top-module ipl rtl/*.v
+```
+
+This retains the connected 84339 and separate outage checks, 0399A/84748,
+Enter, BSC recovery and both TSO prompt paths. After RTL changes run
+`ISE_NETWORK_NONE=1 make resources` for the integrated block RAM ROS.
+Record the staged inputs and implementation results.

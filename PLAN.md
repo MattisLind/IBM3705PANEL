@@ -174,7 +174,7 @@ Keep `make check-adapters` independent of host captures. Seek compatible
 IFT media and configuration data, then exercise CA diagnostic wrap
 and scanner registers and interrupts under DCM. Keep the two paths
 separate from activation and retain the original stops. See
-[the handoff](NEXT_AGENT.md).
+[the original diagnostic brief](docs/handoff-history.md#original-implementation-brief).
 
 ## Synthetic adapter checks, 2026-12-24
 

@@ -1,5 +1,29 @@
 # RTL remediation log
 
+## Eight-session roadmap
+
+Start with [the current handoff](../NEXT_AGENT.md) for the next task and
+use the dated entries below to see what has been verified. The session
+numbers describe the overall sequence.
+
+| Session | Scope |
+|---|---|
+| 1 | Baseline, full-controller elaboration, directed tests and BSC correctness on the existing Type 2 scanner. |
+| 2 | SDLC correctness, Type 2 scanner priorities and pending requests, applicable ICW fields and groundwork for four lines. |
+| 3 | Type 2 channel adapter command processing, status, short transfers, control words and error recovery. |
+| 4 | CCU instruction encodings, operands, condition latches and CRC behavior. |
+| 5 | Interrupt arbitration, cycle steal, storage addressing and protection, and machine checks. |
+| 6 | IPL initiation and reset sequencing, diagnostic modes and original IBM diagnostics. |
+| 7 | Four-line integration, operator panel, Spartan-6 synthesis, resource use and timing. |
+| 8 | Independent conformance review against the IBM manuals, directed tests, diagnostics and system regressions. |
+
+Use the October 1979 Principles of Operation as the primary reference
+for the selected configuration. Cross-check the earlier editions and
+the maintenance manuals in `requirements/`. Use the R5 and NCP replays
+to check compatibility. For each confirmed defect, record the IBM page,
+reproduce the failure, fix it, and rerun the applicable regressions.
+Update this log and the current handoff with results and open work.
+
 ## Session 1 baseline, 2026-12-27
 
 Target 3705-II, 18-bit addressing, 256 KiB (retain 64/128 tests), one CA2,
@@ -74,7 +98,7 @@ found in earlier PoO editions at the page pairs in the review, including
 the CA command and CCU check rules. Revisit the CW termination races
 with directed tests in the relevant later phase.
 
-The original full suite in NEXT_AGENT.md passed before functional
+The original full suite in the [handoff archive](handoff-history.md#historical-starting-point-2026-12-25) passed before functional
 replacement (pre). Verilator and Icarus pass with the revised sources.
 The saved baseline also fails the expanded final tests (before-scanner.log
 and before-bsc.log, including absent new outputs). The final make check
