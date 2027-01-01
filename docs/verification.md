@@ -20,14 +20,14 @@ IO is zero, 100 + input port or 200 + output port. Group-register aliases are in
 
 | Start | Retirements | Clocks | Memory transactions after LOAD |
 |---|---:|---:|---:|
-| Preloaded | 479 | 1078 | 577 |
-| RTL LOAD | 479 | 1590 | 577 |
-| Repeat LOAD, random delays | 479 | 5934 | 577 |
-| Repeat LOAD, random delays and channel request | 485 | 5969 | 583 |
+| Preloaded | 479 | 1150 | 649 |
+| RTL LOAD | 479 | 1662 | 649 |
+| Repeat LOAD, random delays | 479 | 6310 | 649 |
+| Repeat LOAD, random delays and channel request | 485 | 6341 | 655 |
 
 The testbench also checks the machine cycle sequence for every mnemonic against the IBM charts independently of R5. The 479-instruction path takes 479 I1, 78 I2 and 10 I3 cycles, plus 512 CS1 cycles with RTL LOAD. The event run adds six I1 cycles. Counts stay fixed as memory latency changes. The clocks column counts FPGA clocks.
 
-Each RTL LOAD starts with all 512 RAM bytes inverted relative to ROS and checks each copied byte, address and lane. Remaining RAM persists across runs. Random delays use MT19937 seeded with 3705 and add 0–8 cycles per transaction. A separate invalid-opcode test expects a fault at X'10' for 0000. The baseline uses 479 instruction reads, six LH reads, 62 STH writes and ten three-transaction STs.
+Each RTL LOAD starts with all 512 RAM bytes inverted relative to ROS and checks each copied byte, address and lane. Remaining RAM persists across runs. Random delays use MT19937 seeded with 3705 and add 0–8 cycles per transaction. A separate invalid-opcode test expects a fault at X'10' for 0000. The baseline uses 479 instruction reads, six LH reads, 62 two-transaction STHs and ten four-transaction STs. Each store word now has a preceding read. The harness verifies that the high byte rewritten by ST in I3 is preserved and compares the other three bytes against R5. Clock counts in older replay sections predate this change.
 
 ## Why this is the channel wait
 

@@ -1,0 +1,6 @@
+run
+-ifn sram_smoke.prj
+-ifmt mixed
+-top sram_smoke
+-ofn sram_smoke.ngc
+-p xc6slx9-2-tqg144

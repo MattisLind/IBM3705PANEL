@@ -2,21 +2,35 @@
 
 ## Next task
 
-Trace the NCP dispatch that moves the L4 return of 14920 and lease of
-1497C across phase 117 Read setup (command 32, cursor 85214) when the
-selection ACK0 delay changes from 180 to 200 ms. Start with the
-[buffer trace](docs/verification.md#bsc-report-buffer-trace-2026-12-27)
-and the focused logs in `build/bsc-buffer-pool-5tm0bf02`.
+Establish an IBM-specification test for CCU interrupt priority and
+resumption. Use the local October 1979 Principles of Operation and
+the existing standalone harness in [sim/check.cpp](sim/check.cpp).
 
-1. Follow line 023 completion and the timer service into the L5 path
-   around 11EB8–117EA and its L4 calls. Identify the first dispatch
-   event that changes the free-pool operation order at both memory
-   timings. Use a fresh scratch build for additional observations.
-2. Keep the 200 ms replay stopping at Read 85376 before accepting byte
-   1628. Record the dispatch event or the first unresolved boundary in
-   [verification.md](docs/verification.md).
+1. Audit existing priority, mask, EXIT and storage-stall checks against
+   the manual. Record the IBM section or page and the expected sequence.
+2. In a fresh scratch build, exercise competing L2 and L3 interval
+   requests during a delayed L5 instruction fetch. Check that the bus
+   request stays stable until acknowledgement, that the interrupt is
+   taken at the documented boundary, and that masking, pending causes
+   and EXIT preserve the expected service order and resumed IAR.
+   Run the same vector with immediate and delayed memory. Extend the
+   standalone harness for any uncovered behavior.
+3. Record the result in [verification.md](docs/verification.md). For
+   a confirmed mismatch, capture the first divergent cycle before
+   changing RTL. Retain the full regression and resource checks below.
+
+Follow with Type 2 CA conformance using the IBM command and status
+tables and [sim/ca2.cpp](sim/ca2.cpp). Start with chained and short
+transfers, residual counts, and Attention while the host stalls.
+Use the terminal and NCP replays as integration regressions.
+See the [reordered roadmap](docs/rtl-remediation.md#eight-session-roadmap).
 
 ## Completed buffer trace
+
+The [dispatch trace](docs/verification.md#line-023-completion-and-phase-117-dispatch)
+shows that line 023 EOT crosses an interval tick at 200 ms. The timer
+dispatch moves one tick later and Read setup runs before the L4 return.
+Keep the 200 ms regression stopping before byte 1628 at Read 85376.
 
 At both memory timings the 180/200 ms traces first diverge in the
 release order at the buffer-header store 0867C and free-count update

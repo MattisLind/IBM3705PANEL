@@ -19,7 +19,7 @@ module ccu #(parameter ROM_FILE="build/ros.hex")(
  localparam [2:0] IDLE=0,CS1=1,CS2=2,I1=3,I2=4,I3=5;
  localparam [4:0] HALTED={IDLE,2'd2}, WAIT_IRQ={IDLE,2'd1}, BAD={IDLE,2'd0}, COPY={CS1,2'd0},
                   FETCH={I1,2'd0}, EXEC={I1,2'd1}, IO={I1,2'd2},
-                  HALF={I2,2'd0}, WORD={I2,2'd1},
+                  HALF={I2,2'd0}, WORD={I2,2'd1}, WRITE_HALF={I2,2'd2}, WRITE_WORD={I2,2'd3},
                   MERGE={I3,2'd0}, WRITE_X={I3,2'd1};
  reg [4:0] state;
  assign machine_cycle=state[4:2];
@@ -35,7 +35,7 @@ module ccu #(parameter ROM_FILE="build/ros.hex")(
  always @(posedge clk)
    if(load || advance) ros_word<=rom[next_word];
  reg [17:0] ea;
- reg [7:0] merged;
+ reg [15:0] merged;
  reg [1:0] extension;
  // GC30-3004-6 ch.2. L1 and L2 share group zero. A suspended
  // level remains entered until EXIT, even while a higher level runs.
@@ -83,6 +83,7 @@ module ccu #(parameter ROM_FILE="build/ros.hex")(
  wire [15:0] decremented=g[odd][15:0]-(ir[8]?16'd1:16'h100);
  wire [7:0] byte_result=ir[6:4]==6 ? part&character : ir[6:4]==7 ? character>>1 : ir[6:4]==4 ? part^character :
                          ir[6:4]==5 ? part|character : character;
+ wire balr=!ir[15] && !ir[11] && imm==8'h40;
  wire counted=!ir[15] && !ir[11] && (imm==8'h10 || imm==8'h30);
  wire [7:0] lane=ea[0] ? rd[7:0] : rd[15:8];
  wire [16:0] sum={1'b0,g[odd][15:0]}+{1'b0,operand};
@@ -96,7 +97,7 @@ module ccu #(parameter ROM_FILE="build/ros.hex")(
  always @(posedge clk)
    if(load) begin old_crc<=0; crc_data<=0; end
    else if(level>=1 && level<=4) begin
-     if(state==HALF && ack && !ir[15] && !counted && !ir[11] && !ir[7]) old_crc<=rd;
+     if(state==HALF && !balr && ack && !ir[15] && !counted && !ir[11] && !ir[7]) old_crc<=rd;
      if(state==IO && io_ack && io_write) crc_data<=io_out[7:0];
    end
  function [15:0] accumulate;
@@ -117,15 +118,16 @@ module ccu #(parameter ROM_FILE="build/ros.hex")(
  assign io_write=!ir[3];
  assign port_no={base,ir[7:4]};
  assign io_out=g[r];
- assign req=copying || (state==FETCH && !preempt) || state==HALF || state==WORD || state==MERGE || state==WRITE_X;
+ // FET storage reads at A and commits a complete word at C. The two
+ // handshake transactions stay within one IBM machine cycle.
+ wire store_commit=state==WRITE_HALF || state==WRITE_WORD || state==WRITE_X;
+ assign req=copying || (state==FETCH && !preempt) || state==HALF || state==WORD || state==MERGE || store_commit;
  assign addr=copying ? {9'b0,offset[8:1],1'b0} : state==FETCH ? g[0] :
-             ((state==WORD && ir[7]) || (state==MERGE && !ir[7])) ? ea+18'd2 : {ea[17:1],1'b0};
- // be=0 reads both lanes. High lane holds the even byte.
- assign be=copying ? (offset[0]?2'b01:2'b10) :
-           state==HALF && ((ir[11] && ir[7] && !ir[15]) || (counted && ir[5])) ? (ea[0]?2'b01:2'b10) :
-           state==WRITE_X ? 2'b01 : (state==HALF && ir[7]) || (state==WORD && ir[7]) ? 2'b11 : 2'b00;
- assign wd=copying ? ros_word : state==WRITE_X ? {8'b0,merged} :
-           state==HALF && ((ir[11] && ir[7] && !ir[15]) || (counted && ir[5])) ? {part,part} : src[15:0];
+             ((state==WORD && ir[7]) || state==WRITE_WORD || (state==MERGE && !ir[7])) ?
+             ea+18'd2 : {ea[17:1],1'b0};
+ // LOAD remains byte-wide. Instruction stores always replace both lanes.
+ assign be=copying ? (offset[0]?2'b01:2'b10) : store_commit ? 2'b11 : 2'b00;
+ assign wd=copying ? ros_word : merged;
 
  task flags;
  input nonzero;
@@ -177,9 +179,8 @@ module ccu #(parameter ROM_FILE="build/ros.hex")(
      EXEC: begin
        casez(ir)
          16'b0???0???01000000: begin // BALR
-           if(r!=0) g[r]<=g[0];
-           if(base!=0) g[0]<=g[base];
-           finish_op;
+           // MLM 6-240. Read the sequential word in I2 without consuming it.
+           ea<=g[0]; cycle_end<=1; state<=HALF;
          end
          16'hb840: begin
            if(active!=1) entered[active]<=0;
@@ -221,7 +222,7 @@ module ccu #(parameter ROM_FILE="build/ros.hex")(
            finish_op;
          end
          16'b0???0???10000000: begin
-           g[r]<={2'b0,g[base][15:0]};
+           g[r][15:0]<=g[base][15:0]; // LHR retains the destination X bits.
            if(r!=0) flags(|g[base][15:0]);
            finish_op;
          end
@@ -316,7 +317,10 @@ module ccu #(parameter ROM_FILE="build/ros.hex")(
        endcase
      end
      HALF: if(ack) begin
-       if(ir[15]) begin
+       if(balr) begin
+         if(r!=0) g[r]<=g[0];
+         if(base!=0) g[0]<=g[base];
+       end else if(ir[15]) begin
          if(ir[5]) begin
            if(r!=0) g[0]<=g[0]+18'd2;
            g[r]<={ir[1:0],rd};
@@ -333,11 +337,20 @@ module ccu #(parameter ROM_FILE="build/ros.hex")(
          g[r]<={2'b0,rd};
          if(r!=0) flags(|rd);
        end
-       finish_op;
+       if(!ir[15] && (counted ? ir[5] : ir[7])) begin
+         if(counted || ir[11]) merged<=ea[0] ? {rd[15:8],part} : {part,rd[7:0]};
+         else merged<=src[15:0];
+         state<=WRITE_HALF;
+       end else finish_op;
      end
-     WORD: if(ack) begin extension<=rd[1:0]; cycle_end<=1; state<=MERGE; end
+     WRITE_HALF: if(ack) finish_op;
+     WORD: if(ack) begin
+       if(ir[7]) begin merged<=src[15:0]; state<=WRITE_WORD; end
+       else begin extension<=rd[1:0]; cycle_end<=1; state<=MERGE; end
+     end
+     WRITE_WORD: if(ack) begin cycle_end<=1; state<=MERGE; end
      MERGE: if(ack) begin
-       if(ir[7]) begin merged<={rd[7:2],src[17:16]}; state<=WRITE_X; end
+       if(ir[7]) begin merged<={rd[15:2],src[17:16]}; state<=WRITE_X; end
        else begin // L reads X in I2 and bytes 0 and 1 in I3.
          g[r]<={extension,rd};
          if(r!=0) flags(|{extension,rd});

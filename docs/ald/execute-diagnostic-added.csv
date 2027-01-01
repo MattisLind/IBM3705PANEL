@@ -1,0 +1,55 @@
+source_sheet,source_instance,source_pin,source_pdf,destination_sheet,destination_instance,destination_pin,destination_pdf,signal_path,transfer,signal,polarity,status
+ald_execute,,out78_n,,ck001,sheet_ck001,w50,II p61,,direct,,unresolved,provisional
+cc001,timing.sheet_cc001,w114,II p44,ck001,sheet_ck001,w8,II p61,timing.cc001_w114 > cc001_w114,direct,,unresolved,provisional
+cc001,timing.sheet_cc001,w206,II p44,ck001,sheet_ck001,w2,II p61,timing.cc001_w206 > cc001_w206,direct,,unresolved,provisional
+cc001,timing.sheet_cc001,w223,II p44,ck001,sheet_ck001,w14,II p61,timing.cc001_w223 > cc001_w223,direct,,unresolved,provisional
+cc002,timing.sheet_cc002,w124,II p45,ck001,sheet_ck001,w20,II p61,timing.cc002_w124 > cc002_w124,direct,,unresolved,provisional
+cc003,timing.sheet_cc003,w245,II p46,ck001,sheet_ck001,w26,II p61,timing.cc003_w245 > cc003_w245,direct,,unresolved,provisional
+cc004,timing.sheet_cc004,w213,II p47,ck001,sheet_ck001,w38,II p61,timing.cc004_w213 > cc004_w213,direct,,unresolved,provisional
+cc004,timing.sheet_cc004,w409,II p47,ck001,sheet_ck001,w32,II p61,timing.cc004_w409 > cc004_w409 > cycle[1],NOT,,unresolved,provisional
+cd003,decode.sheet_cd003,w464,II p54,ck001,sheet_ck001,w44,II p61,decode.cd003_w464 > cd003_w464,direct,,unresolved,provisional
+ck001,sheet_ck001,w180,II p61,ck002,sheet_ck002,w2,II p62,load_mask,direct,,unresolved,provisional
+ck001,sheet_ck001,w207,II p61,,,,,,,,,unused
+ck001,sheet_ck001,w216,II p61,,,,,,,,,unused
+ck001,sheet_ck001,w317,II p61,,,,,,,,,unused
+ck001,sheet_ck001,w339,II p61,dp993,store.sheet_dp993,w6,III p79,force_store_error > store.force_store_error,direct,,unresolved,provisional
+ck001,sheet_ck001,w339,II p61,dr993,store.sheet_dr993,w6,III p87,force_store_error > store.force_store_error,direct,,unresolved,provisional
+ck001,sheet_ck001,w348,II p61,df974,data.arithmetic.sheet_df974,w10,III p10,force_a_error > data.force_a_error > data.arithmetic.force_a_error,direct,,unresolved,provisional
+ck001,sheet_ck001,w348,II p61,dj016,data.arithmetic.sheet_dj016,w6,III p41,force_a_error > data.force_a_error > data.arithmetic.force_a_error,direct,,unresolved,provisional
+ck001,sheet_ck001,w348,II p61,dm006,data.arithmetic.sheet_dm006,w14,III p67,force_a_error > data.force_a_error > data.arithmetic.force_a_error,direct,,unresolved,provisional
+ck001,sheet_ck001,w360,II p61,,,,,,,,,unused
+ck001,sheet_ck001,w374,II p61,ck002,sheet_ck002,w11,II p62,fire_n,direct,,unresolved,provisional
+ck001,sheet_ck001,w504,II p61,df976,data.arithmetic.sheet_df976,w8,III p12,force_z_error > data.force_z_error > data.arithmetic.force_z_error,direct,,unresolved,provisional
+ck001,sheet_ck001,w504,II p61,dg976,data.arithmetic.sheet_dg976,w8,III p21,force_z_error > data.force_z_error > data.arithmetic.force_z_error,direct,,unresolved,provisional
+ck001,sheet_ck001,w504,II p61,dk976,data.arithmetic.sheet_dk976,w8,III p50,force_z_error > data.force_z_error > data.arithmetic.force_z_error,direct,,unresolved,provisional
+ck002,sheet_ck002,w204,II p62,dg002,data.registers.sheet_dg002,w34,III p14,force_b[7] > data.force_b[7] > data.registers.force_b[7],direct,,unresolved,provisional
+ck002,sheet_ck002,w204,II p62,dk002,data.registers.sheet_dk002,w34,III p43,force_b[7] > data.force_b[7] > data.registers.force_b[7],direct,,unresolved,provisional
+ck002,sheet_ck002,w211,II p62,dg002,data.registers.sheet_dg002,w30,III p14,force_b[6] > data.force_b[6] > data.registers.force_b[6],direct,,unresolved,provisional
+ck002,sheet_ck002,w211,II p62,dk002,data.registers.sheet_dk002,w30,III p43,force_b[6] > data.force_b[6] > data.registers.force_b[6],direct,,unresolved,provisional
+ck002,sheet_ck002,w218,II p62,dh002,data.registers.sheet_dh002,w26,III p23,force_b[5] > data.force_b[5] > data.registers.force_b[5],direct,,unresolved,provisional
+ck002,sheet_ck002,w218,II p62,dl002,data.registers.sheet_dl002,w26,III p53,force_b[5] > data.force_b[5] > data.registers.force_b[5],direct,,unresolved,provisional
+ck002,sheet_ck002,w225,II p62,dh002,data.registers.sheet_dh002,w23,III p23,force_b[4] > data.force_b[4] > data.registers.force_b[4],direct,,unresolved,provisional
+ck002,sheet_ck002,w225,II p62,dl002,data.registers.sheet_dl002,w23,III p53,force_b[4] > data.force_b[4] > data.registers.force_b[4],direct,,unresolved,provisional
+ck002,sheet_ck002,w232,II p62,dh002,data.registers.sheet_dh002,w20,III p23,force_b[3] > data.force_b[3] > data.registers.force_b[3],direct,,unresolved,provisional
+ck002,sheet_ck002,w232,II p62,dl002,data.registers.sheet_dl002,w20,III p53,force_b[3] > data.force_b[3] > data.registers.force_b[3],direct,,unresolved,provisional
+ck002,sheet_ck002,w239,II p62,dj002,data.registers.sheet_dj002,w26,III p33,force_b[2] > data.force_b[2] > data.registers.force_b[2],direct,,unresolved,provisional
+ck002,sheet_ck002,w239,II p62,dm002,data.registers.sheet_dm002,w26,III p63,force_b[2] > data.force_b[2] > data.registers.force_b[2],direct,,unresolved,provisional
+ck002,sheet_ck002,w246,II p62,df002,data.registers.sheet_df002,w34,III p5,force_b[1] > data.force_b[1] > data.registers.force_b[1],direct,,unresolved,provisional
+ck002,sheet_ck002,w246,II p62,dj002,data.registers.sheet_dj002,w23,III p33,force_b[1] > data.force_b[1] > data.registers.force_b[1],direct,,unresolved,provisional
+ck002,sheet_ck002,w246,II p62,dm002,data.registers.sheet_dm002,w23,III p63,force_b[1] > data.force_b[1] > data.registers.force_b[1],direct,,unresolved,provisional
+ck002,sheet_ck002,w253,II p62,df002,data.registers.sheet_df002,w30,III p5,force_b[0] > data.force_b[0] > data.registers.force_b[0],direct,,unresolved,provisional
+ck002,sheet_ck002,w253,II p62,dj002,data.registers.sheet_dj002,w20,III p33,force_b[0] > data.force_b[0] > data.registers.force_b[0],direct,,unresolved,provisional
+ck002,sheet_ck002,w253,II p62,dm002,data.registers.sheet_dm002,w20,III p63,force_b[0] > data.force_b[0] > data.registers.force_b[0],direct,,unresolved,provisional
+cu005,checks.sheet_cu005,w104,II p105,ck001,sheet_ck001,w56,II p61,checks.test_mode_n > test_mode_n,direct,,unresolved,provisional
+dg974,data.arithmetic.sheet_dg974,w212,III p19,ck002,sheet_ck002,w20,II p62,data.arithmetic.z_n[15] > data.z_n[15] > data.z[15] > z[15],NOT > NOT,,unresolved,provisional
+dg974,data.arithmetic.sheet_dg974,w218,III p19,ck002,sheet_ck002,w29,II p62,data.arithmetic.z_n[14] > data.z_n[14] > data.z[14] > z[14],NOT > NOT,,unresolved,provisional
+dh014,data.arithmetic.sheet_dh014,w212,III p29,ck002,sheet_ck002,w38,II p62,data.arithmetic.z_n[13] > data.z_n[13] > data.z[13] > z[13],NOT > NOT,,unresolved,provisional
+dh014,data.arithmetic.sheet_dh014,w219,III p29,ck002,sheet_ck002,w47,II p62,data.arithmetic.z_n[12] > data.z_n[12] > data.z[12] > z[12],NOT > NOT,,unresolved,provisional
+dh014,data.arithmetic.sheet_dh014,w237,III p29,ck002,sheet_ck002,w56,II p62,data.arithmetic.z_n[11] > data.z_n[11] > data.z[11] > z[11],NOT > NOT,,unresolved,provisional
+dj014,data.arithmetic.sheet_dj014,w212,III p39,ck002,sheet_ck002,w65,II p62,data.arithmetic.z_n[10] > data.z_n[10] > data.z[10] > z[10],NOT > NOT,,unresolved,provisional
+dj014,data.arithmetic.sheet_dj014,w219,III p39,ck002,sheet_ck002,w74,II p62,data.arithmetic.z_n[9] > data.z_n[9] > data.z[9] > z[9],NOT > NOT,,unresolved,provisional
+dj014,data.arithmetic.sheet_dj014,w237,III p39,ck002,sheet_ck002,w83,II p62,data.arithmetic.z_n[8] > data.z_n[8] > data.z[8] > z[8],NOT > NOT,,unresolved,provisional
+dk974,data.arithmetic.sheet_dk974,w212,III p48,ck001,sheet_ck001,w62,II p61,data.arithmetic.z_n[7] > data.z_n[7] > data.z[7] > z[7],NOT > NOT,,unresolved,provisional
+dk974,data.arithmetic.sheet_dk974,w218,III p48,ck001,sheet_ck001,w68,II p61,data.arithmetic.z_n[6] > data.z_n[6] > data.z[6] > z[6],NOT > NOT,,unresolved,provisional
+dl004,data.arithmetic.sheet_dl004,w212,III p55,ck001,sheet_ck001,w74,II p61,data.arithmetic.z_n[5] > data.z_n[5] > data.z[5] > z[5],NOT > NOT,,unresolved,provisional
+dl004,data.arithmetic.sheet_dl004,w219,III p55,ck001,sheet_ck001,w80,II p61,data.arithmetic.z_n[4] > data.z_n[4] > data.z[4] > z[4],NOT > NOT,,unresolved,provisional

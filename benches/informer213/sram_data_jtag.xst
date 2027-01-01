@@ -1,0 +1,7 @@
+run
+-ifn sram_data_jtag.prj
+-ifmt mixed
+-top sram_data_jtag
+-ofn sram_data_jtag.ngc
+-ofmt NGC
+-p xc6slx9-2-tqg144

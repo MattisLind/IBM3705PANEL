@@ -1,0 +1,29 @@
+source_sheet,source_instance,source_pin,source_pdf,destination_sheet,destination_instance,destination_pin,destination_pdf,signal_path,transfer,signal,polarity,status
+ald_execute,,out78_n,,,,,,,,,,unused
+cu005,checks.sheet_cu005,w104,II p105,,,,,,,,,unused
+tie,,0,,df002,data.registers.sheet_df002,w30,III p5,force_b[0] > data.force_b[0] > data.registers.force_b[0],direct,,,tie
+tie,,0,,df002,data.registers.sheet_df002,w34,III p5,force_b[1] > data.force_b[1] > data.registers.force_b[1],direct,,,tie
+tie,,0,,df974,data.arithmetic.sheet_df974,w10,III p10,force_a_error > data.force_a_error > data.arithmetic.force_a_error,direct,,,tie
+tie,,0,,df976,data.arithmetic.sheet_df976,w8,III p12,force_z_error > data.force_z_error > data.arithmetic.force_z_error,direct,,,tie
+tie,,0,,dg002,data.registers.sheet_dg002,w30,III p14,force_b[6] > data.force_b[6] > data.registers.force_b[6],direct,,,tie
+tie,,0,,dg002,data.registers.sheet_dg002,w34,III p14,force_b[7] > data.force_b[7] > data.registers.force_b[7],direct,,,tie
+tie,,0,,dg976,data.arithmetic.sheet_dg976,w8,III p21,force_z_error > data.force_z_error > data.arithmetic.force_z_error,direct,,,tie
+tie,,0,,dh002,data.registers.sheet_dh002,w20,III p23,force_b[3] > data.force_b[3] > data.registers.force_b[3],direct,,,tie
+tie,,0,,dh002,data.registers.sheet_dh002,w23,III p23,force_b[4] > data.force_b[4] > data.registers.force_b[4],direct,,,tie
+tie,,0,,dh002,data.registers.sheet_dh002,w26,III p23,force_b[5] > data.force_b[5] > data.registers.force_b[5],direct,,,tie
+tie,,0,,dj002,data.registers.sheet_dj002,w20,III p33,force_b[0] > data.force_b[0] > data.registers.force_b[0],direct,,,tie
+tie,,0,,dj002,data.registers.sheet_dj002,w23,III p33,force_b[1] > data.force_b[1] > data.registers.force_b[1],direct,,,tie
+tie,,0,,dj002,data.registers.sheet_dj002,w26,III p33,force_b[2] > data.force_b[2] > data.registers.force_b[2],direct,,,tie
+tie,,0,,dj016,data.arithmetic.sheet_dj016,w6,III p41,force_a_error > data.force_a_error > data.arithmetic.force_a_error,direct,,,tie
+tie,,0,,dk002,data.registers.sheet_dk002,w30,III p43,force_b[6] > data.force_b[6] > data.registers.force_b[6],direct,,,tie
+tie,,0,,dk002,data.registers.sheet_dk002,w34,III p43,force_b[7] > data.force_b[7] > data.registers.force_b[7],direct,,,tie
+tie,,0,,dk976,data.arithmetic.sheet_dk976,w8,III p50,force_z_error > data.force_z_error > data.arithmetic.force_z_error,direct,,,tie
+tie,,0,,dl002,data.registers.sheet_dl002,w20,III p53,force_b[3] > data.force_b[3] > data.registers.force_b[3],direct,,,tie
+tie,,0,,dl002,data.registers.sheet_dl002,w23,III p53,force_b[4] > data.force_b[4] > data.registers.force_b[4],direct,,,tie
+tie,,0,,dl002,data.registers.sheet_dl002,w26,III p53,force_b[5] > data.force_b[5] > data.registers.force_b[5],direct,,,tie
+tie,,0,,dm002,data.registers.sheet_dm002,w20,III p63,force_b[0] > data.force_b[0] > data.registers.force_b[0],direct,,,tie
+tie,,0,,dm002,data.registers.sheet_dm002,w23,III p63,force_b[1] > data.force_b[1] > data.registers.force_b[1],direct,,,tie
+tie,,0,,dm002,data.registers.sheet_dm002,w26,III p63,force_b[2] > data.force_b[2] > data.registers.force_b[2],direct,,,tie
+tie,,0,,dm006,data.arithmetic.sheet_dm006,w14,III p67,force_a_error > data.force_a_error > data.arithmetic.force_a_error,direct,,,tie
+tie,,0,,dp993,store.sheet_dp993,w6,III p79,force_store_error > store.force_store_error,direct,,,tie
+tie,,0,,dr993,store.sheet_dr993,w6,III p87,force_store_error > store.force_store_error,direct,,,tie

@@ -1,12 +1,30 @@
 # IBM 3705 on the XC6SLX16
 
+## Current implementation priority
+
+1. **CCU conformance.** Begin with interrupt selection and resumption
+   under memory stalls. Continue with the remaining instruction,
+   addressing, cycle-steal and machine-check coverage.
+2. **Type 2 channel adapter conformance.** Use IBM command, status
+   and control-word requirements for directed tests. Check transfer
+   counts, chaining, Attention and error recovery under backpressure.
+3. **Scanner and line integration.** Keep the saved BSC and SDLC
+   exchanges as regressions. Reserve terminal interoperability,
+   physical modem timing and hardware error recovery for tests with a
+   real terminal and controller. Treat 3271 and 3274 emulator results
+   as observations of those implementations.
+
+The [active handoff](NEXT_AGENT.md) defines the first CCU test. The
+[session roadmap](docs/rtl-remediation.md#eight-session-roadmap) sets
+the current work order. The steps further down define project exit tests.
+
 ## Offline BSC recovery and timing, 2026-12-27
 
 [Two-timing replay](docs/verification.md#bsc-response-variants-2026-12-27)
 now exercises bidirectional NAK recovery through 84862 and a second
 ACK0 schedule through 85710. At 200 ms both runs detect the same
-report pointer difference at 85376. Trace buffer allocation before
-considering another mapping. Keep the 176 ms live schedule and
+report pointer difference at 85376. The [dispatch trace](docs/verification.md#line-023-completion-and-phase-117-dispatch)
+explains the buffer allocation order. Keep the 176 ms live schedule and
 the credential boundary. Preserve the [R5 differences](docs/hercules.md#saved-023-audit-and-offline-peer-limits-2026-12-27).
 
 The unselected 3271 transparent monitor and scanner octet checks
@@ -117,6 +135,10 @@ For each build publish ISE XST, MAP, PAR and timing reports for the exact part, 
 - If the target misses, identify whether the limit is logic, memory bandwidth, I/O, timing or the board. Try one measured optimization pass. If still blocked, compare larger devices on the same design, tool support, voltage compatibility, PCB impact and timing reports before committing. Preserve the four-line and panel requirements.
 
 ## Optional live terminal experiment
+
+The [Informer 213 bench](benches/informer213/README.md) uses the LI-XS6V20
+board and its onboard SRAM. Start with the standalone SRAM image, then
+bring up Pico replay and the physical SDLC line.
 
 Use [SyncDongle](https://github.com/MattisLind/alfaskop_emu/tree/d62bfa4e1d28feac3b6a3793c6ceb69d2f6498ce/hardware/SyncDongle) with [SDLCBridge](https://github.com/MattisLind/alfaskop_emu/tree/master/Utils/SDLCBridge) first. Its Informer 213 example used a modified emulator. Compare USB records, clock ownership, bit order and FCS handling with R5 before connecting. [BSCBridge](https://github.com/MattisLind/alfaskop_emu/tree/master/Utils/BSCGateway/BSCBridge) documents missing transparent mode. Capture and replay USB traffic before live pacing. When firmware terminates framing, reconstruct the line at the simulated peer and report which physical functions were bypassed. Use a separate async serial adapter as needed. Measure wall-clock simulation throughput and USB jitter before interpreting live timeouts. Retain independent bit-level tests for every mode.
 

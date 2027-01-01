@@ -33,7 +33,7 @@ The additional executed subset follows pinned i3705_cpu.c lines 971 (XRI),
 1461 (STC), 1695 (XHR), 1809–1874 (AR, SR and CR) and 2404–2440 (BAL
 and LA). BAL and LA fetch their second halfword in I2 per volume 1 p. 66.
 BA00 at 00404 links 00408 in R2 and loads 00412 into R0. STC uses I2
-with a single byte enable. AR and SR operate on 18 bits, CR compares
+to read, merge one byte and write the full word. AR and SR operate on 18 bits, CR compares
 unsigned registers, and XHR preserves X. These tests cover the executed
 operands only. The captured trace omits C/Z and even registers, so the
 harness checks the BAL link separately and exercises the compare via the
@@ -116,12 +116,12 @@ the corresponding opcode cases in the pinned i3705_cpu.c.
 |---|---|---|
 | SRI, CRI | A000, B000 / F800 | Subtract selected immediate with borrow, compare selected byte |
 | LCR, ACR, SCR, XCR, OCR, LCOR | 0008, 0018, 0028, 0048, 0058, 0078 / 88FF | Odd-register byte selection, parity, arithmetic, logical results and shifted-out bit |
-| LHR, AHR, SHR, CHR | 0080, 0090, 00A0, 00B0 / 88FF | Halfword load, add, subtract and unsigned comparison |
+| LHR, AHR, SHR, CHR | 0080, 0090, 00A0, 00B0 / 88FF | Halfword load preserving destination X, add, subtract and unsigned comparison |
 | LOR | 00F8 / 88FF | Logical right shift across all 18 bits, carry from bit shifted out |
 | IC | 0800 / 8880 | Read addressed byte, set C on even parity and Z on zero |
 | ICT, STCT | 0010, 0030 / 88FF | Use old base address, increment base once, transfer one lane in I2 and preserve C/Z |
 | BCT | B880 / F880 | Decrement high byte or halfword and branch on nonzero, preserve C/Z |
-| BALR | 0040 / 88FF | Link and branch through registers, with zero field suppression |
+| BALR | 0040 / 88FF | Read sequential word in I2 and link and branch through registers, with zero field suppression |
 | EXIT | B840 / FFFF | End current level, wait for eligible level 3 |
 
 At 1FEE4, L (220A) reads the final record at 00408 into R2 as

@@ -267,12 +267,17 @@ struct Bench {
                 if(!d.copying) ++transactions;
                 for(unsigned j=0;j<2;j++) if(d.be&(2>>j)){
                     unsigned b=(d.wd>>(8-8*j))&255;
+                    // R5 records the three logical ST bytes. The FET CCU
+                    // also rewrites the unchanged high byte during I3.
+                    bool preserved=d.machine_cycle==I3 && j==0;
+                    if(preserved && (d.be!=3 || b!=mem[a]))
+                        throw runtime_error("ST corrupted preserved high byte");
                     mem[a+j]=b;
                     if(d.copying){
                         if(bytes>=512 || a+j!=bytes || b!=rom[bytes])
                             throw runtime_error("bad LOAD byte "+to_string(bytes));
                         ++bytes;
-                    }else writes.push_back(((a+j)<<8)|b);
+                    }else if(!preserved) writes.push_back(((a+j)<<8)|b);
                 }
             }
             if(d.io_req){

@@ -505,3 +505,205 @@ replay-bsc-variants: replay-bsc-tso
 	build/ipl/Vipl bsc-retry
 	build/ipl/Vipl bsc-ack180
 	build/ipl/Vipl bsc-ack200
+
+# Panel and ALD bootstrap with the existing CCU and channel model.
+.PHONY: check-ald-ipl wave-ald-ipl
+ALD_SOURCES := $(filter-out %_tb.v,$(wildcard docs/ald/*.v))
+build/ald/ipl.vvp: sim/ald_ipl_tb.v sim/ald_ipl.v $(ALD_SOURCES) $(IPL_RTL)
+	mkdir -p build/ald
+	iverilog -g2012 -Wall -Wno-timescale -s ald_ipl_tb -o $@ $^
+
+build/ros.hex:
+	$(MAKE) reference
+
+check-ald-ipl: build/ald/ipl.vvp build/ros.hex
+	vvp $<
+
+wave-ald-ipl: build/ald/ipl.vvp build/ros.hex
+	vvp $< +wave
+
+.PHONY: check-ald check-ald-sheets check-ald-wiring update-ald-wiring
+.PHONY: check-ald-native-ipl wave-ald-native-ipl
+build/ald/native-ipl.vvp: sim/ald_native_ipl_tb.v sim/ald_machine.v rtl/ald_ram.v rtl/ca2.v $(ALD_SOURCES)
+	mkdir -p build/ald
+	iverilog -g2012 -Wall -Wno-timescale -s ald_native_ipl_tb -o $@ $^
+
+check-ald-native-ipl: build/ald/native-ipl.vvp build/ros.hex
+	vvp $<
+
+wave-ald-native-ipl: build/ald/native-ipl.vvp build/ros.hex
+	vvp $< +wave
+
+check-ald: check-ald-native-ipl check-ald-program check-ald-memory check-ald-wiring check-ald-execute-wiring check-ald-sheets check-ald-ipl
+
+check-ald-wiring:
+	python3 scripts/ald/check_connections.py
+
+update-ald-wiring:
+	python3 scripts/ald/check_connections.py --update
+
+check-ald-sheets:
+	mkdir -p build/ald
+	@set -e; tmp=build/ald/sheets-$$$$.vvp; trap 'rm -f "$$tmp"' EXIT; \
+	for bench in docs/ald/*_tb.v; do \
+		top=$${bench##*/}; top=$${top%.v}; \
+		iverilog -g2012 -Wall -Wno-timescale -s "$$top" \
+			-o "$$tmp" "$$bench" $(ALD_SOURCES); \
+		vvp "$$tmp"; \
+		mv "$$tmp" "build/ald/$$top.vvp"; \
+	done
+
+.PHONY: check-ald-clock wave-ald-clock
+build/ald/clock.vvp: docs/ald/cc_timing_sheets_tb.v docs/ald/cc_timing_sheets.v \
+                    $(wildcard docs/ald/cc00?.v) docs/ald/ald_polarity_hold.v docs/ald/ald_set_reset.v
+	mkdir -p build/ald
+	iverilog -g2012 -Wall -Wno-timescale -s cc_timing_sheets_tb -o $@ $^
+
+check-ald-clock: build/ald/clock.vvp
+	vvp $<
+
+wave-ald-clock: build/ald/clock.vvp
+	vvp $< +wave
+
+# Standalone Volume III datapath, with CC006 and CC007 driving the timed test.
+.PHONY: check-ald-registers check-ald-datapath wave-ald-datapath
+build/ald/datapath.vvp: docs/ald/datapath_tb.v $(ALD_SOURCES)
+	mkdir -p build/ald
+	iverilog -g2012 -Wall -Wno-timescale -s datapath_tb -o $@ $^
+
+check-ald-registers: check-ald-datapath
+
+check-ald-datapath: build/ald/datapath.vvp
+	vvp $<
+
+wave-ald-datapath: build/ald/datapath.vvp
+	vvp $< +wave
+
+.PHONY: check-ald-execute wave-ald-execute
+build/ald/execute.vvp: docs/ald/execute_tb.v $(ALD_SOURCES)
+	mkdir -p build/ald
+	iverilog -g2012 -Wall -Wno-timescale -s execute_tb -o $@ $^
+
+check-ald-execute: build/ald/execute.vvp
+	vvp $<
+
+wave-ald-execute: build/ald/execute.vvp
+	vvp $< +wave
+
+.PHONY: check-ald-storage-clock check-ald-mbus wave-ald-mbus
+check-ald-storage-clock: check-ald-clock check-ald-execute
+
+build/ald/mbus.vvp: docs/ald/cs005_tb.v docs/ald/cs005.v
+	mkdir -p build/ald
+	iverilog -g2012 -Wall -Wno-timescale -s cs005_tb -o $@ $^
+
+check-ald-mbus: build/ald/mbus.vvp check-ald-execute
+	vvp $<
+
+wave-ald-mbus: build/ald/mbus.vvp wave-ald-execute
+	vvp $< +wave
+
+.PHONY: check-ald-store wave-ald-store
+build/ald/store.vvp: docs/ald/store_tb.v $(ALD_SOURCES)
+	mkdir -p build/ald
+	iverilog -g2012 -Wall -Wno-timescale -s store_tb -o $@ $^
+
+check-ald-store: build/ald/store.vvp check-ald-execute
+	vvp $<
+
+wave-ald-store: wave-ald-execute
+
+.PHONY: check-ald-address check-ald-parity wave-ald-address wave-ald-parity
+build/ald/address.vvp build/ald/parity.vvp: build/ald/%.vvp: docs/ald/%_tb.v $(ALD_SOURCES)
+	mkdir -p build/ald
+	iverilog -g2012 -Wall -Wno-timescale -s $*_tb -o $@ $^
+
+check-ald-address: build/ald/address.vvp check-ald-execute
+	vvp $<
+
+check-ald-parity: build/ald/parity.vvp check-ald-datapath check-ald-store
+	vvp $<
+
+wave-ald-address: build/ald/address.vvp
+	vvp $< +wave +trace
+
+wave-ald-parity: build/ald/parity.vvp
+	vvp $< +wave
+
+.PHONY: check-ald-execute-wiring update-ald-execute-wiring check-ald-phase45
+check-ald-execute-wiring:
+	python3 scripts/ald/check_connections.py --execute
+
+update-ald-execute-wiring:
+	python3 scripts/ald/check_connections.py --execute --update
+
+# Address and parity pull in execute, datapath and store via prerequisites.
+check-ald-phase45: check-ald-wiring check-ald-execute-wiring check-ald-storage-clock \
+                   check-ald-mbus check-ald-address check-ald-parity
+
+.PHONY: check-ald-memory wave-ald-memory
+build/ald/machine.vvp: sim/ald_machine_tb.v sim/ald_machine.v rtl/ald_ram.v $(ALD_SOURCES)
+	mkdir -p build/ald
+	iverilog -g2012 -Wall -Wno-timescale -s ald_machine_tb -o $@ $(filter %.v,$^)
+
+build/ald/machine-late.vvp: sim/ald_machine_tb.v sim/ald_machine.v rtl/ald_ram.v $(ALD_SOURCES)
+	mkdir -p build/ald
+	iverilog -g2012 -Wall -Wno-timescale -s ald_machine_tb -Pald_machine_tb.SAMPLE_NS=55.0 -o $@ $(filter %.v,$^)
+
+build/ald/ram.vvp: sim/ald_ram_tb.v rtl/ald_ram.v
+	mkdir -p build/ald
+	iverilog -g2012 -Wall -Wno-timescale -s ald_ram_tb -o $@ $^
+
+check-ald-memory: build/ald/machine.vvp build/ald/machine-late.vvp build/ald/ram.vvp
+	vvp build/ald/ram.vvp
+	vvp build/ald/machine-late.vvp
+	vvp $<
+	vvp $< +bad_instruction
+	vvp $< +bad_operand
+
+wave-ald-memory: build/ald/machine.vvp
+	vvp $< +wave
+
+.PHONY: check-ald-program wave-ald-program
+build/ald/machine.vvp build/ald/machine-late.vvp build/ald/program.vvp: sim/ald_machine_helpers.vh
+build/ald/program.vvp: sim/ald_program_tb.v sim/ald_machine.v rtl/ald_ram.v $(ALD_SOURCES)
+	mkdir -p build/ald
+	iverilog -g2012 -Wall -Wno-timescale -s ald_program_tb -o $@ $(filter %.v,$^)
+
+ALD_PROGRAMS := immediate register logic shift branch memory character count link counted extension return lanes
+check-ald-program wave-ald-program: build/ald/program.vvp
+	@set -e; for suite in $(ALD_PROGRAMS); do \
+		vvp $< +suite=$$suite $(if $(filter wave-ald-program,$@),+wave); \
+	done
+
+# Phase 7. The two simulators exchange only the sparse pre-reset image.
+build/ald/rtl-program.vvp: sim/rtl_program_tb.v rtl/ccu.v
+	mkdir -p build/ald
+	iverilog -g2012 -Wall -Wno-timescale -s rtl_program_tb -o $@ $^
+
+.PHONY: trace-ald-compare
+trace-ald-compare: build/ald/program.vvp build/ald/rtl-program.vvp build/ros.hex
+	mkdir -p build/ald/compare
+	@set -e; for suite in $(ALD_PROGRAMS); do \
+		vvp build/ald/program.vvp +suite=$$suite +compare $(COMPARE_WAVE); \
+		vvp build/ald/rtl-program.vvp +suite=$$suite $(COMPARE_WAVE); \
+	done
+
+.PHONY: check-ald-compare wave-ald-compare check-ald-compare-strict
+wave-ald-compare: COMPARE_WAVE=+wave
+.PHONY: check-ald-compare-stalls
+check-ald-compare-stalls: trace-ald-compare
+	@set -e; for suite in $(ALD_PROGRAMS); do \
+		vvp build/ald/rtl-program.vvp +suite=$$suite +stall; \
+	done
+	python3 -B scripts/ald/compare.py --stall $(ALD_PROGRAMS)
+
+check-ald-compare wave-ald-compare: trace-ald-compare
+	python3 -B scripts/ald/compare.py $(ALD_PROGRAMS)
+
+check-ald-compare-strict: trace-ald-compare
+	python3 -B scripts/ald/compare.py --strict $(ALD_PROGRAMS)
+
+.PHONY: test-ald-compare
+test-ald-compare: trace-ald-compare
+	python3 -B scripts/ald/test_compare.py

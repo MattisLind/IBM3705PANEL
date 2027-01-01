@@ -20,17 +20,17 @@ The high bits of the state register identify the cycle in Volume 1, 6-050 (PDF p
 | 1 | CS1 | One acknowledged bootstrap byte, 512 consecutive cycles |
 | 2 | CS2 | Reserved for paired panel operations. ROS load uses CS1 alone. |
 | 3 | I1 | FETCH then EXEC, with IO handshake when needed. Computes effective addresses. |
-| 4 | I2 | LH, STH, IC, STC, ICT, STCT, BAL/LA operand, L extension at EA, ST low halfword at EA+2 |
+| 4 | I2 | LH, STH, IC, STC, ICT, STCT, BAL/LA operand, BALR sequential read, L extension at EA, ST low halfword at EA+2 |
 | 5 | I3 | L low halfword at EA+2 or ST upper halfword read, merge byte X and write at EA |
 
-The detailed instruction charts on PDF pp. 100, 103, 111, 127–130, 147 and 154 determine the sequence. Page 66 omits LH and STH from its I2 list. The specific RS description on p. 111 and the operation charts include I2. The RTL follows those charts. I3 contains two bus transfers because the external memory interface has byte enables, without individual bit enables. The design omits the original A–F timing pulses, bridge storage delays and internal gate implementation.
+The detailed instruction charts on PDF pp. 100, 103, 111, 127–130, 147 and 154 determine the sequence. Page 66 omits LH and STH from its I2 list. The specific RS description on p. 111 and the operation charts include I2. The RTL follows those charts. Each instruction store cycle has two bus transfers, an A read and a C write of both lanes. See the [ALD comparison](ald/README.md#phase-7b-results-and-timing). The design omits the original A–F timing pulses, bridge storage delays and internal gate implementation.
 
 FETCH reads one halfword and advances R0 by two. EXEC decodes and either retires or dispatches storage or external I/O. The retirement edge commits register changes. Sample pc, ir, level, grp, carry and zero after that edge. The inspect mux selects any active register without advancing the clock. BAD holds fault and the offending instruction until LOAD. The testbench fails on a fault during bootstrap.
 
 ## Transactions
 
 * req is valid with an even 18-bit byte address. be=00 reads rd[15:0]. On writes be[1] enables wd[15:8] at addr and be[0] enables wd[7:0] at addr+1. The responder completes one transfer per rising edge with req and ack asserted. Adjacent transactions may keep req asserted. Wait states leave address, enables and data unchanged. The memory model implements 256 KiB, independent of SRAM part or timing.
-* ST writes the low halfword then reads the upper halfword and updates only the two extension bits in its low byte. Future arbitration must protect this read-modify-write sequence from competing writes. During IPL the adapter finishes its writes before the loader executes ST.
+* ST reads and replaces the low halfword then reads and merges two extension bits into the upper halfword. STC and STCT merge the character with the retained byte. Keep ownership through each read/write pair to avoid competing writes. During IPL the adapter finishes its writes before the loader executes ST.
 * io_req and io_ack use the same handshake. io_write selects output. port_no is seven bits. The 18-bit internal data path preserves register width. Register aliases below X'20' do not use the external bus.
 * Only the observed level 1 to level 3 transition is implemented. General arbitration, storage checks, parity and panel control remain open. Timing within each machine cycle depends on storage latency.
 

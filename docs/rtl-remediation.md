@@ -9,11 +9,11 @@ numbers describe the overall sequence.
 | Session | Scope |
 |---|---|
 | 1 | Baseline, full-controller elaboration, directed tests and BSC correctness on the existing Type 2 scanner. |
-| 2 | SDLC correctness, Type 2 scanner priorities and pending requests, applicable ICW fields and groundwork for four lines. |
-| 3 | Type 2 channel adapter command processing, status, short transfers, control words and error recovery. |
-| 4 | CCU instruction encodings, operands, condition latches and CRC behavior. |
-| 5 | Interrupt arbitration, cycle steal, storage addressing and protection, and machine checks. |
-| 6 | IPL initiation and reset sequencing, diagnostic modes and original IBM diagnostics. |
+| 2 | CCU interrupt arbitration, masks, pending causes, EXIT and resumption. Verify storage stalls, cycle steal and machine checks against IBM timing. |
+| 3 | Type 2 channel adapter conformance. Verify command and status sequencing, control words, residuals, chaining, short transfers, Attention and recovery. |
+| 4 | Complete CCU instruction encodings, operands, condition latches and CRC behavior. |
+| 5 | IPL initiation and reset sequencing, diagnostic modes and original IBM diagnostics. |
+| 6 | SDLC and scanner priorities, pending requests, ICW fields and scan limits. Retain the BSC regressions and schedule further terminal conformance with real equipment. |
 | 7 | Four-line integration, operator panel, Spartan-6 synthesis, resource use and timing. |
 | 8 | Independent conformance review against the IBM manuals, directed tests, diagnostics and system regressions. |
 
@@ -137,11 +137,10 @@ check_dual captures and the historical guest rtl-utb5zha8 against
 bsc23-ahZCshZ9 were rechecked. No live guest, installation, credentials,
 or IBM program changes. The live prompt remains historical evidence.
 
-See [resources](resource-usage.md) for XST comparison. The next session
-should cover SDLC stuffing, flags, abort and NRZI through the full ICW,
-then the four priority registers and pending arbitration, the remaining
-ICW and scan limits, then expansion toward four interfaces. Retain the
-port-level tests and separate historical capture checker.
+See [resources](resource-usage.md) for XST comparison. The current handoff starts with CCU
+interrupt priority and resumption. Scanner and four-interface work
+follow CCU and channel-adapter conformance. Retain the port-level
+tests and the historical capture checker.
 
 All six terminal Make recipes passed as well as the separate binary
 runs. Poll log build/poll-IuuzHZj4 matches final-bsc-poll byte for byte.
