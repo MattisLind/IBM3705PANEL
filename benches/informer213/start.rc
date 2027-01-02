@@ -1,0 +1,8 @@
+pause 3
+ipl 148
+pause 6
+/
+pause 7
+/d t
+pause 38
+/v net,act,id=N16A

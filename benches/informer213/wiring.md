@@ -1,5 +1,7 @@
 # Informer 213 bench wiring
 
+For the Raspberry Pi 3B use the [SMI wire list](pi3-wiring.md).
+
 Proposed LI-XS6V20 V2.0 P401 assignments for the Pico 2 W and the
 SyncDongle with its Blue Pill removed. P401 pins 1–3 are reserved for the
 SRAM smoke image. P402 exposes the onboard SRAM bus. The parallel host

@@ -529,7 +529,10 @@ build/ald/native-ipl.vvp: sim/ald_native_ipl_tb.v sim/ald_machine.v rtl/ald_ram.
 	iverilog -g2012 -Wall -Wno-timescale -s ald_native_ipl_tb -o $@ $^
 
 check-ald-native-ipl: build/ald/native-ipl.vvp build/ros.hex
+	@test -f build/steps && test -f build/event || $(MAKE) reference
 	vvp $<
+	vvp $< +delayed
+	python3 scripts/ald/compare_ipl.py
 
 wave-ald-native-ipl: build/ald/native-ipl.vvp build/ros.hex
 	vvp $< +wave

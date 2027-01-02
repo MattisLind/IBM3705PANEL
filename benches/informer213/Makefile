@@ -62,3 +62,44 @@ scope-check:
 	mkdir -p $(SCOPE_BUILD)
 	iverilog -g2012 -Wall -Wno-timescale -s sram_scope_tb -o $(SCOPE_BUILD)/scope_tb sram_scope.v sram_scope_tb.v
 	vvp $(SCOPE_BUILD)/scope_tb
+
+SMI_BUILD := ../../build/informer213/smi-sram
+.PHONY: smi-check smi-bitstream smi-prepare
+smi-check:
+	mkdir -p $(SMI_BUILD)
+	iverilog -g2012 -Wall -Wno-timescale -s smi_sram_tb -o $(SMI_BUILD)/smi_tb smi_sram.v smi_sram_tb.v
+	vvp $(SMI_BUILD)/smi_tb
+
+smi-prepare:
+	mkdir -p $(SMI_BUILD)
+	cp smi_sram.v $(SMI_BUILD)/
+	grep '^NET "sram_' sram_smoke.ucf > $(SMI_BUILD)/smi_sram.ucf
+	cat smi_sram.ucf >> $(SMI_BUILD)/smi_sram.ucf
+	printf '%s\n' 'verilog work smi_sram.v' > $(SMI_BUILD)/smi_sram.prj
+	printf '%s\n' run '-ifn smi_sram.prj' '-ifmt mixed' '-top smi_sram' \
+	    '-ofn smi_sram.ngc' '-ofmt NGC' '-p xc6slx9-2-tqg144' > $(SMI_BUILD)/smi_sram.xst
+
+smi-bitstream: smi-prepare
+	cd $(SMI_BUILD) && xst -ifn smi_sram.xst -ofn smi_sram.syr
+	cd $(SMI_BUILD) && ngdbuild -p xc6slx9-2-tqg144 -uc smi_sram.ucf smi_sram.ngc smi_sram.ngd
+	cd $(SMI_BUILD) && map -w -p xc6slx9-2-tqg144 -o smi_sram_map.ncd smi_sram.ngd smi_sram.pcf
+	cd $(SMI_BUILD) && par -w smi_sram_map.ncd smi_sram.ncd smi_sram.pcf
+	cd $(SMI_BUILD) && bitgen -w -g UnusedPin:Pullnone smi_sram.ncd smi_sram.bit smi_sram.pcf
+
+.PHONY: smi-host-check
+smi-host-check:
+	mkdir -p $(SMI_BUILD)
+	$(CC) -std=c11 -Wall -Wextra -Werror -fsyntax-only smi_sram_test.c
+	$(CC) -std=c11 -Wall -Wextra -Werror -DSIMULATE -o $(SMI_BUILD)/host_test smi_sram_test.c
+	$(SMI_BUILD)/host_test
+	$(SMI_BUILD)/host_test --sweep
+
+.PHONY: ipl-check ipl-bitstream
+ipl-check:
+	cd ../.. && $(MAKE) build/ros.hex
+	mkdir -p ../../build/informer213
+	cd ../.. && iverilog -g2012 -s smi_ipl_tb -o build/informer213/ipl rtl/*.v benches/informer213/smi_ipl*.v
+	cd ../.. && vvp build/informer213/ipl
+
+ipl-bitstream: ipl-check
+	cd ../.. && ISE_TOP=smi_ipl python3 scripts/ise.py

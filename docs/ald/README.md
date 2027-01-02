@@ -6,9 +6,10 @@ different sheets.
 
 ## Phase 8 — native panel LOAD through record execution
 
-Run `make check-ald-native-ipl` for two LOADs on one powered machine.
-`make wave-ald-native-ipl` also writes `build/ald/native-ipl.vcd`.
-Both targets produce these traces.
+Run `make check-ald-native-ipl` for cold and warm LOADs with immediate
+and delayed host service, followed by a passive R5 comparison.
+`make wave-ald-native-ipl` runs the immediate case and writes
+`build/ald/native-ipl.vcd`. Both targets produce these traces.
 
 * `build/ald/native-ipl.csv` records run, fetch number, simulation ns,
   hexadecimal byte PC and opcode at settled I1.B.T3. Each run ends after
@@ -29,15 +30,37 @@ The target compiles neither `rtl/ccu.v` nor the hybrid IPL wrapper. If
 | LOAD | AP007, CU010 and CP007 sequence reset. CU007 and CP001 grant maintenance steals. |
 | CS1 | TAR advances one byte through the ALU. CW001 selects SAR[8:1] and SAR[0]. CU012 and CS005 merge the byte. The bench checks 512 frame writes, parity and the full RAM image. |
 | Level 1 | SAR[9] triggers loaded. CP005, CP002 and CP003 select the first vector. At 00010 the CCU executes ST 0082. CL005 preserves the interrupted R0 and CS004 forces 00012 at I3.D. |
-| maxiROS | Local-store and storage tests lead to OUT 57 at 00164. The host command is accepted as soon as CA2 enables. The CCU observes its interrupt and programs INCWAR via OUT 50. |
+| maxiROS | Local-store and storage tests lead to OUT 57 at 00164. CA2 accepts the host command. The CCU observes its interrupt and programs INCWAR via OUT 50. |
 | Transfer | CA2 reads 8FF8 and 0400 at 001FA and 001FC. The bench checks each byte address, lane and value from 00400 through 0040D. |
 | Handoff | OUT 77 clears IPL2. The CCU branches via the record entry at 001EE to 00404, executes 11C8, 800C, 5144 and 5774, and loops on A803 at 0040C. The host receives status 0C. |
-| Restart | A second LOAD without power reset retains the previous payload, repeats the full copy and transfer and reaches the same branch. Both runs record 541 fetches. |
+| Restart | A second LOAD without power reset retains the previous payload, repeats the full copy and transfer and reaches the same branch. |
 
-A passive comparison against the existing R5 `build/steps` trace gives
-471 matching PC/opcode pairs through 00172. At fetch 472 the live command
-takes the interrupt test to 00176 while the reference keeps polling at
-00174. Neither trace drives the simulation.
+### Passive R5 comparison
+
+The [comparator](../../scripts/ald/compare_ipl.py) runs after both
+simulations. Make generates missing `build/steps` and `build/event`
+with `make reference`. The latter trace includes the 479 rows of
+`steps` and six more instructions. The R5 [hook](../../sim/hooks.h)
+injects an interrupt after two complete polls at 00168–00174.
+
+| Host timing | Fetches per LOAD | R5 PC/opcode matches | External port transfers checked |
+| --- | ---: | ---: | ---: |
+| Immediate command and continuous data | 541 | 471 | 19 |
+| Delayed command and spaced data | 573 | 485 | 25 |
+
+The immediate case sees 00008 at IN 77 on the first poll. Its first
+471 PC/opcode pairs match the start of `steps`. At fetch 472 the CCU
+reaches 00176 while R5 loops at 00174. To compare the successful poll
+including its input value, the checker uses event rows 1–465 and 480–485.
+The delayed case waits 64 channel ticks (16 μs) from CA2 ready and
+inserts 5–11 ticks between record bytes. It matches all 485 event rows in
+order. Its CSV names end in `-delayed.csv`.
+
+For both timings, cold and warm runs agree through the terminal branch.
+The checker verifies R5's final next PC 00176 and compares external port
+addresses, directions and values. R5 provides no further execution
+trace here. The DMA and record checks use the bench assertions above.
+Only CA2 handshakes and timers govern the host delays.
 
 ### Native model boundaries
 

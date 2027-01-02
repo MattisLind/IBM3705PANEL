@@ -1,11 +1,13 @@
 # Informer 213 bench
 
-This subproject uses the Lumigus LI-XS6V20 V2.0 as a one-line
-3705 bench. The first terminal is the Informer 213 on SDLC. The
-Pico 2 will replay CA2 commands and collect the channel log over
-SPI. The FPGA will run the CCU, CA2, scanner and NCP, using the
-onboard SRAM. The later Alfaskop BSC connection is a separate
-milestone. The common controller RTL lives in [rtl](../../rtl).
+The Raspberry Pi 3 runs Hercules and connects over SMI to the Lumigus
+LI-XS6V20 V2.0. The XC6SLX9 runs the 3705 RTL and N16A using onboard
+SRAM. [N16A reached ACTIVE](#physical-run-on-2027-01-02) on this bench.
+The next milestone is a real SDLC connection via SyncDongle.
+
+See the [terminal bring-up plan](terminal.md) for the Informer 213 and
+IBM 3174 with a 3178, and the [Pi 3 wiring](pi3-wiring.md) for this setup.
+The Pico wiring below describes an earlier alternative.
 
 ## Board and first image
 
@@ -213,3 +215,110 @@ def decode_gray(value):
         value ^= value >> shift
     return value
 ```
+
+## Pi 3 SMI to SRAM
+
+Use the P401 mapping in [pi3-wiring.md](pi3-wiring.md). Run
+`make -C benches/informer213 smi-check` for simulation or `make -C benches/informer213 smi-bitstream`
+with ISE 14.7 on PATH to produce `build/informer213/smi-sram/smi_sram.bit`.
+Keep both strobes inactive during GPIO setup.
+
+| SMI SA | 16-bit read or write |
+|---|---|
+| 0 | SRAM word address A15..A0 |
+| 1 | A17..A16 in bits 1..0. Upper bits read zero and writes ignore them. |
+| 2 | Both bytes of the selected SRAM word, without increment |
+| 3–63 | Writes ignored, reads undriven |
+
+Both registers start at zero and capture on the rising edge of SWE_N.
+For a destructive bank test, write 0x1234 to SA0. For each bank b from 0 to 3,
+write b to SA1 then 0xA550 + b to SA2. Select each bank again and check SA2
+against its own value. Repeat with inverted data and at offsets 0 and 0xFFFF.
+
+Use single 16-bit cycles. Start with long setup, strobe and hold intervals.
+SA must remain stable throughout each cycle. Allow for FPGA propagation
+in both directions plus SRAM access time before sampling. SWE_N uses general
+routing, so allow extra SD and SA hold time for address writes. At SA2 the
+FPGA drives SRAM DQ whenever SOE_N is high, including write setup and hold.
+Check for brief contention at read release while the SRAM turns off its
+outputs. Verify OE, WE and DQ on a scope before increasing speed.
+
+### Full SRAM sweep on the Pi
+
+Load smi_sram.bit into volatile FPGA configuration first. Reserve GPIO0..23
+and SMI exclusively for this test (no kernel SMI driver or serial console).
+Start with GPIO0..23 as inputs. On a Pi 3 Model B with /dev/mem access run
+
+```sh
+cc -O2 -Wall -Wextra -o smi_sram_test smi_sram_test.c
+sudo ./smi_sram_test
+```
+
+The program temporarily selects ALT1 and 16-bit direct transfers with a
+50 MHz SMI clock, 10 setup, 20 strobe, 10 hold and 8 pace clocks. It releases
+the pins and stops the clock on normal exit. It overwrites all 256K words,
+leaving 0xFFFF after a successful run. Each pattern is fully written before
+verification. Uniform fills alone cannot detect address aliasing.
+
+Run `make smi-host-check` in this directory for a local software model
+without peripheral access. The model tests the sweep logic only.
+
+For a destructive timing sweep run `sudo ./smi_sram_test --sweep` with
+the same FPGA image. Stages 0–8 reduce setup/strobe/hold/pace from
+10/20/10/8 to 1/1/1/1 in nominal 20 ns clocks for both reads and writes.
+Each stage adds an address-dependent fill after the four uniform patterns
+and stops on the first mismatch. A completed sweep leaves this last fill
+in SRAM. Stage durations include software overhead. A passing stage tests
+direct transfers only and does not establish a timing margin for bursts.
+
+## FPGA Write IPL and N16A
+
+Run `make -C benches/informer213 ipl-bitstream` from the repository root.
+It first runs the Write IPL simulation and then builds smi_ipl.bit in
+the printed build directory. See [ISE networking](../../docs/resource-usage.md#informer-213-and-docker-networking).
+This image uses the 50 MHz oscillator divided by four, a 100 ms timer,
+128 KiB controller storage and idle serial inputs. Reconfiguration and
+IPL overwrite SRAM. Use volatile JTAG only.
+
+The Pi uses direct SMI timing 10/20/10/8. SA0 reads 3705 hex and
+writes LOAD in bit 0. SA1 writes count and reads status. Bits 15..12
+are LOAD, hard stop, CPU fault and adapter error. Bits 11..7 indicate
+tag, data, response valid, input ready and command ready. Write SA2
+to issue a command and SA3 for each input byte. Read the response
+byte at SA2 and write SA4 to consume it. SA3 reads PC low and SA4
+reads the level shifted left two bits plus PC high.
+
+Copy smi_channel.c, smi_direct.h, allow-bench.sh, hercules_ipl.py,
+start.rc and the bitfile into a dedicated Pi directory. Compile with
+`cc -O2 -Wall -Wextra -o smi_channel smi_channel.c`. Inspect the setup
+script before running `sudo sh allow-bench.sh`. This grants mattis
+ownership of the attached USB cable and installs a persistent sudo rule
+for the root-owned helper. Unplug the cable and run
+`sudo rm /etc/sudoers.d/informer-channel /usr/local/sbin/informer-channel`
+when retiring the bench.
+
+Check GPIO0..23 are inputs, exclusive to SMI and free of serial console
+use. Confirm the XC6SLX9 with `xc3sprog -c xpc -j`, then load with
+`xc3sprog -c xpc smi_ipl.bit`. Use the project Hercules installation
+in ~/hercules-project. In a disposable directory containing copies of
+build/host/ncp/{mvs.cnf,dasd} and start.rc, create empty prt, pch, log
+and jcl directories and jcl/dummy. Run `python3 -u hercules_ipl.py >wire`.
+For a standalone check substitute scripts/host/smoke.cnf and smoke.rc
+as mvs.cnf and start.rc. Inspect wire and console.log. The 14-byte
+test expects 0C. For N16A check the final four-byte Write returns 8C
+and check VTAM activation separately. This bench does not connect
+terminals.
+
+### Physical run on 2027-01-02
+
+The Pi 3 and XC6SLX9 passed the 14-byte Hercules smoke IPL (status 0C).
+The MVS run issued a 264-byte Write IPL followed by the loader traffic,
+including 158 ordinary Writes. The last four-byte Write returned 8C.
+VTAM reported IST270I at 15.41.00 and IST093I N16A ACTIVE at 15.41.17
+(guest clock). L16A23 and L16A20 each reported IST631I with idle serial
+inputs. The bridge received ten channel Reads after the two Sense
+responses. Hercules was stopped after activation and GPIO0..23 returned
+to input mode. The configuration flash was left unchanged.
+
+Local run directory: `build/smi_ipl-real-q82knhf3` (ignored).
+Bitstream SHA-256: `7b0ab4a43c3ec5a3f32c6eb8fa2b846f79c33936187410314d8f3b9db3b03eb9`.

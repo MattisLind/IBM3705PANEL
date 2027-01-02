@@ -172,3 +172,24 @@ change the simulation peer, scanner bench and host checks only.
 The synthesis inputs are unchanged. No ISE run was made. The Type 2
 XST estimates above and the MAP license limitation still apply.
 Replay clocks measure simulated events, not routed timing.
+
+### Informer 213 and Docker networking
+
+On the bench Mac, running ISE 14.7 with Docker host networking passed
+XST and NGDBUILD but failed at MAP with `Map:258` and FLEXnet `-9,57`
+(wrong host ID). Docker did not expose the configured license MAC even
+when passed alongside `--network host`. To reproduce the host-network
+test, use `ISE_NETWORK_HOST=1 ISE_TOP=smi_ipl python3 scripts/ise.py`.
+Host mode takes precedence over ISE_NETWORK_NONE.
+
+For the node-locked installation, use `ISE_TOP=smi_ipl python3 scripts/ise.py`
+from the repository root with build/ros.hex present and both network
+override variables unset. This uses the default bridge and the configured
+ISE_LICENSE_MAC. The older isolated results above are historical.
+
+On 2027-01-02, resuming the same translated XC6SLX9 design at MAP
+with the licensed bridge configuration succeeded through BITGEN.
+MAP reported 4,146 of 5,720 LUTs. PAR reported no unrouted connections
+and zero timing errors under the 20 ns oscillator and 80 ns core
+constraints. These constraints do not verify external SMI or SRAM
+setup and hold times.

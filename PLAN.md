@@ -1,5 +1,7 @@
 # IBM 3705 on the XC6SLX16
 
+See the [ALD comparison, front panel and scanner plan](docs/ald-fidelity-plan.md) for the measured baseline and proposed acceptance tests.
+
 ## Current implementation priority
 
 1. **CCU conformance.** Begin with interrupt selection and resumption
@@ -134,11 +136,17 @@ For each build publish ISE XST, MAP, PAR and timing reports for the exact part, 
 - Proceed when the full design routes with all required timing met, justified exceptions, legal pins and passing workload tests. Record remaining margin.
 - If the target misses, identify whether the limit is logic, memory bandwidth, I/O, timing or the board. Try one measured optimization pass. If still blocked, compare larger devices on the same design, tool support, voltage compatibility, PCB impact and timing reports before committing. Preserve the four-line and panel requirements.
 
-## Optional live terminal experiment
+## Live terminal experiment
 
-The [Informer 213 bench](benches/informer213/README.md) uses the LI-XS6V20
-board and its onboard SRAM. Start with the standalone SRAM image, then
-bring up Pico replay and the physical SDLC line.
+The [one-line LX9 bench](benches/informer213/README.md) reached
+**IST093I N16A ACTIVE** on 2027-01-02 with Pi 3 Hercules over SMI.
+Both physical line interfaces remain unconnected in the IPL image.
+Follow the [SDLC terminal plan](benches/informer213/terminal.md) for
+direct FPGA clocking and modem control through the SyncDongle with
+the Blue Pill removed. First target the Informer 213 on line 020,
+then a remote IBM 3174 with a 3178 on coax.
+
+### Optional USB reference with the Blue Pill fitted
 
 Use [SyncDongle](https://github.com/MattisLind/alfaskop_emu/tree/d62bfa4e1d28feac3b6a3793c6ceb69d2f6498ce/hardware/SyncDongle) with [SDLCBridge](https://github.com/MattisLind/alfaskop_emu/tree/master/Utils/SDLCBridge) first. Its Informer 213 example used a modified emulator. Compare USB records, clock ownership, bit order and FCS handling with R5 before connecting. [BSCBridge](https://github.com/MattisLind/alfaskop_emu/tree/master/Utils/BSCGateway/BSCBridge) documents missing transparent mode. Capture and replay USB traffic before live pacing. When firmware terminates framing, reconstruct the line at the simulated peer and report which physical functions were bypassed. Use a separate async serial adapter as needed. Measure wall-clock simulation throughput and USB jitter before interpreting live timeouts. Retain independent bit-level tests for every mode.
 

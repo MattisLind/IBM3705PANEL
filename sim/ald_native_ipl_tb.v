@@ -9,6 +9,9 @@ module ald_native_ipl_tb;
     wire [7:0] response;
     localparam [111:0] PAYLOAD=112'ha803_000e_11c8_800c_5144_5774_a803;
     reg cmd_valid=0, data_valid=0;
+    // Delays are measured from CA2 handshakes, independent of CPU execution.
+    reg delayed;
+    integer command_wait, data_wait;
     reg [111:0] record;
     ald_machine #(.NATIVE_IPL(1)) dut (
         .osc_8mhz(clk), .test_reset(test_reset), .program_stop_n(1'b1),
@@ -30,7 +33,8 @@ module ald_native_ipl_tb;
         if (reset) begin
             copied=0; fetched=0; sent=0; written=0; control_reads=0; executed=0;
             saw_loaded=0; accepted=0; status_ok=0; booted=0;
-            cmd_valid<=1; data_valid<=0; record<=PAYLOAD;
+            command_wait=0; data_wait=0;
+            cmd_valid<=!delayed; data_valid<=0; record<=PAYLOAD;
         end else if (run>0) begin
             if ({dut.machine_check,dut.hard_stop,dut.address_error,dut.adapter_error} !== 4'b0)
                 $fatal(1,"check at %h OP %h",dut.sar,dut.op);
@@ -47,8 +51,15 @@ module ald_native_ipl_tb;
             if (dut.io_read || dut.io_write)
                 $fdisplay(io_fd,"%0d,%0d,%05h,%b,%02h,%05h",run,$time,dut.sar,dut.io_write,
                           dut.io_port,dut.io_write ? dut.z : dut.io_data);
+            if (ready && !accepted) begin
+                if (command_wait==0 && fetched!=464)
+                    $fatal(1,"unexpected channel enable after %d fetches",fetched);
+                if (delayed && command_wait<64) begin
+                    command_wait=command_wait+1;
+                    if (command_wait==64) cmd_valid<=1;
+                end
+            end
             if (cmd_valid && ready) begin
-                if (fetched!=464) $fatal(1,"unexpected channel enable after %d fetches",fetched);
                 accepted=1;
                 cmd_valid<=0;
                 data_valid<=1;
@@ -57,6 +68,13 @@ module ald_native_ipl_tb;
                 sent=sent+1;
                 record<=record<<8;
                 if (sent==14) data_valid<=0;
+                else if (delayed) begin
+                    data_valid<=0;
+                    data_wait=5+sent%7;
+                end
+            end else if (data_wait>0) begin
+                data_wait=data_wait-1;
+                if (data_wait==0) data_valid<=1;
             end
             if (dut.ack && dut.be==0) begin
                 if (control_reads>=2 || dut.addr!==18'h1fa+2*control_reads ||
@@ -128,8 +146,14 @@ module ald_native_ipl_tb;
         end
     endtask
     initial begin
-        trace_fd=$fopen("build/ald/native-ipl.csv","w");
-        io_fd=$fopen("build/ald/native-io.csv","w");
+        delayed=$test$plusargs("delayed");
+        if (delayed) begin
+            trace_fd=$fopen("build/ald/native-ipl-delayed.csv","w");
+            io_fd=$fopen("build/ald/native-io-delayed.csv","w");
+        end else begin
+            trace_fd=$fopen("build/ald/native-ipl.csv","w");
+            io_fd=$fopen("build/ald/native-io.csv","w");
+        end
         if (!trace_fd || !io_fd) $fatal(1,"cannot open native traces");
         $fdisplay(trace_fd,"run,fetch,ns,pc,op");
         $fdisplay(io_fd,"run,ns,pc,write,port,value");
